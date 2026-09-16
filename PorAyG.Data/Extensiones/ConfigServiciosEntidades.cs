@@ -1,0 +1,27 @@
+﻿using Microsoft.Extensions.DependencyInjection;
+using PorAyG.Data.Repositorio;
+using PosAyG.Dominio.Interfaz;
+
+namespace PorAyG.Data.Extensiones;
+
+public static class ConfigServiciosEntidades
+{
+    public static IServiceCollection AddServiciosEntidades(this IServiceCollection services)
+    {
+        if (services == null) throw new ArgumentNullException(nameof(services));
+
+        // Servicios de Alertas
+        services.AddScoped<IAlertasRepositorio, AlertasRepositorio>();
+
+        // Servicios de Entidades
+        services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
+        services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
+        services.AddScoped<IDescuentosRepositorio, DescuentosRepositorio>();
+        services.AddScoped<IEntadaMercanciasRepositorio, EntradaMercanciasRepositorio>();
+        services.AddScoped<IProductoRepositorio, ProductoRespoitorio>();
+        services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
+
+
+        return services;
+    }
+}

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/1.- Presentacion/">
+    <Project Path="../PosAlyersonNet10Mvc.csproj" />
+  </Folder>
+  <Folder Name="/2.- Aplicacion/">
+    <Project Path="../../PosAyG.Aplicacion/PosAyG.Aplicacion.csproj" />
+  </Folder>
+  <Folder Name="/3.- Dominio/">
+    <Project Path="../../PosAyG.Dominio/PosAyG.Dominio.csproj" />
+  </Folder>
+  <Folder Name="/4.- Data/">
+    <Project Path="../../PorAyG.Data/PorAyG.Data.csproj" />
+  </Folder>
+  <Project Path="../../PosAyG.Share/PosAyG.Share.csproj" />
+</Solution>

@@ -1,0 +1,183 @@
+﻿using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
+using PorAyG.Data.Data;
+using PorAyG.Data.Helpers;
+using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Enums;
+using PosAyG.Dominio.Interfaz;
+
+namespace PorAyG.Data.Repositorio;
+
+public class EntradaMercanciasRepositorio : BaseRepositorio, IEntadaMercanciasRepositorio
+{
+    private readonly ApplicationDbContext _context;
+    private readonly ISessionServicios _sessionServicios;
+
+    public EntradaMercanciasRepositorio(ApplicationDbContext context, ISessionServicios sessionServicios)
+    {
+        _context = context;
+        _sessionServicios = sessionServicios;
+    }
+
+    public async Task<IQueryable<EntradasMercancias>> GetQueryable()
+    => _context.EntradasMercancias
+               .Include(x => x.Proveedor)
+               .Include(x => x.Usuario)
+               .Include(x => x.Sucursal)
+               .AsSplitQuery()
+               .AsQueryable();
+
+    public async Task<EntradasMercancias?> GetByIdAsync(Guid id)
+        => await _context.EntradasMercancias
+                .Include(x => x.Proveedor)
+                .Include(x => x.Usuario)
+                .Include(x => x.Sucursal)
+                .Include(x => x.Detalles)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+    public async Task<ValidationResult> AddAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+            if (await _context.EntradasMercancias.AnyAsync(x =>
+                x.NumeroFactura == entidad.NumeroFactura &&
+                x.ProveedorId == entidad.ProveedorId))
+            {
+                validacion.Errors.Add(new ValidationFailure($"No. factura: {entidad.NumeroFactura}",
+                    "Ya existe una entrada con ese número de factura para este proveedor."));
+            }
+
+            if (validacion.IsValid)
+            {
+                await _context.EntradasMercancias.AddAsync(entidad);
+                await _context.SaveChangesAsync();
+            }
+        });
+    }
+
+    public async Task<ValidationResult> UpdateAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+            var entrada = await _context.EntradasMercancias
+                .Include(x => x.Detalles)
+                .FirstOrDefaultAsync(x => x.Id == entidad.Id);
+
+            if (entrada == null)
+            {
+                validacion.Errors.Add(new ValidationFailure("Id", "Entrada no encontrada."));
+                return;
+            }
+
+            if (entrada.Estado != EntradaMercanciaEstadoEnum.Borrador)
+            {
+                validacion.Errors.Add(new ValidationFailure("Estado",
+                    "Solo se pueden editar entradas en estado Borrador."));
+                return;
+            }
+
+            foreach (var detalle in entrada.Detalles.ToList())
+                _context.DetalleEntradaMercancia.Remove(detalle);
+
+            if (validacion.IsValid)
+            {
+                _context.EntradasMercancias.Update(entidad);
+
+                await _context.SaveChangesAsync();
+
+                foreach (var d in entidad.Detalles)
+                {
+                    await _context.DetalleEntradaMercancia.AddAsync(new DetalleEntradaMercancia
+                    {
+                        Id = Guid.NewGuid(),
+                        EntradaId = entrada.Id,
+                        ProductoId = d.ProductoId,
+                        Cantidad = d.Cantidad,
+                        CostoUnitario = d.CostoUnitario,
+                        Subtotal = d.Subtotal
+                    });
+                }
+
+                entrada.ProveedorId = entidad.ProveedorId;
+                entrada.NumeroFactura = entidad.NumeroFactura;
+                entrada.Fecha = entidad.Fecha;
+                entrada.Observaciones = entidad.Observaciones;
+                entrada.Total = entidad.Detalles.Sum(x => x.Subtotal);
+
+                await _context.SaveChangesAsync();
+            }
+        });
+    }
+
+    public async Task<ValidationResult> InactivateAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+            if (entidad.Estado == EntradaMercanciaEstadoEnum.Confirmada)
+            {
+                foreach (var detalle in entidad.Detalles)
+                {
+                    var producto = await _context.ProductosxSucursales.FindAsync(detalle.ProductoId);
+                    if (producto == null) continue;
+                    producto.StockActual -= (int)detalle.Cantidad;
+                }
+            }
+
+            entidad.Estado = EntradaMercanciaEstadoEnum.Anulada;
+            _context.EntradasMercancias.Update(entidad);
+            await _context.SaveChangesAsync();
+        });
+    }
+
+    public async Task<ValidationResult> DeleteAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+            _context.EntradasMercancias.Remove(entidad);
+            await _context.SaveChangesAsync();
+        });
+    }
+
+    public async Task<ValidationResult> ConfirmarAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+
+            foreach (var detalle in entidad.Detalles)
+            {
+                var producto = await _context.ProductosxSucursales
+                                             .Include(x => x.Producto)
+                                             .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId &&
+                                                                  x.SucursalId == entidad.SucursalId);
+
+                if (producto == null || producto.Producto == null) continue;
+                producto.StockActual += (int)detalle.Cantidad;
+                producto.Producto.PrecioCompra = detalle.CostoUnitario;
+            }
+
+            _context.EntradasMercancias.Update(entidad);
+            await _context.SaveChangesAsync();
+        });
+    }
+
+    public async Task<ValidationResult> ReabrirAsync(EntradasMercancias entidad)
+    {
+        return await EjecutarAsync(async (validacion) =>
+        {
+
+            foreach (var detalle in entidad.Detalles)
+            {
+                var producto = await _context.ProductosxSucursales
+                .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId);
+
+                if (producto == null) continue;
+
+                producto.StockActual -= (int)detalle.Cantidad;
+            }            
+            _context.EntradasMercancias.Update(entidad);
+            await _context.SaveChangesAsync();
+        });
+    }
+
+}
