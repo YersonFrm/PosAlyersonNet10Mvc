@@ -1,0 +1,166 @@
+﻿@using PosAyG.Share.ViewsModels.Admin.RolesViewModels
+@model RolesViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE ROLES";
+    Layout = null;
+}
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-2">
+            <h4 class="card-title">
+                <i class="ti ti-package me-2"></i>Mantenimiento de roles
+            </h4>
+        </div>
+
+        
+        <div class="card-body">
+            <form id="FormMantenimiento-Roles" enctype="multipart/form-data" method="post">
+                <input type="hidden" asp-for="Id" />
+                <ul class="nav nav-tabs mb-3" id="tabRoles" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-roles-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-roles" type="button" role="tab">
+                            <i class="ti ti-forms me-1"></i>Información
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-roles-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-Modulos" type="button" role="tab">
+                            <i class="ti ti-barcode me-1"></i>Modulos
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="tabRolesContent">
+
+                    <div class="tab-pane fade show active" id="tab-roles" role="tabpanel">
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Name"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="Name"
+                                       type="text"
+                                       class="form-control"
+                                       placeholder="Nombre del rol">
+                                    <span asp-validation-for="Name"
+                                          style="color: red; font-size: 12px"
+                                          class="d-block text-start"></span>
+                                </div>
+                            </div>
+
+                            <div class="form-group row">
+                                <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
+                                <div class="col-sm-8">
+                                    <div class="form-control d-flex align-items-center">
+                                        <input asp-for="Estado" type="checkbox" class="form-check-input me-2" />
+                                        <label class="form-check-label mb-0" asp-for="Estado">Activo</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                            <div class="tab-pane fade" id="tab-Modulos" role="tabpanel">
+
+                                <!-- Buscador simple -->
+                                <div class="mb-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text">
+                                            <i class="ti ti-search"></i>
+                                        </span>
+                                        <input type="text"
+                                               id="buscadorModulos"
+                                               class="form-control"
+                                               placeholder="Buscar por módulo o área..."
+                                               autocomplete="off" />
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table id="tbl-Modulos" class="table table-custom table-centered table-hover w-100 mb-0">
+                                        <thead class="bg-light align-middle bg-opacity-25 thead-sm">
+                                            <tr class="text-uppercase fs-xxs">
+                                                <th>Módulo</th>
+                                                <th class="text-center">Área</th>
+                                                <th class="text-center">Ver</th>
+                                                <th class="text-center">Crear</th>
+                                                <th class="text-center">Editar</th>
+                                                <th class="text-center">Desactivar</th>
+                                                <th class="text-center">Todos</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @for (int i = 0; i < Model.Modulos.Count(); i++)
+                                            {
+                                                <tr class="fila-modulo"
+                                                    data-nombre="@Model.Modulos[i].NombreModulo.ToLower()"
+                                                    data-area="@(Model.Modulos[i].AreaController?.ToLower() ?? "")">
+                                                    <td>
+                                                        <input type="hidden" name="Modulos[@i].NombreModulo" value="@Model.Modulos[i].NombreModulo" />
+                                                        <input type="hidden" name="Modulos[@i].NombreController" value="@Model.Modulos[i].NombreController" />
+                                                        <input type="hidden" name="Modulos[@i].AreaController" value="@Model.Modulos[i].AreaController" />
+                                                        <input type="hidden" name="Modulos[@i].OrdenModulo" value="@Model.Modulos[i].OrdenModulo" />
+                                                        <h5 class="fs-base mb-0 fw-medium text-start">@Model.Modulos[i].NombreModulo</h5>
+                                                    </td>
+                                                    <td>
+                                                        @if (string.IsNullOrEmpty(Model.Modulos[i].AreaController))
+                                                        {
+                                                            <span class="badge badge-soft-secondary fs-xxs">Raíz</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge badge-soft-primary fs-xxs">@Model.Modulos[i].AreaController</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input class="form-check-input form-check-input-light fs-14 mt-0"
+                                                               type="checkbox"
+                                                               name="Modulos[@i].Permisos.Ver"
+                                                               value="@(Model.Modulos[i].NombreController.Replace("Controller", string.Empty))_ver"
+                                                        @(Model.Modulos[i].Permisos.Ver == $"{Model.Modulos[i].NombreController.Replace("Controller", string.Empty)}_ver" ? "checked" : "") />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input class="form-check-input form-check-input-light fs-14 mt-0"
+                                                               type="checkbox"
+                                                               name="Modulos[@i].Permisos.Crear"
+                                                               value="@(Model.Modulos[i].NombreController.Replace("Controller", string.Empty))_crear"
+                                                        @(Model.Modulos[i].Permisos.Crear == $"{Model.Modulos[i].NombreController.Replace("Controller", string.Empty)}_crear" ? "checked" : "") />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input class="form-check-input form-check-input-light fs-14 mt-0"
+                                                               type="checkbox"
+                                                               name="Modulos[@i].Permisos.Editar"
+                                                               value="@(Model.Modulos[i].NombreController.Replace("Controller", string.Empty))_editar"
+                                                        @(Model.Modulos[i].Permisos.Editar == $"{Model.Modulos[i].NombreController.Replace("Controller", string.Empty)}_editar" ? "checked" : "") />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input class="form-check-input form-check-input-light fs-14 mt-0"
+                                                               type="checkbox"
+                                                               name="Modulos[@i].Permisos.Desactivar"
+                                                               value="@(Model.Modulos[i].NombreController.Replace("Controller", string.Empty))_desactivar"
+                                                        @(Model.Modulos[i].Permisos.Desactivar == $"{Model.Modulos[i].NombreController.Replace("Controller", string.Empty)}_desactivar" ? "checked" : "") />
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <input class="form-check-input form-check-input-light fs-14 mt-0 chkTodos"
+                                                               type="checkbox"
+                                                               data-fila="@i" />
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+
+                                    <div id="sinResultadosModulos" class="text-center text-muted py-4" style="display:none;">
+                                        <i class="ti ti-search-off" style="font-size:32px;"></i>
+                                        <p class="mb-0 mt-2">No se encontraron módulos</p>
+                                    </div>
+                                </div>
+                            </div>                    
+                    </div>
+                </form>
+            </div>
+        </div>
+        <partial name="_BotonesMant" model="@("roles")" />
+    </div>
+
+    <script src="~/js/Views/Roles/Mantenimiento.js" asp-append-version="true"></script>

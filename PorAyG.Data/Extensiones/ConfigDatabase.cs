@@ -12,7 +12,7 @@ public static class ConfigDatabase
     {
         if (services == null) throw new ArgumentNullException(nameof(services));
 
-        var connectionString = configuration.GetConnectionString("DefaultConnection")
+        var connectionString = configuration.GetConnectionString("ConexionLocal")
             ?? throw new InvalidOperationException("Connection string 'Conexion Local/Web' not found.");
 
         services.AddDbContext<ApplicationDbContext>(options =>

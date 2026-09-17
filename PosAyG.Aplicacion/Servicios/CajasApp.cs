@@ -8,9 +8,7 @@ using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
-using PosAyG.Dominio.Querys;
 using PosAyG.Share.Ventas;
-using PosAyG.Share.ViewsModels;
 
 namespace PosAyG.Aplicacion.Servicios;
 
@@ -47,14 +45,14 @@ public class CajasApp : BaseAplicacion, ICajasApp
         var query = await _cajasRepositorio.GetQueryable();
         return await query
             .ProjectTo<CajasViewModel>(_mapper.ConfigurationProvider)
-            .FirstOrDefaultAsync(x => x.UsuarioId == usuarioId);  
+            .FirstOrDefaultAsync(x => x.UsuarioId == usuarioId);
     }
 
     public async Task<IEnumerable<CajasAbiertasViewModel>> GetCajasAbiertasAsync(Guid? sucursalId = null)
     {
         var query = await _cajasRepositorio.GetQueryable(sucursalId);
         return await query
-              .ProjectTo<CajasAbiertasViewModel>(_mapper.ConfigurationProvider)                          
+              .ProjectTo<CajasAbiertasViewModel>(_mapper.ConfigurationProvider)
               .ToListAsync();
     }
 
@@ -62,7 +60,7 @@ public class CajasApp : BaseAplicacion, ICajasApp
     {
         var query = await _cajasRepositorio.GetQueryable();
         return await query
-               .Where(x => x.Id == cajaId)               
+               .Where(x => x.Id == cajaId)
                .ProjectTo<CortesCajas>(_mapper.ConfigurationProvider)
                .OrderByDescending(x => x.Fecha)
                .ToListAsync();

@@ -1,0 +1,237 @@
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.ViewsModels;
+using PosAyG.Share.ViewsModels.Admin.UsuariosViewModels;
+using PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._4.__ViewsModels;
+
+namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
+
+[ControllerDisplayName("Usuarios", "Administracion", 1)]
+public class UsuariosController : BaseController
+{
+    private readonly IUsuariosApp _usuariosServicios;
+    private readonly IRolApp _rolesServicios;
+    private readonly ISessionServicios _session;
+    private readonly ISucursalesApp _sucursales;
+    public UsuariosController(IUsuariosApp usuariosServicios,
+                              IRolApp rolesServicios,
+                              ISessionServicios session,
+                              ISucursalesApp sucursales)
+    {
+        _usuariosServicios = usuariosServicios;
+        _rolesServicios = rolesServicios;
+        _session = session;
+        _sucursales = sucursales;
+    }
+
+
+    [HttpGet]
+    [AllowAnonymous]
+    public IActionResult login() => View(new LoginViewModel());
+
+    [HttpPost]
+    [AllowAnonymous]
+    public async Task<IActionResult> login(LoginViewModel model)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+
+        var resultado = await _usuariosServicios.Login(model.UserName, model.PassWord, model.Recordar);
+
+        if (!resultado.IsValid)
+        {
+            foreach (var item in resultado.Errors)
+                ModelState.AddModelError("Login", item.ErrorMessage);
+            return View(model);
+        }
+
+        var sucursalesAsignadas = _session.ObtenerSucursalesIdAsignadas();
+        var gestionarSucursales = _session.TienePermisoEspecial("gestionar_sucursales_asignadas");
+        var tieneMasUnaSucursal = sucursalesAsignadas.Count > 1;
+        var tieneCajaAsignada = _session.ObtenerSucursalId() != Guid.Empty;
+        var sucursalesDb = await _sucursales.GetAllAsync();
+
+        if (!_session.IsSuperAdmin &&
+            tieneMasUnaSucursal &&
+            (!gestionarSucursales || tieneCajaAsignada))
+        {
+            return Redirect("/Home/SeleccionarSucursal");
+        }
+
+        if (!_session.IsSuperAdmin)
+        {
+            sucursalesDb = sucursalesDb.Where(x => sucursalesAsignadas.Contains(x.Id)).ToList();
+        }
+
+        List<string> listaSucursales = new();
+        foreach (var sucur in sucursalesDb)
+        {
+            listaSucursales.Add(sucur?.Nombre ?? "SIN SUCURSAL");
+        }
+
+        _session.AgregarClaimsSession("NombreSucursal", listaSucursales);
+        return Redirect("/");
+    }
+    [HttpGet]
+    public IActionResult Index() => View();
+
+    [HttpGet]
+    public async Task<IActionResult> Todos()
+        => Json(new { data = await _usuariosServicios.GetAllAsync() });
+
+    [HttpGet]
+    public async Task<IActionResult> TodosRoles()
+    {
+        var roles = await _rolesServicios.GetAllAsync();
+        return Json(
+            new
+            {
+                data = roles
+                .Where(x => x.Estado)
+                .Select((x, index) => new SelectListItem()
+                {
+                    Text = $"{index + 1}.- {x.Name}",
+                    Value = x.Id.ToString()
+                })
+            });
+
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CerrarSession()
+    {
+        if (_session.IsAutenticated())
+        {
+            await _usuariosServicios.CerrarSession();
+            _session.BorrarSession();
+        }
+
+        return Json(new { redirectUrl = "/Usuarios/login" });
+    }
+
+    #region CREAR USAURIOS
+
+    [HttpGet]
+    public async Task<IActionResult> CrearUsuario(string param = "")
+    {
+        CrearUsuarioViewModel viewmodel = new()
+        {
+            NombreCompleto = param
+        };
+
+        var roles = await _rolesServicios.GetAllAsync();
+
+        ViewBag.Roles = roles.ToSelectList(
+            text: p => p.Name,
+            value: p => p.Id.ToString(),
+            conIndice: true);
+
+        var sucursales = await _sucursales.GetAllAsync(sinFiltro: false);
+
+        ViewBag.ListaSucursales = sucursales.ToSelectList(
+            text: p => p.Nombre + (p.EsPrincipal ? " ⭐" : ""),
+            value: p => p.Id.ToString(),
+            conIndice: true);
+
+        return View(viewmodel);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CrearUsuario(CrearUsuarioViewModel model)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+        return CustomResponse(await _usuariosServicios.AddAsync(model));
+    }
+
+    #endregion
+
+    #region EDITAR USUARIO
+
+    [HttpGet]
+    public async Task<IActionResult> EditarUsuario(Guid Id)
+    {
+        EditarUsuarioViewModel? viewmodel = new();
+
+        if (Id == Guid.Empty)
+        {
+            return NotFound();
+        }
+
+        viewmodel = await _usuariosServicios.GetById(Id);
+
+        if (viewmodel == null)
+        {
+            return BadRequest();
+        }
+
+        var roles = await _rolesServicios.GetAllAsync();
+
+        ViewBag.Roles = roles.ToSelectList(
+            text: p => p.Name,
+            value: p => p.Id.ToString(),
+            conIndice: true);
+
+        var sucursales = await _sucursales.GetAllAsync(sinFiltro: false);
+
+        ViewBag.ListaSucursales = sucursales.ToSelectList(
+            text: p => p.Nombre + (p.EsPrincipal ? " ⭐" : ""),
+            value: p => p.Id.ToString(),
+            conIndice: true);
+
+        viewmodel.SucursalesAsignadas = await _usuariosServicios.GetSucursalesAsignadas(Id);
+        viewmodel.PermisosEspeciales = await _usuariosServicios.GetClaimsEspeciales(Id);
+
+        return View(viewmodel);
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditarUsuario(EditarUsuarioViewModel model)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+        return CustomResponse(await _usuariosServicios.UpdateAsync(model));
+    }
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ResetearClave(Guid Id)
+        => CustomResponse(await _usuariosServicios.ResetearClave(Id));
+
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DesbloquearAndBloqeuar(Guid Id)
+    => CustomResponse(await _usuariosServicios.BloquearUsuario(Id));
+
+
+    #endregion
+
+    #region MI PERFIL
+
+    [HttpGet]
+    public async Task<IActionResult> MiPerfil()
+    {
+        var viewmodel = await _usuariosServicios.GetMyProfileById(); //el id se busca en la cookie
+        if (viewmodel is null) return NotFound();
+
+        return View(viewmodel);
+    }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> MiPerfil(MiPerfilViewModel viewmodel)
+    {
+        if (!ModelState.IsValid) return CustomResponse(ModelState);
+
+        var resultado = await _usuariosServicios.UpdateMyProfileAsync(viewmodel);
+        return CustomResponse(resultado);
+    }
+
+    #endregion
+}

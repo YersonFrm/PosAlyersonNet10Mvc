@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using PosAyG.Dominio.Interfaz;
+using PosAyG.Dominio.Request.Roles;
 using PosAyG.Share.ViewsModels.Admin;
 using System.Reflection;
 
@@ -21,7 +22,7 @@ public class ControllerDiscovery
     /// Metodo que devuelve los contraladores que existen en esta aplicacion
     /// </summary>
     /// <returns>IEnumerable<ControllerAccionesViewModel></returns>
-    public IEnumerable<ControllerAccionesViewModel> ObtenerControladores()
+    public IEnumerable<ControllerAccionesRequest> ObtenerControladores()
     {
         var feature = new ControllerFeature();
         _partManager.PopulateFeature(feature);
@@ -49,7 +50,7 @@ public class ControllerDiscovery
                     _ => b
                 };
 
-                return new ControllerAccionesViewModel
+                return new ControllerAccionesRequest
                 {
                     Tipo = null,
                     NombreModulo = displayTitulo,
@@ -80,7 +81,7 @@ public class ControllerDiscovery
                 var isVisiable = c.GetCustomAttribute<ControllerDisplayNameAttribute>()?.VisibleOn
                     ?? false;
 
-                return new ControllerAccionesViewModel
+                return new ControllerAccionesRequest
                 {
                     Tipo = c.AsType(),
                     NombreModulo = displayNameModulo,

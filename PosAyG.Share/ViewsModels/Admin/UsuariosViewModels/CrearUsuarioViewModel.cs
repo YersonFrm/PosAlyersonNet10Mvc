@@ -43,8 +43,9 @@ public class CrearUsuarioViewModel
 
     // Para llenar el select de roles en la vista
     public IEnumerable<SelectListItem>? Roles { get; set; }
+    public IEnumerable<SelectListItem>? ListaSucursales { get; set; }
+
     public List<Guid> SucursalesAsignadas { get; set; } = new();
     public List<string> PermisosEspeciales { get; set; } = new();
-    public IEnumerable<SelectListItem>? ListaSucursales { get; set; }    
 
 }

@@ -1,5 +1,7 @@
 using PorAyG.Data.Extensiones;
 using PosAlyersonNet10Mvc.Helpers;
+using PosAlyersonNet10Mvc.Extensiones;
+
 using PosAyG.Aplicacion.Extensiones;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Extensiones;
@@ -12,7 +14,6 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<ControllerDiscovery>();
 
-
 // ── Registrar servicios ANTES de builder.Build() ──────────────────────────
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IAlertasRepositorio, AlertaHub>();
@@ -21,11 +22,19 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ISessionServicios, SessionServicios>();
 
 builder.Services
+    .AddIdentity()
     .AddAutoMapper()
     .AddFluentValidation()
     .AddDatabase(builder.Configuration)
     .AddServiciosEntidades()
     .AddServiciosAplicacion();
+
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(1);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 // Identity y autorización
 builder.Services.AddAuthorization();
@@ -56,7 +65,7 @@ app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+    pattern: "{controller=Usuarios}/{action=Login}/{id?}")
     .WithStaticAssets();
 
 app.MapRazorPages()

@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    ViewData["breadcrumb"] = "USUARIOS";
+}
+
+<div class="card card-angles card-header-actions">
+    <partial name="_BotonesCrud" model="@("Gestión de Usuarios")" />
+    <div class="card-body">
+        <div class="col">
+            <table class="table table-striped table-bordered" id="tbUsuarios">
+                <thead>
+                    <tr>
+                        <th>Usuarios</th>
+                        <th>Emails</th>
+                        <th>Perfiles</th>
+                        <th>Estados</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Views/Usuarios/Index.js" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,196 @@
+﻿@using PosAyG.Share.ViewsModels.Admin
+@model SucursalesViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE SUCURSALES";
+    Layout = null;
+}
+<style>
+    .ts-dropdown.body-positioned { z-index: 99999999 !important; }
+    .ts-dropdown { z-index: 99999999 !important; }
+</style>
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-building me-2"></i>Mantenimiento de Sucursales
+            </h4>
+        </div>
+        <div class="card-body">
+            <form id="FormMantenimiento-Sucursales"
+                  enctype="multipart/form-data" method="post">
+                <input asp-for="Id" type="hidden" />
+
+                <div class="row">
+                    <!-- Columna izquierda -->
+                    <div class="col-md-8">
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Nombre"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="Nombre" type="text"
+                                       class="form-control"
+                                       placeholder="Nombre de la sucursal" />
+                                <span asp-validation-for="Nombre"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="RNC"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="RNC" type="text"
+                                       class="form-control"
+                                       placeholder="000-00000-0"
+                                       data-toggle="input-mask"
+                                       data-mask-format="9-99-99999-9" />
+                                <span asp-validation-for="RNC"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Direccion"></label>
+                            <div class="col-sm-8">
+                                <textarea asp-for="Direccion"
+                                          class="form-control" rows="2"
+                                          placeholder="Dirección completa"></textarea>
+                                <span asp-validation-for="Direccion"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Telefono"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="Telefono" type="text"
+                                       class="form-control"
+                                       placeholder="000-000-0000"
+                                       data-toggle="input-mask"
+                                       data-mask-format="999-999-9999"
+                                       maxlength="12" />
+                                <span asp-validation-for="Telefono"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Email"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="Email" type="text"
+                                       class="form-control"
+                                       placeholder="correo@sucursal.com" />
+                                <span asp-validation-for="Email"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="Slogan"></label>
+                            <div class="col-sm-8">
+                                <input asp-for="Slogan" type="text"
+                                       class="form-control"
+                                       placeholder="Slogan (opcional)" />
+                                <span asp-validation-for="Slogan"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- ITBIS -->
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-3 col-form-label" asp-for="CobrarItbis"></label>
+                            <div class="col-sm-8">
+                                <div class="form-control d-flex align-items-center gap-2">
+                                    <input asp-for="CobrarItbis" type="checkbox"
+                                           class="form-check-input" id="CobrarItbis" />
+                                    <label class="form-check-label mb-0">
+                                        Aplicar ITBIS a los productos
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-2" id="filaPorcentaje"
+                             style="@(Model.CobrarItbis ? "" : "display:none;")">
+                            <label class="col-sm-3 col-form-label"
+                                   asp-for="PorcentajeItbis"></label>
+                            <div class="col-sm-8">
+                                <div class="input-group">
+                                    <input asp-for="PorcentajeItbis" type="number"
+                                           class="form-control"
+                                           min="0" max="100" step="0.01"
+                                           placeholder="18.00" />
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <span asp-validation-for="PorcentajeItbis"
+                                      style="color:red;font-size:12px"
+                                      class="d-block text-start"></span>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Principal y Estado -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-5 col-form-label"
+                                           asp-for="EsPrincipal"></label>
+                                    <div class="col-sm-7">
+                                        <div class="form-control d-flex align-items-center gap-2">
+                                            <input asp-for="EsPrincipal" type="checkbox"
+                                                   class="form-check-input" />
+                                            <label class="form-check-label mb-0">
+                                                Sucursal principal
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-5 col-form-label"
+                                           asp-for="Estado"></label>
+                                    <div class="col-sm-7">
+                                        <div class="form-control d-flex align-items-center gap-2">
+                                            <input asp-for="Estado" type="checkbox"
+                                                   class="form-check-input" />
+                                            <label class="form-check-label mb-0">Activo</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Logo -->
+                    <div class="col-md-4 text-center">
+                        <label class="form-label fw-semibold">Logo</label>
+                        <div class="mb-2">
+                            <img id="previewLogo"
+                                 src="@(Model.LogoBase64 != null
+                                     ? $"data:image/png;base64,{Model.LogoBase64}"
+                                     : "/assets/images/logo-placeholder.png")"
+                                 class="img-thumbnail"
+                                 style="width:200px;height:200px;object-fit:contain;" />
+                        </div>
+                        <input asp-for="Logo" type="file"
+                               class="form-control form-control-sm"
+                               accept="image/*" />
+                        <small class="text-muted">PNG o JPG recomendado</small>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("sucursales")" />
+</div>
+<script src="~/js/Views/Sucursales/Mantenimiento.js" asp-append-version="true"> </script>

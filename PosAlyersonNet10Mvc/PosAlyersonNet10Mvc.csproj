@@ -21,7 +21,6 @@
 
   <ItemGroup>
     <Folder Include="Configuraciones\" />
-    <Folder Include="Extensiones\" />
     <Folder Include="Servicios\" />
   </ItemGroup>
 

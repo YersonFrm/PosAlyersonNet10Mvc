@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Helpers;
 using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
@@ -10,14 +11,25 @@ namespace PorAyG.Data.Repositorio;
 public class SucursalesRepositorio : BaseRepositorio, ISucursalesRepositorio
 {
     private readonly ApplicationDbContext _context;
+    private readonly ISessionServicios _sessionServicios;
 
-    public SucursalesRepositorio(ApplicationDbContext context)
+    public SucursalesRepositorio(ApplicationDbContext context, ISessionServicios sessionServicios)
     {
         _context = context;
+        _sessionServicios = sessionServicios;
     }
 
-    public async Task<IQueryable<Sucursales>> GetQueryable()
-        => _context.Sucursales.AsQueryable();
+    public async Task<IQueryable<Sucursales>> GetQueryable(bool sinFiltro = false)
+    {
+        var query = _context.Sucursales.AsQueryable();
+
+        if (sinFiltro)
+        {
+            query = query.FiltrarPorSucursalesAsignadas(_sessionServicios, null, x => x.Id);
+        }
+
+        return query;
+    }
 
     public async Task<Sucursales?> GetByIdAsync(Guid id)
         => await _context.Sucursales.FindAsync(id);

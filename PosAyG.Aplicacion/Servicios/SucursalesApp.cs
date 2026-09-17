@@ -28,9 +28,9 @@ public class SucursalesApp : BaseAplicacion, ISucursalesApp
         _validator = validator;
     }
 
-    public async Task<IEnumerable<SucursalesViewModel>> GetAllAsync()
+    public async Task<IEnumerable<SucursalesViewModel>> GetAllAsync(bool sinFiltro = false)
     {
-        var entidades = await _sucursalesRepositorio.GetQueryable();
+        var entidades = await _sucursalesRepositorio.GetQueryable(sinFiltro);
         return _mapper.Map<IEnumerable<SucursalesViewModel>>(entidades);
     }
 

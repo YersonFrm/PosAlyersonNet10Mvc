@@ -31,6 +31,7 @@ public static class FluentValidationExtensions
         services.AddScoped<IValidator<DescuentosViewModel>, DescuentosValidaciones>();
         services.AddScoped<IValidator<EntradaMercanciaViewModel>, EntradasMercanciaValidaciones>();
         services.AddScoped<IValidator<SucursalesViewModel>, SucursalesValidaciones>();
+        services.AddScoped<IValidator<RolesViewModel>, RolesValidaciones>();
 
         services.AddScoped<IValidator<CajasViewModel>, CajasValidaciones>();
         services.AddScoped<IValidator<ProveedoresViewModel>, ProveedoresValidaciones>();
@@ -41,7 +42,6 @@ public static class FluentValidationExtensions
         services.AddScoped<IValidator<MiPerfilViewModel>, MiPerfilValidator>();
 
         services.AddScoped<IValidator<Usuarios>, UsuariosValidaciones>();
-        services.AddScoped<IValidator<Roles>, RolesValidaciones>();
 
 
 

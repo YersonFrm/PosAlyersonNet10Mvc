@@ -1,0 +1,304 @@
+﻿@using PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._4.__ViewsModels
+@model CrearUsuarioViewModel
+@{
+    ViewData["Title"] = "CREAR DE USAURIOS";
+    Layout = null;
+}
+<link href="~/assets/plugins/iCheck/custom.css" rel="stylesheet">
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-2">
+            <h4 class="card-title">
+                <i class="ti ti-package me-2"></i>Crear de usuarios
+            </h4>
+        </div>
+
+        <div class="card-body">
+            <form id="FormMantenimiento-Usuarios" enctype="multipart/form-data" method="post">
+
+                <ul class="nav nav-tabs mb-3" id="tabUsuarios" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-info-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-info" type="button" role="tab">
+                            <i class="ti ti-forms me-1"></i>Información
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-sucursales-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-sucursales" type="button" role="tab">
+                            <i class="ti ti-building me-1"></i>Sucursales
+                            <span class="badge bg-primary ms-1" id="badgeSucursales">0</span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-permisos-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-permisos" type="button" role="tab">
+                            <i class="ti ti-shield-check me-1"></i>Permisos Especiales
+                            <span class="badge bg-warning text-dark ms-1" id="badgePermisos">0</span>
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="tabUsuariosContent">
+
+                    <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                         <div class="row">
+                             <div class="col-lg-7">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="NombreCompleto"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="NombreCompleto" type="text" class="form-control"
+                                               placeholder="Nombre completo" />
+                                        <span asp-validation-for="NombreCompleto"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="UserName"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="UserName" type="text" class="form-control"
+                                               placeholder="Nombre de usuario" />
+                                        <span asp-validation-for="UserName"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                             </div>
+                             <div class="col-lg-5">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-3 col-form-label" asp-for="Email"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="Email" type="text" class="form-control"
+                                               placeholder="Email" />
+                                        <span asp-validation-for="Email"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                                                
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-3 col-form-label" asp-for="Telefono"></label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Telefono"
+                                                   type="text"
+                                                   class="form-control"
+                                                   placeholder="Telefono"
+                                                   data-toggle="input-mask" 
+                                                   data-mask-format="999-999-9999"
+                                                   maxlength="12">
+                                            <span asp-validation-for="Telefono"
+                                                  style="color: red; font-size: 12px"
+                                                  class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+                         </div>  
+                        <hr class="my-3" />
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="Password"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="Password" type="password" class="form-control"
+                                               placeholder="Contraseña" />
+                                        <span asp-validation-for="Password"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                        <div class="form-group mt-2 text-md-start">
+                                            <button type="button" class="btn btn-primary btn-sm" id="btnGenClave"> Generar contraseñas &nbsp; <i class="fa fa-refresh" aria-hidden="true"></i> </button>
+                                        </div>
+                                        <div class="form-group mb-2 text-md-start">
+                                            <div id="checkVerClave" class="checkbox i-checks"><label> <input type="checkbox">&nbsp; Ver contraseñas </label></div>
+                                        </div>
+                                          
+                                    </div>
+                                </div>
+
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="ConfirmarPassword"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="ConfirmarPassword" type="password" class="form-control"
+                                               placeholder="Confirmar contraseña" />
+                                        <span asp-validation-for="ConfirmarPassword"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                        
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <div class="form-group row mb-2">
+                            <label class="col-sm-2 col-form-label" asp-for="RolId"></label>
+                            <div class="col-sm-10">
+                                <select asp-for="RolId" asp-items="@ViewBag.Roles"
+                                        class="form-select">
+                                    <option value="">-- Seleccione un perfil --</option>
+                                </select>
+                                <span asp-validation-for="RolId"
+                                      style="color:red;font-size:12px" class="d-block text-start"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab Sucursales -->
+                    <div class="tab-pane fade" id="tab-sucursales" role="tabpanel">
+                        <p class="text-muted small mb-2">
+                            <i class="ti ti-info-circle me-1"></i>
+                            Selecciona las sucursales a las que este usuario tiene acceso.
+                        </p>
+
+                        <!-- Buscador -->
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="ti ti-search"></i>
+                                </span>
+                                <input type="text"
+                                       id="buscadorSucursales"
+                                       class="form-control"
+                                       placeholder="Buscar sucursal..."
+                                       autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="table-responsive" style="max-height:320px; overflow-y:auto;">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th style="width:40px;"></th>
+                                        <th>Sucursal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodySucursales">
+                                    @foreach (var s in ViewBag.ListaSucursales ?? new List<SelectListItem>())
+                                    {
+                                        var asignado = Model.SucursalesAsignadas.Contains(Guid.Parse(s.Value));
+
+                                        <tr class="fila-sucursal" data-nombre="@s.Text.ToLower()">
+
+                                            <td class="text-center align-middle" >
+                                                <input class="form-check-input chkSucursal"
+                                                       type="checkbox"
+                                                       name="SucursalesAsignadas"
+                                                       value="@s.Value"
+                                                       id="suc_@s.Value"
+                                                @(asignado ? "checked" : "") />
+                                            </td>
+
+                                            <td class="align-middle text-start">
+                                                <label class="mb-0 fw-semibold" for="suc_@s.Value" style="cursor:pointer;">
+                                                    @s.Text
+                                                </label>
+                                            </td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                            <div id="sinResultadosSucursales" class="text-center text-muted py-4" style="display:none;">
+                                <i class="ti ti-search-off" style="font-size:32px;"></i>
+                                <p class="mb-0 mt-2">No se encontraron sucursales</p>
+                            </div>
+                        </div>
+
+                        @if (!(Model.ListaSucursales?.Any() ?? false))
+                        {
+                            <div class="alert alert-warning py-2">
+                                <i class="ti ti-alert-triangle me-1"></i>
+                                No hay sucursales registradas.
+                                <a href="/Admin/Sucursales/Index" target="_blank">Crear sucursal</a>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Tab Permisos Especiales -->
+                    <div class="tab-pane fade" id="tab-permisos" role="tabpanel">
+                        <p class="text-muted small mb-2">
+                            <i class="ti ti-info-circle me-1"></i>
+                            Estos permisos son adicionales al rol y se aplican individualmente.
+                        </p>
+
+                        <!-- Buscador -->
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="ti ti-search"></i>
+                                </span>
+                                <input type="text"
+                                       id="buscadorPermisos"
+                                       class="form-control"
+                                       placeholder="Buscar permiso..."
+                                       autocomplete="off" />
+                            </div>
+                        </div>
+
+                        <div class="table-responsive" style="max-height:320px; overflow-y:auto;">
+                            <table class="table table-sm table-hover mb-0">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th style="width:40px;"></th>
+                                        <th>Permisos Especiales</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbodyPermisos">
+                                    @{
+                                        var permisosDisponibles = new[]
+                                        {
+                                            new { Value = "anular_ventas",                  Label = "Anular ventas",                   Icono = "ti-ban",           Color = "danger"  },
+                                            new { Value = "reabrir_entrada",                Label = "Reabrir entrada de mercancía",    Icono = "ti-lock-open",     Color = "warning" },
+                                            new { Value = "cerrar_caja_ajena",              Label = "Cerrar caja de otro usuario",     Icono = "ti-building-bank", Color = "warning" },
+                                            new { Value = "ver_reportes_sucursales",        Label = "Ver reportes de las sucursales",  Icono = "ti-chart-bar",     Color = "info"    },
+                                            new { Value = "exportar_reportes",              Label = "Exportar reportes",               Icono = "ti-file-export",   Color = "info"    },
+                                            new { Value = "gestionar_descuentos",           Label = "Gestionar descuentos",            Icono = "ti-discount",      Color = "success" },
+                                            new { Value = "ver_costos_productos",           Label = "Ver costos de productos",         Icono = "ti-eye-dollar",    Color = "success" },
+                                            new { Value = "gestionar_sucursales_asignadas", Label = "Gestionar sucursales asignadas",  Icono = "ti-building",      Color = "primary" },
+                                            new { Value = "ver_auditoria", Label = "Ver auditoría del sistema", Icono = "ti-history", Color = "dark" }
+                                        };
+                                    }
+                                    @foreach (var p in permisosDisponibles)
+                                    {
+                                        var asignado = Model.PermisosEspeciales.Contains(p.Value);
+
+                                        <tr class="fila-permiso" data-nombre="@p.Label.ToLower()">
+
+                                            <td class="text-start align-middle">
+
+                                                <input class="form-check-input chkPermiso"
+                                                       type="checkbox"
+                                                       name="PermisosEspeciales"
+                                                       value="@p.Value"
+                                                       id="perm_@p.Value"
+                                                @(asignado ? "checked" : "") />
+                                            </td>
+
+                                            <td class="text-start align-middle">
+
+                                                <label class="mb-0" for="perm_@p.Value" style="cursor:pointer;">
+                                                    <i class="ti @p.Icono me-1 text-@p.Color"></i>
+                                                    <span class="fw-semibold">@p.Label</span>
+                                                </label>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+
+                            <div id="sinResultadosPermisos" class="text-center text-muted py-4" style="display:none;">
+                                <i class="ti ti-search-off" style="font-size:32px;"></i>
+                                <p class="mb-0 mt-2">No se encontraron permisos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("usuarios")" />
+</div>
+<script src="~/assets/plugins/iCheck/icheck.min.js"></script>
+<script src="~/js/Views/Usuarios/CrearUsuario.js" asp-append-version="true"></script>

@@ -8,6 +8,7 @@ public interface ICajasRepositorio
     Task<ValidationResult> AddAsync(Caja entidad);
     Task<ValidationResult> DeleteAsync(Caja entidad);
     Task<Caja?> GetByIdAsync(Guid id);
+    Task<Caja?> GetByUsuarioIdAsync(Guid id);
     Task<IQueryable<Caja>> GetQueryable(Guid? sucursalId = null);
     Task<ValidationResult> InactivateAsync(Caja entidad);
     Task<ValidationResult> UpdateAsync(Caja entidad);
