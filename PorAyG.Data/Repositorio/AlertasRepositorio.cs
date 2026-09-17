@@ -87,4 +87,14 @@ public class AlertasRepositorio : IAlertasRepositorio
             fecha = alerta.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
         });
     }
+
+    public Task ActualizarContadorAsync(int total)
+    {
+        throw new NotImplementedException();
+    }
+
+    public Task EnviarNuevaAlertaAsync(object alerta)
+    {
+        throw new NotImplementedException();
+    }
 }

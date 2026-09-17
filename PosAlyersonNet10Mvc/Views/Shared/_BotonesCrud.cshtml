@@ -1,0 +1,29 @@
+﻿@model string
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var esSuperAdmin = User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total");
+}
+
+<div class="card-header d-flex justify-content-between align-items-center py-3">
+    <h4 class="mb-0 fw-bold">
+        <span class="ms-2">@Model</span>
+    </h4>
+
+    <div class="d-flex gap-2">
+
+        @if (User.HasClaim(c => c.Value == $"{controlador}_crear") || esSuperAdmin)
+        {
+            <button class="ladda-button btn btn-primary btn-sm rounded-pill" data-style="expand-right" id="btnAgregar">
+                <span class="ladda-label">
+                    <i class="ti ti-plus"></i> Nuevo
+                </span>
+            </button>  
+        }
+
+            <button class="ladda-button btn btn-success btn-sm rounded-pill" data-style="expand-right" id="btnActualizar">
+                <span class="ladda-label">
+                    <i class="ti ti-refresh"></i> Actualizar
+                </span>
+            </button>
+    </div>
+</div>

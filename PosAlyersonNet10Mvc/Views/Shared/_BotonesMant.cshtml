@@ -1,0 +1,28 @@
+﻿@model string
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var esSuperAdmin = User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total");
+    var tienePermiso = User.HasClaim(c => c.Value == $"{controlador}_crear") || User.HasClaim(c => c.Value == $"{controlador}_editar");
+}
+<div class="mt-2 botones-mant-fijo" id="botones_@Model">
+
+    @if (tienePermiso || esSuperAdmin)
+    {
+        <button class="ladda-button btn btn-primary btn-sm rounded-pill"
+                data-style="expand-right" id="btnGuardar_@Model">
+            <span class="ladda-label">
+                <i class="ti ti-device-floppy"></i> Guardar
+            </span>
+        </button>
+    }
+
+        <button class="btn btn-link text-danger fw-semibold" id="btnCancelar_@Model">
+            <i class="ti ti-square-rounded-x"></i> &nbsp; Salir
+        </button>
+</div>
+<script>
+    (function () {
+        var $contenedor = $('#botones_@Model');
+        window['btnGuardar_@Model'] = Ladda.create($contenedor.find('#btnGuardar_@Model')[0]);
+    })();
+</script>

@@ -1,0 +1,477 @@
+﻿@using PosAlyersonNet10Mvc.Helpers
+@using PosAyG.Dominio.Interfaz
+
+@inject ControllerDiscovery _menuController;
+@inject ISessionServicios _servicios;
+@{
+    var controllers = _menuController.ObtenerControladores();
+    var areasDesplegadas = new HashSet<string>();
+    string SlugId(string texto) =>
+        texto.Replace(" ", "-")
+             .Replace(".", "")
+             .Replace(",", "")
+             .Replace("&", "y")
+             .Trim('-');
+
+    bool isVendedor = _servicios.IsVendedor;
+    bool isSuperAdmin = _servicios.IsSuperAdmin;
+    var sucursalesAsignadas = _servicios.ObtenerClaimsSession<List<string>>("NombreSucursal");
+}
+<!-- Sidenav Menu Start -->
+<div class="sidenav-menu">
+
+    <!-- Brand Logo -->
+    <a href="index.html" class="logo">
+        <span class="logo logo-light">
+            <span class="logo-lg"><img src="~/assets/images/logo.png" alt="logo"></span>
+            <span class="logo-sm"><img src="~/assets/images/logo-sm.png" alt="small logo"></span>
+        </span>
+
+        <span class="logo logo-dark">
+            <span class="logo-lg"><img src="~/assets/images/logo-black.png" alt="dark logo"></span>
+            <span class="logo-sm"><img src="~/assets/images/logo-sm.png" alt="small logo"></span>
+        </span>
+    </a>
+
+    <!-- Sidebar Hover Menu Toggle Button -->
+    <button class="button-on-hover">
+        <i class="ti ti-menu-4 fs-22 align-middle"></i>
+    </button>
+
+    <!-- Full Sidebar Menu Close Button -->
+    <button class="button-close-offcanvas">
+        <i class="ti ti-x align-middle"></i>
+    </button>
+
+    <div class="scrollbar" data-simplebar>
+
+        <!-- User -->
+        <div class="sidenav-user">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <a href="pages-profile.html" class="link-reset">
+                        <img src="~/assets/images/users/user-2.jpg" alt="user-image" class="rounded-circle mb-2 avatar-md">
+                        <span class="sidenav-user-name fw-bold">@_servicios.NombreCompleto</span>
+
+                        @foreach (var item in sucursalesAsignadas)
+                        {
+                            <span class="fs-12 fw-semibold"> @item </span>
+                            <br />
+                        }
+                        
+                    </a>
+                </div>
+
+                <div>
+                    <a class="dropdown-toggle drop-arrow-none link-reset sidenav-user-set-icon" data-bs-toggle="dropdown" data-bs-offset="0,12" href="#!" aria-haspopup="false" aria-expanded="false">
+                        <i class="ti ti-settings fs-24 align-middle ms-1"></i>
+                    </a>
+
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <!-- Mi Perfil -->
+                        <a onclick="abrirMiPerfil()" class="dropdown-item" style="cursor: pointer">
+                            <i class="ti ti-user-circle me-2 fs-17 align-middle"></i>
+                            <span class="align-middle">Mi Perfil</span>
+                        </a>
+
+                        @if (_servicios.ObtenerSucursalesIdAsignadas().Count > 1)
+                        {
+                            <!-- Cambiar Sucursal -->
+                            <a href="/Home/SeleccionarSucursal" class="dropdown-item">
+                                <i class="ti ti-replace me-2 fs-17 align-middle"></i>
+                                <span class="align-middle">Cambiar Sucursal</span>
+                            </a>
+                        }
+
+                        <!-- Divider -->
+                        <div class="dropdown-divider"></div>
+
+                        <!-- Logout -->
+                        <a onclick="cerrarSesion()" class="dropdown-item text-danger fw-semibold" style="cursor: pointer">
+                            <i class="ti ti-logout-2 me-2 fs-17 align-middle"></i>
+                            <span class="align-middle">Cerrar Sesión</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--- Sidenav Menu -->
+        <ul class="side-nav">
+
+            <li class="side-nav-title">Menú</li>
+
+            @if (isVendedor)
+            {
+                foreach (var menu in controllers)
+                {
+                    <li class="side-nav-item">
+                        <a class="side-nav-link" id="@menu.NombreController" style="cursor: pointer">
+                            <span class="menu-icon"><i class="ti ti-stack-front"></i></span>
+                            <span class="menu-text">@menu.NombreModulo</span>
+                        </a>
+                    </li>
+                }
+            }
+            else
+            {
+                @foreach (var menu in controllers)
+                {
+                    if (!string.IsNullOrEmpty(menu.AreaModulo))
+                    {
+                        if (areasDesplegadas.Contains(menu.AreaModulo))
+                        {
+                            continue;
+                        }
+
+                        areasDesplegadas.Add(menu.AreaModulo);
+
+                        var mismasAreas = controllers.Where(c => c.AreaModulo == menu.AreaModulo)
+                        .OrderBy(m => m.OrdenModulo)
+                        .ToList();
+
+                        if (!isSuperAdmin)
+                        {
+                            @if (!mismasAreas.Any(a => User.HasClaim(aa => aa.Value == $"{a.NombreController.Replace("Controller", string.Empty)}_ver")))
+                            {
+                                continue;
+                            }
+                        }
+
+                        var idArea = SlugId(menu.AreaModulo); // ← id seguro, calculado una sola vez
+
+                        <li class="side-nav-title">@menu.AreaModulo</li>
+
+                        <li class="side-nav-item">
+                            <a data-bs-toggle="collapse" href="#sidebar_@idArea" aria-expanded="true" aria-controls="sidebar_@idArea" class="side-nav-link">
+                                <span class="menu-icon"><i class="ti ti-arrow-badge-right"></i> </span>
+                                <span class="menu-text"> @menu.AreaModulo </span>
+                                <span class="menu-arrow"></span>
+                            </a>
+                            <div class="collapse" id="sidebar_@idArea" style="">
+                                <ul class="sub-menu">
+
+                                    @foreach (var item in mismasAreas)
+                                    {
+                                        if (User.HasClaim(p => p.Value == $"{item.NombreController.Replace("Controller", string.Empty)}_ver") || isSuperAdmin)
+                                        {
+                                            <li class="side-nav-item">
+                                                <a asp-area="@item.AreaController"
+                                                   asp-action="Index"
+                                                   asp-controller="@item.NombreController.Replace("Controller", string.Empty)" class="side-nav-link">
+                                                    <span class="menu-icon"> <i class="ti ti-grip-vertical"></i> </span>
+                                                    <span class="menu-text">@item.NombreModulo</span>
+                                                </a>
+                                            </li>
+                                        }
+                                    }
+                                </ul>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        if (User.HasClaim(p => p.Value == $"{menu.NombreController.Replace("Controller", string.Empty)}_ver") || isSuperAdmin)
+                        {
+                            <li class="side-nav-item">
+                                <a asp-area="@menu.AreaController"
+                                   asp-action="Index"
+                                   asp-controller="@menu.NombreController.Replace("Controller", string.Empty)" class="side-nav-link">
+                                    <span class="menu-icon"><i class="ti ti-stack-front"></i></span>
+                                    <span class="menu-text">@menu.NombreModulo</span>
+                                </a>
+                            </li>
+                        }
+                    }
+                }
+            }
+        </ul>
+    </div>
+</div>
+
+<!-- Sidenav Menu End -->
+<!-- Topbar Start -->
+<header class="app-topbar">
+    <div class="container-fluid topbar-menu">
+        <div class="d-flex align-items-center gap-2">
+            <!-- Topbar Brand Logo -->
+            <div class="logo-topbar">
+                <!-- Logo light -->
+                <a href="index.html" class="logo-light">
+                    <span class="logo-lg">
+                        <img src="assets/images/logo.png" alt="logo">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="assets/images/logo-sm.png" alt="small logo">
+                    </span>
+                </a>
+
+                <!-- Logo Dark -->
+                <a href="index.html" class="logo-dark">
+                    <span class="logo-lg">
+                        <img src="assets/images/logo-black.png" alt="dark logo">
+                    </span>
+                    <span class="logo-sm">
+                        <img src="assets/images/logo-sm.png" alt="small logo">
+                    </span>
+                </a>
+            </div>
+
+            <!-- Sidebar Menu Toggle Button -->
+            <button class="sidenav-toggle-button btn btn-primary btn-icon">
+                <i class="ti ti-menu-4 fs-22"></i>
+            </button>
+
+            <!-- Horizontal Menu Toggle Button -->
+            <button class="topnav-toggle-button px-2" data-bs-toggle="collapse" data-bs-target="#topnav-menu-content">
+                <i class="ti ti-menu-4 fs-22"></i>
+            </button>
+
+            <!-- Search -->
+            <div class="app-search d-none d-xl-flex">
+                <input type="search" class="form-control topbar-search" name="search" placeholder="Search for something...">
+                <i data-lucide="search" class="app-search-icon text-muted"></i>
+            </div>
+
+
+        </div> <!-- .d-flex-->
+
+        <div class="d-flex align-items-center gap-2">
+
+            <!-- Messages Dropdown -->
+            <div class="topbar-item">
+                <div class="dropdown">
+                    <button class="topbar-link dropdown-toggle drop-arrow-none" data-bs-toggle="dropdown" data-bs-offset="0,22" type="button" data-bs-auto-close="outside" aria-haspopup="false" aria-expanded="false">
+                        <i data-lucide="mails" class="fs-xxl"></i>
+                        <span class="badge text-bg-success badge-circle topbar-badge">7</span>
+                    </button>
+
+                    <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-lg">
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h6 class="m-0 fs-md fw-semibold">Messages</h6>
+                                </div>
+                                <div class="col text-end">
+                                    <a href="#!" class="badge badge-soft-success badge-label py-1">09 Notifications</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="max-height: 300px;" data-simplebar>
+                            <!-- item 1 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap active" id="message-1">
+                                <span class="d-flex gap-3">
+                                    <span class="flex-shrink-0">
+                                        <img src="assets/images/users/user-1.jpg" class="avatar-md rounded-circle" alt="User Avatar">
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Liam Carter</span> uploaded a new document to <span class="fw-medium text-body">Project Phoenix</span>
+                                        <br>
+                                        <span class="fs-xs">5 minutes ago</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-1">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!-- item 2 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap" id="message-2">
+                                <span class="d-flex gap-3">
+                                    <span class="flex-shrink-0">
+                                        <img src="assets/images/users/user-2.jpg" class="avatar-md rounded-circle" alt="User Avatar">
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Ava Mitchell</span> commented on <span class="fw-medium text-body">Marketing Campaign Q3</span>
+                                        <br>
+                                        <span class="fs-xs">12 minutes ago</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-2">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!-- item 3 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap" id="message-3">
+                                <span class="d-flex gap-3">
+                                    <span class="avatar-md flex-shrink-0">
+                                        <span class="avatar-title text-bg-info rounded-circle fs-22">
+                                            <i data-lucide="shield-user" class="fs-22 fill-white"></i>
+                                        </span>
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Noah Blake</span> updated the status of <span class="fw-medium text-body">Client Onboarding</span>
+                                        <br>
+                                        <span class="fs-xs">30 minutes ago</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-3">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!-- item 4 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap" id="message-4">
+                                <span class="d-flex gap-3">
+                                    <span class="flex-shrink-0">
+                                        <img src="assets/images/users/user-4.jpg" class="avatar-md rounded-circle" alt="User Avatar">
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Sophia Taylor</span> sent an invoice for <span class="fw-medium text-body">Service Renewal</span>
+                                        <br>
+                                        <span class="fs-xs">1 hour ago</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-4">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!-- item 5 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap" id="message-5">
+                                <span class="d-flex gap-3">
+                                    <span class="flex-shrink-0">
+                                        <img src="assets/images/users/user-5.jpg" class="avatar-md rounded-circle" alt="User Avatar">
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Ethan Moore</span> completed the task <span class="fw-medium text-body">UI Review</span>
+                                        <br>
+                                        <span class="fs-xs">2 hours ago</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-5">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+
+                            <!-- item 6 -->
+                            <div class="dropdown-item notification-item py-2 text-wrap" id="message-6">
+                                <span class="d-flex gap-3">
+                                    <span class="flex-shrink-0">
+                                        <img src="assets/images/users/user-6.jpg" class="avatar-md rounded-circle" alt="User Avatar">
+                                    </span>
+                                    <span class="flex-grow-1 text-muted">
+                                        <span class="fw-medium text-body">Olivia White</span> assigned you a task in <span class="fw-medium text-body">Sales Pipeline</span>
+                                        <br>
+                                        <span class="fs-xs">Yesterday</span>
+                                    </span>
+                                    <button type="button" class="flex-shrink-0 text-muted btn btn-link p-0" data-dismissible="#message-6">
+                                        <i class="ti ti-xbox-x-filled fs-xxl"></i>
+                                    </button>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- All-->
+                        <a href="javascript:void(0);" class="dropdown-item text-center text-reset text-decoration-underline link-offset-2 fw-bold notify-item border-top border-light py-2">
+                            Read All Messages
+                        </a>
+
+                    </div> <!-- End dropdown-menu -->
+                </div> <!-- end dropdown-->
+            </div> <!-- end topbar item-->
+
+            <!-- Notification Dropdown -->
+            <div class="topbar-item">
+                <div class="dropdown">
+                    <button 
+                        class="topbar-link dropdown-toggle drop-arrow-none" 
+                        data-bs-toggle="dropdown" 
+                        data-bs-offset="0,22" 
+                        type="button" 
+                        data-bs-auto-close="outside" 
+                        aria-haspopup="false" 
+                        aria-expanded="false"
+                        id="btnCampana">
+
+                        <i data-lucide="bell" class="fs-xxl"></i>
+                        <span class="badge badge-square text-bg-warning topbar-badge" id="badgeAlertas"></span>
+
+                    </button>
+
+                    <div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-lg">
+                        <div class="px-3 py-2 border-bottom">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h6 class="m-0 fs-md fw-semibold">Notificaciones</h6>
+                                </div>
+                                <div class="col text-end">
+                                    <a id="btnMarcarTodasLeidas"
+                                           class="badge text-bg-light badge-label py-1">
+                                        Marcar todas como leídas
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="max-height:300px;" data-simplebar id="listaAlertas">
+                            <div class="text-center text-muted py-3 small">
+                                <i class="ti ti-loader-2 me-1"></i>Cargando...
+                            </div>
+                        </div>
+
+                        <a class="dropdown-item text-center text-reset text-decoration-underline
+                            link-offset-2 fw-bold notify-item border-top border-light py-2">
+                            Ver todas
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Light/Dark Mode Button -->
+            <div class="topbar-item d-none d-sm-flex">
+                <button class="topbar-link" id="light-dark-mode" type="button">
+                    <i data-lucide="moon" class="fs-xxl mode-light-moon"></i>
+                    <i data-lucide="sun" class="fs-xxl mode-light-sun"></i>
+                </button>
+            </div>
+
+            <!-- User Dropdown -->
+            <div class="topbar-item nav-user">
+                <div class="dropdown">
+                    <a class="topbar-link dropdown-toggle drop-arrow-none px-2" data-bs-toggle="dropdown" data-bs-offset="0,16" href="#!" aria-haspopup="false" aria-expanded="false">
+                        <img src="assets/images/users/user-2.jpg" width="32" class="rounded-circle me-lg-2 d-flex" alt="user-image">
+                        <div class="d-lg-flex align-items-center gap-1 d-none">
+                            <h5 class="my-0">@_servicios.NombreUsuario</h5>
+                            <i class="ti ti-chevron-down align-middle"></i>
+                        </div>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <!-- Header -->
+                        <div class="dropdown-header noti-title">
+                            <h6 class="text-overflow m-0">Welcome back!</h6>
+                        </div>
+
+                        <!-- My Profile -->
+                        <a onclick="abrirMiPerfil()" class="dropdown-item" style="cursor: pointer">
+                            <i class="ti ti-user-circle me-2 fs-17 align-middle"></i>
+                            <span class="align-middle">Mi Perfil</span>
+                        </a>                       
+
+                        <!-- Logout -->
+                        <a onclick="cerrarSesion()" class="dropdown-item text-danger fw-semibold" style="cursor: pointer">
+                            <i class="ti ti-logout-2 me-2 fs-17 align-middle"></i>
+                            <span class="align-middle">Cerrar Sesión</span>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+<!-- Topbar End -->
+
+<script>        
+    var vistaMiPerfil;
+    async function abrirMiPerfil() {
+        vistaMiPerfil = await abrirMantenimiento(
+            '/Admin/Usuarios/MiPerfil/',
+            '', // sin id, siempre trae el del usuario en sesión
+            null, // sin dataTable que recargar
+            'md'
+        );
+    }
+</script>

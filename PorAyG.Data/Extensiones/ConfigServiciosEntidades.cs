@@ -11,7 +11,7 @@ public static class ConfigServiciosEntidades
         if (services == null) throw new ArgumentNullException(nameof(services));
 
         // Servicios de Alertas
-        services.AddScoped<IAlertasRepositorio, AlertasRepositorio>();
+        //services.AddScoped<IAlertasRepositorio, AlertasRepositorio>();
 
         // Servicios de Entidades
         services.AddScoped<ICategoriaRepositorio, CategoriaRepositorio>();
@@ -20,7 +20,8 @@ public static class ConfigServiciosEntidades
         services.AddScoped<IEntadaMercanciasRepositorio, EntradaMercanciasRepositorio>();
         services.AddScoped<IProductoRepositorio, ProductoRespoitorio>();
         services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
-
+        services.AddScoped<ICajasRepositorio, CajasRepositorio>();
+        services.AddScoped<ISucursalesRepositorio, SucursalesRepositorio>();
 
         return services;
     }

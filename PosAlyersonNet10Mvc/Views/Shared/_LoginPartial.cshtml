@@ -1,6 +1,7 @@
-﻿@using Microsoft.AspNetCore.Identity
+﻿@* @using Microsoft.AspNetCore.Identity
+@using PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._1.__Entidades
 @inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+@inject UserManager<Usuarios> UserManager
 
 <ul class="navbar-nav">
 @if (SignInManager.IsSignedIn(User))
@@ -24,3 +25,4 @@ else
     </li>
 }
 </ul>
+ *@

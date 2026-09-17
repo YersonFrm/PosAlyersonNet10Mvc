@@ -1,25 +1,39 @@
 using PorAyG.Data.Extensiones;
 using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Extensiones;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Extensiones;
+using PosAyG.Share.Servicios;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var app = builder.Build();
+// ── Servicios básicos MVC ─────────────────────────────────────────────────
+builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
+builder.Services.AddScoped<ControllerDiscovery>();
 
-// Alertas hub
-// Servicios Internos de web
+
+// ── Registrar servicios ANTES de builder.Build() ──────────────────────────
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IAlertasRepositorio, AlertaHub>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ISessionServicios, SessionServicios>();
 
 builder.Services
     .AddAutoMapper()
     .AddFluentValidation()
-    .AddDatabase(builder.Configuration)  
-    .AddServiciosEntidades();
+    .AddDatabase(builder.Configuration)
+    .AddServiciosEntidades()
+    .AddServiciosAplicacion();
 
+// Identity y autorización
+builder.Services.AddAuthorization();
 
-// Configure the HTTP request pipeline.
+// ── Build ─────────────────────────────────────────────────────────────────
+var app = builder.Build();
+
+// ── Pipeline DESPUÉS de builder.Build() ───────────────────────────────────
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -27,14 +41,13 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
 
-app.UseAuthentication();    
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapHub<NotificacionHub>("/hubs/notificaciones");

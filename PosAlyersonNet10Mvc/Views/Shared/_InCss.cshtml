@@ -1,0 +1,329 @@
+﻿    
+<style>
+ 
+    /* ══════════════════════════════════════════════════════════════════════════
+       SELECT — Estilo consistente con Inspinia
+       ══════════════════════════════════════════════════════════════════════════ */
+
+    .form-select-sm {
+        border: 1px solid #e5e9ec;
+        border-radius: 8px;
+        padding: 6px 32px 6px 12px;
+        font-size: 0.875rem;
+        color: #495057;
+        background-color: #fff;
+        transition: all 0.2s ease;
+        box-shadow: none;
+    }
+
+        .form-select:hover {
+            border-color: #c8d0d8;
+        }
+
+        .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.12);
+            outline: none;
+        }
+
+        .form-select:disabled {
+            background-color: #f8f9fa;
+            color: #adb5bd;
+            cursor: not-allowed;
+        }
+
+    /* Tamaño pequeño — usado en filtros de DataTables */
+    .form-select-sm {
+        padding: 5px 28px 5px 10px;
+        font-size: 0.8125rem;
+        border-radius: 7px;
+    }
+
+    /* Optgroup — estilo del label del grupo */
+    .form-select optgroup {
+        font-weight: 700;
+        font-size: 0.8125rem;
+        color: #1e88e5;
+        background-color: #f8f9fa;
+    }
+
+    .form-select option {
+        font-weight: 400;
+        color: #495057;
+        padding: 6px 10px;
+    }
+    /* ══════════════════════════════════════════════════════════════════════════
+           CHOICES.JS
+           ══════════════════════════════════════════════════════════════════════════ */
+    .choices__input {
+        text-align: left !important;
+    }
+
+    .choices__item--selectable {
+        text-align: left !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+           TOM SELECT
+           ══════════════════════════════════════════════════════════════════════════ */
+
+    /* Contenedor del dropdown */
+    .ts-dropdown {
+        background-color: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
+        z-index: 9999 !important;
+    }
+
+        .ts-dropdown .ts-dropdown-content {
+            background-color: #fff !important;
+        }
+
+        /* Opciones del dropdown */
+        .ts-dropdown .option {
+            text-align: left !important;
+            padding: 8px 12px !important;
+            border-bottom: 1px solid #f3f3f3;
+            color: #5a6a85;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+            .ts-dropdown .option:last-child {
+                border-bottom: none;
+            }
+
+            .ts-dropdown .option:hover,
+            .ts-dropdown .option.active {
+                background-color: #e8f4fd !important;
+                color: #1e88e5 !important;
+                padding-left: 16px !important; /* pequeño desplazamiento al hover */
+                cursor: pointer;
+            }
+
+    /* Input de búsqueda */
+    .ts-wrapper .ts-control {
+        border-radius: 8px !important;
+        border-color: #e0e0e0 !important;
+        box-shadow: none !important;
+    }
+
+    .ts-wrapper.focus .ts-control {
+        border-color: #1e88e5 !important;
+        box-shadow: 0 0 0 3px rgba(30, 136, 229, 0.15) !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       TOM SELECT — Dropdown global, expande a la derecha por defecto
+       ══════════════════════════════════════════════════════════════════════════ */
+    .ts-wrapper {
+        position: relative !important;
+    }
+
+    .ts-dropdown {
+        background-color: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
+        z-index: 9999 !important;
+        min-width: 300px !important;
+        overflow: hidden;
+        /* ← Expansión a la derecha por defecto */
+        position: absolute !important;
+        left: 0 !important;
+        right: auto !important;
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+           FORM CONTROLS GENERALES
+           ══════════════════════════════════════════════════════════════════════════ */
+    .form-control::placeholder {
+        text-align: left !important;
+    }
+
+    .form-control {
+        text-align: left !important;
+    }
+
+        .form-control,
+        .form-control::placeholder {
+            text-align: left !important;
+        }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+       JQUERY-CONFIRM (Modales)
+       ══════════════════════════════════════════════════════════════════════════ */
+
+    .jconfirm-content {
+        overflow: hidden !important;
+    }
+
+    .jconfirm .jconfirm-box {
+        display: flex;
+        flex-direction: column;
+        max-height: min(85vh, calc(100vh - 100px)); /* ← nunca deja menos de 100px de margen arriba/abajo */
+        overflow: hidden;
+        align-items: end
+    }
+
+    .jconfirm .card-body {
+        max-height: 60vh;
+        overflow-y: auto;
+    }
+
+    .botones-mant-fijo {
+        background: #fff;
+        border-top: 1px solid #dee2e6;
+        padding: 10px 16px;
+        display: flex;
+        justify-content: flex-start; /* ← justifica a la izquierda */
+        align-items: center;
+        gap: 8px; /* ← espacio consistente entre Guardar y Salir */
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+           DATATABLES — Child Rows genérico
+           ══════════════════════════════════════════════════════════════════════════ */
+
+    /* Cursor pointer en filas expandibles */
+    table tbody tr:not(.child-row) {
+        cursor: pointer;
+    }
+
+    /* Fila padre activa */
+    table tbody tr.fila-activa td {
+        background-color: #f0f4ff !important;
+        border-bottom: none !important;
+    }
+
+    /* Fila hija */
+    table tbody tr.child-row td {
+        padding: 8px 16px !important;
+        border-top: none !important;
+        background-color: transparent !important;
+    }
+
+        /* Contenedor de botones en fila hija */
+        table tbody tr.child-row td > div {
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+            padding: 10px 16px !important;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 12px !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06) !important;
+            justify-content: flex-end !important; /* ← botones a la derecha */
+            width: 100% !important; /* ← ocupa todo el ancho */
+        }
+
+    /* Animaciones apertura/cierre */
+    table tbody tr.child-row {
+        animation: childRowFadeIn 0.15s ease-in;
+    }
+
+    @@keyframes childRowFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes childRowFadeOut {
+        from {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        to {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+    }
+
+    /* ══════════════════════════════════════════════════════════════════════════
+           DATATABLES — Barra de controles (layout topStart/topEnd)
+           ══════════════════════════════════════════════════════════════════════════ */
+
+    /* Botones de exportación PDF/Excel */
+    .dt-layout-row .botones-exportar-dt {
+        margin-left: 35px;
+    }
+
+    .botones-exportar-dt .input-group {
+        flex-wrap: nowrap !important;
+        width: auto !important;
+    }
+
+    .botones-exportar-dt .input-group {
+        flex-wrap: nowrap !important;
+    }
+
+    #filtroRangoFechaDt {
+        width: 180px !important;
+        min-width: 180px !important;
+    }
+
+
+
+    .dt-layout-start {
+        display: flex;
+        align-items: center;
+    }
+
+    /* Buscador — ocupa todo el espacio disponible SOLO en la fila que lo contiene */
+    .dt-layout-end:has(.dt-search) {
+        flex: 1 1 auto !important;
+        max-width: 100% !important;
+        width: auto !important;
+    }
+
+    .dt-layout-end .dt-search {
+        width: 100% !important;
+        display: flex !important;
+    }
+
+        .dt-layout-end .dt-search input[type="search"] {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-radius: 8px;
+        }
+
+            .dt-layout-end .dt-search input[type="search"]:focus {
+                border-color: #0d6efd;
+                box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.15);
+                outline: none;
+            }
+</style>
+<!-- Vendor css -->
+<link href="~/assets/css/vendors.min.css" rel="stylesheet" type="text/css">
+
+<!-- App css -->
+<link href="~/assets/css/app.min.css" rel="stylesheet" type="text/css">
+
+<!-- Datatables css -->
+<link href="~/assets/plugins/datatables/responsive.bootstrap5.min.css" rel="stylesheet" type="text/css">
+
+<!-- Ladda style -->
+<link href="~/assets/plugins/ladda/ladda-themeless.min.css" rel="stylesheet">
+
+<!-- Jquery confirm -->
+<link href="~/assets/plugins/jquery-confirm/jquery-confirm.min.css" rel="stylesheet" type="text/css">
+
+<!-- SweetAlert2 -->
+<link href="~/assets/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet" type="text/css">
+
+<!-- toastr -->
+<link href="~/assets/plugins/toastr.js/toastr.min.css" rel="stylesheet" type="text/css">
+
+<!-- tom-select -->
+<link href="~/assets/plugins/tom-select/css/tom-select.bootstrap5.css" rel="stylesheet" type="text/css">
+
+<!-- Data range picker -->
+<link href="~/assets/plugins/daterangepicker/daterangepicker.css" rel="stylesheet" type="text/css">

@@ -1,0 +1,486 @@
+﻿// ══════════════════════════════════════════════════════════════════════════
+// TOM SELECT — Categorías, Proveedores, Unidad de Medida
+// ══════════════════════════════════════════════════════════════════════════
+var Proveedores = new TomSelect('#ProveedorId', {
+    plugins: ['clear_button'],
+    placeholder: 'Selecciona una opción...',
+    create: true,
+    createFilter: function (input) {
+        var resultados = Object.values(this.options).filter(opt =>
+            opt.text.toLowerCase().includes(input.toLowerCase())
+        );
+        return resultados.length === 0;
+    },
+    onItemAdd: function () {
+        this.setTextboxValue('');
+        this.control_input.readOnly = true;
+        this.control_input.style.caretColor = 'transparent';
+    },
+    onItemRemove: function () {
+        this.control_input.readOnly = false;
+        this.control_input.style.caretColor = '';
+    },
+    onOptionAdd: function (value, item) {
+        CrearProveedor(value);
+    },
+    render: {
+        option: function (data, escape) {
+            return `<div class="option d-flex align-items-center gap-2">
+                        <i class="ti ti-chevron-right text-primary" style="font-size:12px;"></i>
+                        <span>${escape(data.text)}</span>
+                    </div>`;
+        },
+        no_results: function () {
+            return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-search-off fs-5"></i>
+                            <span>No se encontraron resultados</span>
+                        </div>
+                    </div>`;
+        },
+        loading: function () {
+            return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-loader-2 fs-5"></i>
+                            <span>Buscando...</span>
+                        </div>
+                    </div>`;
+        },
+        option_create: function (data, escape) {
+            return `<div class="create d-flex align-items-center gap-2 px-3 py-2 mt-1 mx-2 mb-1 rounded-3 bg-success-subtle border border-success-subtle">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-success-subtle"
+                             style="width:22px;height:22px;min-width:22px;">
+                            <i class="ti ti-circle-plus text-success" style="font-size:12px;"></i>
+                        </div>
+                        <span class="text-muted fw-bold">Agregar:</span>
+                        <span class="fw-semibold text-success">${escape(data.input)}</span>
+                    </div>`;
+        }
+    }
+});
+
+var Categorias = new TomSelect('#CategoriaId', {
+    plugins: ['clear_button'],
+    placeholder: 'Selecciona una opción...',
+    create: true,
+    createFilter: function (input) {
+        var resultados = Object.values(this.options).filter(opt =>
+            opt.text.toLowerCase().includes(input.toLowerCase())
+        );
+        return resultados.length === 0;
+    },
+    onItemAdd: function () {
+        this.setTextboxValue('');
+        this.control_input.readOnly = true;
+        this.control_input.style.caretColor = 'transparent';
+    },
+    onItemRemove: function () {
+        this.control_input.readOnly = false;
+        this.control_input.style.caretColor = '';
+    },
+    onOptionAdd: function (value, item) {
+        CrearCategoria(value);
+    },
+    render: {
+        optgroup_header: function (data, escape) {
+            return `<div class="optgroup-header d-flex align-items-center gap-2 px-2 py-1
+                                bg-primary-subtle text-primary fw-semibold">
+                        <i class="ti ti-folder" style="font-size:12px;"></i>
+                        ${escape(data.label)}
+                    </div>`;
+        },
+        option: function (data, escape) {
+            return `<div class="option d-flex align-items-center gap-2">
+                        <i class="ti ti-chevron-right text-primary" style="font-size:12px;"></i>
+                        <span>${escape(data.text)}</span>
+                    </div>`;
+        },
+        no_results: function () {
+            return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-search-off fs-5"></i>
+                            <span>No se encontraron resultados</span>
+                        </div>
+                    </div>`;
+        },
+        loading: function () {
+            return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-loader-2 fs-5"></i>
+                            <span>Buscando...</span>
+                        </div>
+                    </div>`;
+        },
+        option_create: function (data, escape) {
+            return `<div class="create d-flex align-items-center gap-2 px-3 py-2 mt-1 mx-2 mb-1 rounded-3 bg-success-subtle border border-success-subtle">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-success-subtle"
+                             style="width:22px;height:22px;min-width:22px;">
+                            <i class="ti ti-circle-plus text-success" style="font-size:12px;"></i>
+                        </div>
+                        <span class="text-muted fw-bold">Agregar:</span>
+                        <span class="fw-semibold text-success">${escape(data.input)}</span>
+                    </div>`;
+        }
+    }
+});
+
+var UnidadMedidaSelect; // ← se inicializa en el $(document).ready
+
+// ══════════════════════════════════════════════════════════════════════════
+// INICIALIZACIÓN — un solo $(document).ready consolidado
+// ══════════════════════════════════════════════════════════════════════════
+$(document).ready(function () {
+    $("input").attr("autocomplete", "off");
+    $("input.form-control").css("text-align", "left");
+
+    UnidadMedidaSelect = new TomSelect('#UnidadMedida', {
+        plugins: ['clear_button'],
+        placeholder: 'Selecciona una opción...',
+        persist: false,
+        render: {
+            no_results: function () {
+                return '<div class="no-results">No se encontraron resultados</div>';
+            },
+            loading: function () {
+                return '<div class="loading">Buscando...</div>';
+            }
+        }
+    });
+
+    document.querySelectorAll('[data-mask-format]').forEach(function (el) {
+        var formato = el.getAttribute('data-mask-format');
+        Inputmask(formato, { rightAlign: false }).mask(el);
+    });
+
+    actualizarBadgeSucursales();
+
+    // ← Al cargar en modo edición, calcular precio sin ITBIS si ya hay un valor
+    const precioVenta = parsearMoneda($('#PrecioVenta').val());
+    if (precioVenta > 0) {
+        calcularPrecios('conItbis');
+    }
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// GUARDAR / CANCELAR
+// ══════════════════════════════════════════════════════════════════════════
+$(document).on("click", "#btnGuardar_productos", function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    window['btnGuardar_productos'].start();
+    GuardarProductos()
+        .then(() => window['btnGuardar_productos'].stop())
+        .catch(() => window['btnGuardar_productos'].stop());
+});
+
+$(document).on("click", "#btnCancelar_productos", function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    vistaProductos.close();
+});
+
+async function GuardarProductos() {
+    // ← Serializar sucursales seleccionadas antes de guardar
+    const sucursales = [];
+    $('input[name$=".SucursalId"]').each(function () {
+        const sucursalId = $(this).val();
+        if (!sucursalId || sucursalId === '00000000-0000-0000-0000-000000000000') return;
+
+        sucursales.push({
+            sucursalId: sucursalId,
+            id: $(`input[name="SucursalesProducto[${sucursalId}].Id"]`).val() || '00000000-0000-0000-0000-000000000000',
+            stockActual: parseInt($(`input[name="SucursalesProducto[${sucursalId}].StockActual"]`).val()) || 0,
+            stockMinimo: parseInt($(`input[name="SucursalesProducto[${sucursalId}].StockMinimo"]`).val()) || 0,
+            estado: $(`input[name="SucursalesProducto[${sucursalId}].Estado"]`).is(':checked')
+        });
+    });
+
+    $('#sucursalesJson').val(JSON.stringify(sucursales));
+
+    $.validator.unobtrusive.parse($('#FormMantenimiento-Productos'));
+    var frmValidation = $('#FormMantenimiento-Productos').valid();
+
+    var url = '/Productos/Mantenimiento/';
+    if (frmValidation) {
+        var form_Entidad = $('#FormMantenimiento-Productos');
+        await new Promise((resolve, reject) => {
+            GuardadEntidad(url, form_Entidad, function (resultado) {
+                if (resultado.success) {
+                    if (resultado?.producto) {
+                        $(document).trigger('productoGuardado', [resultado.producto]);
+                        $('#buscadorProducto').val('');
+                    }
+                    mensajeOk(resultado.mensaje);
+                    vistaProductos.close();
+                    resolve();
+                } else {
+                    MensajeVentanaAdvertencia(resultado.mensaje);
+                    reject();
+                }
+            });
+        });
+    } else {
+        MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
+        throw new Error('Validación fallida');
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// CÓDIGO DE BARRAS
+// ══════════════════════════════════════════════════════════════════════════
+$(document).on('keypress', '#CodigoBarras', function (e) {
+    if (!/^\d$/.test(e.key)) e.preventDefault();
+});
+
+$(document).on('paste', '#CodigoBarras', function (e) {
+    e.preventDefault();
+    const texto = (e.originalEvent.clipboardData || window.clipboardData)
+        .getData('text')
+        .replace(/\D/g, '')
+        .substring(0, 13);
+    $(this).val(texto);
+});
+
+$(document).on('blur', '#CodigoBarras', function () {
+    const codigo = $(this).val().trim();
+    if (!codigo) return;
+
+    if (codigo.length !== 13) {
+        $(this).addClass('is-invalid');
+        $('#btnDescargarCodigo').hide();
+        MensajeVentanaAdvertencia("El código debe ser de 13 números.");
+        return;
+    }
+
+    $(this).removeClass('is-invalid');
+
+    $.get('/Productos/GenerarCodigoBarras', { codigo: codigo }, function (data) {
+        if (data.imagen) {
+            $('#previewCodigoBarras').attr('src', data.imagen).show();
+            $('#sinCodigo').hide();
+            $('#linkDescargar').attr({
+                href: data.imagen,
+                download: `barcode_${data.codigo}`
+            });
+            $('#btnDescargarCodigo').show();
+            $('#CodigoBarras').removeClass('is-invalid');
+        } else {
+            $('#CodigoBarras').addClass('is-invalid');
+            $('#btnDescargarCodigo').hide();
+            MensajeVentanaAdvertencia(data.error);
+        }
+    });
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// CREAR PROVEEDOR (desde TomSelect)
+// ══════════════════════════════════════════════════════════════════════════
+var vistaProveedores;
+function CrearProveedor(nuevoProveedor) {
+    vistaProveedores = $.confirm({
+        title: '',
+        ...CONFIG_VENTAJQUERYCONFIRM,
+        content: function () {
+            var self = this;
+            return $.ajax({
+                url: '/Proveedores/Mantenimiento/',
+                method: 'GET',
+                data: { param: nuevoProveedor }
+            }).done(function (response) {
+                $('.jconfirm-buttons').hide();
+                self.setContent(response);
+            }).fail(function (xhr) {
+                let mensaje = "Ocurrió un error inesperado.";
+                try {
+                    const json = JSON.parse(xhr.responseText);
+                    if (json.mensaje) mensaje = json.mensaje;
+                } catch (e) { }
+                self.setContent(`
+                    <div class="alert alert-danger">
+                        <i class="ti ti-alert-circle me-2"></i>${mensaje}
+                    </div>`);
+            });
+        },
+        onClose: function () {
+            Proveedores.clearOptions();
+            Proveedores.clear();
+            Proveedores.removeOption(nuevoProveedor);
+
+            cargarProveedores(function (result) {
+                Proveedores.addOption(result);
+                const nuevoProveedorId = result.filter(id => id.text.includes(nuevoProveedor));
+                if (nuevoProveedorId.length > 0) {
+                    Proveedores.setValue(nuevoProveedorId[0].value, true); // ← silent
+                }
+            });
+        },
+        buttons: {},
+    });
+}
+
+function cargarProveedores(callback) {
+    $.ajax({
+        type: 'GET',
+        url: '/Productos/TodosProveedores',
+        cache: false,
+        success: function (data) { callback(data.data); },
+        error: function (xhr, resp, text) { console.log(xhr, resp, text); }
+    });
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// CREAR CATEGORÍA (desde TomSelect — con soporte de optgroup)
+// ══════════════════════════════════════════════════════════════════════════
+var vistaCategorias;
+function CrearCategoria(nuevaCategoria) {
+    vistaCategorias = $.confirm({
+        title: '',
+        ...CONFIG_VENTAJQUERYCONFIRM,
+        content: function () {
+            var self = this;
+            return $.ajax({
+                url: '/Categorias/Mantenimiento/',
+                method: 'GET',
+                data: { param: nuevaCategoria }
+            }).done(function (response) {
+                $('.jconfirm-buttons').hide();
+                self.setContent(response);
+            }).fail(function (xhr) {
+                let mensaje = "Ocurrió un error inesperado.";
+                try {
+                    const json = JSON.parse(xhr.responseText);
+                    if (json.mensaje) mensaje = json.mensaje;
+                } catch (e) { }
+                self.setContent(`
+                    <div class="alert alert-danger">
+                        <i class="ti ti-alert-circle me-2"></i>${mensaje}
+                    </div>`);
+            });
+        },
+        onClose: function () {
+            Categorias.clearOptions();
+            Categorias.clear();
+            Categorias.removeOption(nuevaCategoria);
+
+            cargarCategorias(function (result) {
+                const gruposCreados = new Set();
+
+                result.forEach(item => {
+                    const nombreGrupo = item.group?.name;
+
+                    if (nombreGrupo && !gruposCreados.has(nombreGrupo)) {
+                        Categorias.addOptionGroup(nombreGrupo, { label: nombreGrupo });
+                        gruposCreados.add(nombreGrupo);
+                    }
+
+                    Categorias.addOption({
+                        value: item.value,
+                        text: item.text,
+                        optgroup: nombreGrupo
+                    });
+                });
+
+                Categorias.refreshOptions(false);
+
+                const nuevaCategoriaId = result.filter(id => id.text.includes(nuevaCategoria));
+                if (nuevaCategoriaId.length > 0) {
+                    Categorias.setValue(nuevaCategoriaId[0].value, true); // ← silent
+                }
+            });
+        },
+        buttons: {},
+    });
+}
+
+function cargarCategorias(callback) {
+    $.ajax({
+        type: 'GET',
+        url: '/Productos/TodosCategorias',
+        cache: false,
+        success: function (data) { callback(data.data); },
+        error: function (xhr, resp, text) { console.log(xhr, resp, text); }
+    });
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// CÁLCULO BIDIRECCIONAL DE PRECIOS (ITBIS)
+// ══════════════════════════════════════════════════════════════════════════
+function calcularPrecios(origen) {
+    const itbis = parseFloat($('#Itbis').val()) || 0;
+
+    if (origen === 'sinItbis') {
+        const precioSin = parsearMoneda($('#PrecioSinItbis').val());
+        if (!precioSin) return;
+
+        const monto = precioSin * (itbis / 100);
+        const precioVenta = precioSin + monto;
+
+        actualizarCampo('#PrecioVenta', precioVenta);
+        actualizarCampo('#MontoItbis', monto);
+    }
+    else if (origen === 'conItbis') {
+        const precioVenta = parsearMoneda($('#PrecioVenta').val());
+        if (!precioVenta) return;
+
+        const precioSin = precioVenta / (1 + itbis / 100);
+        const monto = precioVenta - precioSin;
+
+        actualizarCampo('#PrecioSinItbis', precioSin);
+        actualizarCampo('#MontoItbis', monto);
+    }
+}
+
+function parsearMoneda(valor) {
+    if (!valor) return 0;
+    return parseFloat(valor.replace(/[^0-9.]/g, '')) || 0;
+}
+
+function actualizarCampo(selector, valor) {
+    $(selector).val(valor.toFixed(2));
+}
+
+$('#PrecioSinItbis').on('change', function () {
+    calcularPrecios('sinItbis');
+});
+
+$('#PrecioVenta').on('change', function () {
+    calcularPrecios('conItbis');
+});
+
+$('#Itbis').on('change', function () {
+    const precioSin = parsearMoneda($('#PrecioSinItbis').val());
+    if (precioSin > 0) {
+        calcularPrecios('sinItbis');
+    } else {
+        calcularPrecios('conItbis');
+    }
+});
+
+// ══════════════════════════════════════════════════════════════════════════
+// SUCURSALES DEL PRODUCTO (checkbox por sucursal)
+// ══════════════════════════════════════════════════════════════════════════
+$(document).on('change', '.chkSucursalProducto', function () {
+    const sucursalId = $(this).data('sucursal-id');
+    const checked = $(this).is(':checked');
+    const campos = $(`.campos-stock-${sucursalId}`);
+    const card = $(`#card-sucursal-${sucursalId}`);
+    const checkEstado = $(`#checkEstado-${sucursalId}`);
+
+    if (checked) {
+        campos.show();
+        card.addClass('border-primary');
+        checkEstado.prop("checked", true);
+    } else {
+        campos.hide();
+        card.removeClass('border-primary');
+        checkEstado.prop("checked", false);
+    }
+
+    actualizarBadgeSucursales();
+});
+
+function actualizarBadgeSucursales() {
+    const total = $('.chkSucursalProducto:checked').length;
+    $('#badgeSucursalesProducto').text(total);
+}

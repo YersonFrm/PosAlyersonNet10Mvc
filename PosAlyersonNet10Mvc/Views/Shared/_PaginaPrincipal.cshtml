@@ -1,0 +1,80 @@
+﻿
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Starter Page | INSPINIA - Responsive Bootstrap 5 Admin Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Inspinia is the #1 best-selling admin dashboard template on WrapBootstrap. Perfect for building CRM, CMS, project management tools, and custom web apps with clean UI, responsive design, and powerful features.">
+    <meta name="keywords" content="Inspinia, admin dashboard, WrapBootstrap, HTML template, Bootstrap admin, CRM template, CMS template, responsive admin, web app UI, admin theme, best admin template">
+    <meta name="author" content="WebAppLayers">
+
+    <!-- App favicon -->
+    <link rel="shortcut icon" href="~/assets/images/favicon.ico">
+
+    <base href="/" />
+
+    <script>
+            var esSuperAdmin = @(User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ? "true" : "false");
+    </script>
+
+    <partial name="_InCss" />
+</head>
+
+<body>
+
+    <div class="wrapper">  
+        <partial name="_Menu" />
+
+        <div class="content-page">
+            <div class="container-fluid">  
+                <div class="page-title-head d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <h4 class="fs-sm text-uppercase fw-bold m-0">@ViewData["breadcrumb"]</h4>
+                    </div>
+
+                    <div class="text-end">
+                        <ol class="breadcrumb m-0 py-0">
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Inspinia</a></li>
+                            
+                            <li class="breadcrumb-item"><a href="javascript: void(0);">Pages</a></li>
+                            
+                            <li class="breadcrumb-item active">@ViewData["breadcrumb"]</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                @RenderBody()
+
+
+            </div>
+            <footer class="footer">
+                <div class="container-fluid">
+                    <div class="row">
+                        <d iv class="col-md-6 text-center text-md-start">
+                            © 2014 - <script>document.write(new Date().getFullYear())</script> <span class="fw-semibold">WebAppLayers</span> 
+                        </d>
+                        <div class="col-md-6">
+                            <div class="text-md-end d-none d-md-block">
+                                10GB of <span class="fw-bold">250GB</span> Free.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+        @Html.AntiForgeryToken()
+    </div>
+
+    <!-- Overlay de carga global -->
+    <partial name="_OverlayGlobal" />  
+    <partial name="_InJs" />
+    <partial name="_PermisosBotonesDataTables" />
+
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

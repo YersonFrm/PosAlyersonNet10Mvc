@@ -1,0 +1,37 @@
+﻿@{
+    var controladorLayout = ViewContext.RouteData.Values["controller"]?.ToString();
+    var esSuperAdmin = User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total");
+    var tienePermisoGestionarSucursales = User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_sucursales_asignadas");
+    var cantidadSucursales = User.Claims.Count(c => c.Type == "SucursalId");
+    
+    var mostrarSucursal = esSuperAdmin || (cantidadSucursales > 1 && tienePermisoGestionarSucursales);
+}
+<script>
+    var esSuperAdmin = @esSuperAdmin.ToString().ToLower();
+
+    var permisos = {
+        ver:        @(esSuperAdmin || User.HasClaim(c => c.Value == $"{controladorLayout}_ver") ? "true" : "false"),
+        crear:      @(esSuperAdmin || User.HasClaim(c => c.Value == $"{controladorLayout}_crear") ? "true" : "false"),
+        editar:     @(esSuperAdmin || User.HasClaim(c => c.Value == $"{controladorLayout}_editar") ? "true" : "false"),
+        desactivar: @(esSuperAdmin || User.HasClaim(c => c.Value == $"{controladorLayout}_desactivar") ? "true" : "false")
+    };
+
+    var permisosEspeciales = {
+        anularVentas:               esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "anular_ventas").ToString().ToLower(),
+        reabrirEntrada:             esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "reabrir_entrada").ToString().ToLower(),
+        cerrarCajaAjena:            esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "cerrar_caja_ajena").ToString().ToLower(),
+        verReporteTodasSucursales:  esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_reportes_todas_sucursales").ToString().ToLower(),
+        exportarReportes:           esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "exportar_reportes").ToString().ToLower(),
+        gestionarDescuentos:        esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_descuentos").ToString().ToLower(),
+        verCostosProductos:         esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_costos_productos").ToString().ToLower(),
+        convertirCotizaciones:      esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "convertir_cotizaciones").ToString().ToLower(),
+        gestionarSucursalesAsignadas: esSuperAdmin || @tienePermisoGestionarSucursales.ToString().ToLower()
+    };
+
+    // ← Corregido: ya no es solo cantidad, ahora incluye el permiso
+    var tieneMasUnaSucursal = @(mostrarSucursal.ToString().ToLower());
+
+    var controlador = {
+        nombre: "@controladorLayout"
+    };
+</script>
