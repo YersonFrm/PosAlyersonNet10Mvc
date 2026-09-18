@@ -5,8 +5,6 @@ using PosAyG.Aplicacion.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Interfaz;
-using PosAyG.Dominio.Querys;
-using PosAyG.Share.ViewsModels;
 using PosAyG.Share.ViewsModels.Admin;
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -22,9 +20,26 @@ public class AuditoriasApp : BaseAplicacion, IAuditoriasApp
         _mapper = mapper;
     }
 
-    public async Task<DtResult<AuditoriaDetalleViewModel>> GetAllQueryAsync(DtParameters dtParameters)
+    public async Task<DtResult<AuditoriaDetalleViewModel>> GetAllQueryAsync(DtParameters dtParameters,
+                                                                            string? fechaDesde = null,
+                                                                            string? fechaHasta = null,
+                                                                            string? accion = null,
+                                                                            string? entidad = null)
     {
         var query = await _auditoriaRepositorio.GetQueryable();
+
+        if (!string.IsNullOrEmpty(fechaDesde) && DateTime.TryParse(fechaDesde, out var desde))
+            query = query.Where(x => x.Fecha >= desde);
+
+        if (!string.IsNullOrEmpty(fechaHasta) && DateTime.TryParse(fechaHasta, out var hasta))
+            query = query.Where(x => x.Fecha <= hasta.AddDays(1).AddSeconds(-1));
+
+        if (!string.IsNullOrEmpty(accion))
+            query = query.Where(x => x.Accion == accion);
+
+        if (!string.IsNullOrEmpty(entidad))
+            query = query.Where(x => x.Entidad == entidad);
+
         var queryFilter = query.ProjectTo<AuditoriaDetalleViewModel>(_mapper.ConfigurationProvider);
         return queryFilter.AplicarFiltroGenerico(dtParameters);
     }

@@ -16,7 +16,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Admin/Auditoria/Todos",
+            url: "/Auditoria/Todos",
             type: "POST",
             datatype: "json",
             data: function (d) {
@@ -102,7 +102,7 @@ async function verDetalleAuditoria(id) {
             content: function () {
                 var self = this;
                 return $.ajax({
-                    url: '/Admin/Auditoria/VerDetalle/',
+                    url: '/Auditoria/VerDetalle/',
                     method: 'GET',
                     data: { Id: id }
                 }).done(function (response) {

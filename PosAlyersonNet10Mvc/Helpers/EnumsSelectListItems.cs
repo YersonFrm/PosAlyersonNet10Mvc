@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using PosAyG.Share.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.Reflection;
 
@@ -34,14 +34,14 @@ public static class EnumsSelectListItems
         });
     }
     public static IEnumerable<SelectListItem> ToSelectListAgrupado<T>(
-    this IEnumerable<T> lista,
-    Func<T, string> text,
-    Func<T, string> value,
-    Func<T, string> grupo,
-    bool conIndice = false)
+         this IEnumerable<T> lista,
+         Func<T, string> text,
+         Func<T, string> value,
+         Func<T, string> grupo,
+         bool conIndice = false)
     {
         var gruposCache = new Dictionary<string, SelectListGroup>();
-        var contadorPorGrupo = new Dictionary<string, int>(); // ← contador independiente por grupo
+        var contadorPorGrupo = new Dictionary<string, int>();
 
         return lista.Select(item =>
         {
@@ -49,12 +49,11 @@ public static class EnumsSelectListItems
 
             if (!gruposCache.TryGetValue(nombreGrupo, out var selectGroup))
             {
-                selectGroup = new SelectListGroup { Name = nombreGrupo };
+                selectGroup = new SelectListGroup(nombreGrupo);
                 gruposCache[nombreGrupo] = selectGroup;
-                contadorPorGrupo[nombreGrupo] = 0; // ← inicializa el contador de ese grupo
+                contadorPorGrupo[nombreGrupo] = 0;
             }
 
-            // ← Incrementa el contador SOLO de este grupo
             contadorPorGrupo[nombreGrupo]++;
             var indiceEnGrupo = contadorPorGrupo[nombreGrupo];
 
@@ -66,7 +65,5 @@ public static class EnumsSelectListItems
             };
         });
     }
-
-
 }
 

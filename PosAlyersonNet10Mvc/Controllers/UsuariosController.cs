@@ -76,10 +76,11 @@ public class UsuariosController : BaseController
         _session.AgregarClaimsSession("NombreSucursal", listaSucursales);
         return Redirect("/Home/Index");
     }
+
     [HttpGet]
     public IActionResult Index() => View();
 
-    [HttpGet]
+    [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters)
         => Json( await _usuariosServicios.GetAllQueryAsync(dtParameters));
 
@@ -126,14 +127,14 @@ public class UsuariosController : BaseController
 
         var roles = await _rolesServicios.GetAllAsync();
 
-        ViewBag.Roles = roles.ToSelectList(
+        viewmodel.Roles = roles.ToSelectList(
             text: p => p.Name,
             value: p => p.Id.ToString(),
             conIndice: true);
 
         var sucursales = await _sucursales.GetAllAsync(sinFiltro: false);
 
-        ViewBag.ListaSucursales = sucursales.ToSelectList(
+        viewmodel.ListaSucursales = sucursales.ToSelectList(
             text: p => p.Nombre + (p.EsPrincipal ? " ⭐" : ""),
             value: p => p.Id.ToString(),
             conIndice: true);
@@ -172,14 +173,14 @@ public class UsuariosController : BaseController
 
         var roles = await _rolesServicios.GetAllAsync();
 
-        ViewBag.Roles = roles.ToSelectList(
+        viewmodel.Roles = roles.ToSelectList(
             text: p => p.Name,
             value: p => p.Id.ToString(),
             conIndice: true);
 
         var sucursales = await _sucursales.GetAllAsync(sinFiltro: false);
 
-        ViewBag.ListaSucursales = sucursales.ToSelectList(
+        viewmodel.ListaSucursales = sucursales.ToSelectList(
             text: p => p.Nombre + (p.EsPrincipal ? " ⭐" : ""),
             value: p => p.Id.ToString(),
             conIndice: true);

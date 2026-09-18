@@ -1,0 +1,243 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+@model ProductosViewModel
+@{
+    Layout = null;
+    var base64 = Model.CodigoBarrasImagen != null
+        ? Convert.ToBase64String(Model.CodigoBarrasImagen)
+        : null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Etiquetas — @Model.Nombre</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        /* ── Controles (no se imprimen) ── */
+        .controles {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+            .controles h5 {
+                font-size: 16px;
+                font-weight: 700;
+                flex: 1;
+            }
+
+            .controles label {
+                font-size: 13px;
+                color: #666;
+                margin-right: 6px;
+            }
+
+            .controles input[type="number"] {
+                width: 80px;
+                padding: 6px 10px;
+                border: 1px solid #ddd;
+                border-radius: 8px;
+                font-size: 14px;
+                text-align: center;
+            }
+
+        .btn-imprimir {
+            background: #198754;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .btn-imprimir:hover {
+                background: #157347;
+            }
+
+        .btn-volver {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* ── Hoja carta ── */
+        .hoja {
+            background: white;
+            width: 216mm;
+            min-height: 279mm;
+            margin: 0 auto 20px;
+            padding: 10mm;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: 60mm;
+            gap: 4mm;
+            align-content: start;
+        }
+
+        /* ── Etiqueta individual ── */
+        .etiqueta {
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 4mm 3mm;
+            text-align: center;
+            gap: 2mm;
+        }
+
+            .etiqueta .nombre {
+                font-size: 11px;
+                font-weight: 700;
+                color: #111;
+                line-height: 1.2;
+                max-width: 100%;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+
+            .etiqueta img {
+                max-width: 100%;
+                max-height: 25mm;
+                object-fit: contain;
+            }
+
+            .etiqueta .precio {
+                font-size: 13px;
+                font-weight: 800;
+                color: #1a1a1a;
+            }
+
+            .etiqueta .codigo {
+                font-size: 9px;
+                color: #666;
+            }
+
+        /* ── Impresión ── */
+        @@media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .controles {
+                display: none !important;
+            }
+
+            .hoja {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: always;
+            }
+
+            @@page {
+                size: letter;
+                margin: 10mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Controles -->
+    <div class="controles">
+        <h5>🏷️ Etiquetas — @Model.Nombre</h5>
+        <label>Cantidad:</label>
+        <input type="number"
+               id="cantidad"
+               value="1"
+               min="1"
+               max="300" />
+        <button class="btn-imprimir" onclick="generarEtiquetas()">
+            🖨️ Generar
+        </button>
+        <button class="btn-imprimir" onclick="window.print()"
+                style="background:#0d6efd;">
+            📄 Imprimir
+        </button>
+        <button class="btn-volver" onclick="window.close()">
+            ✕ Cerrar
+        </button>
+    </div>
+
+    <!-- Contenedor de hojas -->
+    <div id="hojas"></div>
+
+    <script>
+        const nombre  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Nombre));
+        const precio  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                        Model.PrecioVenta.ToString("C", new System.Globalization.CultureInfo("es-DO"))));
+        const codigo  = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.CodigoBarras));
+        const imagen  = @Html.Raw(base64 != null
+                        ? $"\"data:image/png;base64,{base64}\""
+                        : "null");
+
+        // Etiquetas por hoja (3 columnas x 4 filas aprox en 60mm)
+        const POR_HOJA = 12;
+
+        function generarEtiquetas() {
+            const cantidad = parseInt(document.getElementById('cantidad').value) || 1;
+            const hojas    = document.getElementById('hojas');
+            hojas.innerHTML = '';
+
+            let etiquetasRestantes = cantidad;
+            while (etiquetasRestantes > 0) {
+                const enEstaHoja = Math.min(etiquetasRestantes, POR_HOJA);
+                hojas.appendChild(crearHoja(enEstaHoja));
+                etiquetasRestantes -= enEstaHoja;
+            }
+        }
+
+        function crearHoja(cantidad) {
+            const hoja = document.createElement('div');
+            hoja.className = 'hoja';
+
+            for (let i = 0; i < cantidad; i++) {
+                const etiqueta = document.createElement('div');
+                etiqueta.className = 'etiqueta';
+                etiqueta.innerHTML = `
+                    <div class="nombre">${nombre}</div>
+                    ${imagen
+                        ? `<img src="${imagen}" alt="Código de barras" />`
+                        : '<div style="font-size:9px;color:#999;">Sin imagen</div>'}
+                    <div class="precio">${precio}</div>
+                    <div class="codigo">${codigo ?? ''}</div>
+                `;
+                hoja.appendChild(etiqueta);
+            }
+
+            return hoja;
+        }
+
+        // Generar 1 etiqueta al cargar
+        generarEtiquetas();
+    </script>
+
+</body>
+</html>

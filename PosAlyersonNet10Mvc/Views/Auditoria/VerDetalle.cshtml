@@ -1,0 +1,75 @@
+﻿@using PosAyG.Share.ViewsModels.Admin
+@model AuditoriaDetalleViewModel
+@{
+    ViewData["Title"] = "DETALLE DE AUDITORÍA";
+    Layout = null;
+}
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-history me-2"></i>Detalle de Auditoría
+            </h4>
+        </div>
+        <div class="card-body">
+
+            <!-- Info general -->
+            <div class="row g-2 mb-3">
+                <div class="col-md-3">
+                    <div class="border rounded-3 p-2 text-center h-100">
+                        <small class="text-muted d-block fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Usuario</small>
+                        <span class="fw-semibold">@Model.NombreUsuario</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded-3 p-2 text-center h-100">
+                        <small class="text-muted d-block fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Acción</small>
+                        @{
+                            var (color, icono) = Model.Accion switch
+                            {
+                                "Crear" => ("success", "ti-plus"),
+                                "Editar" => ("warning", "ti-edit"),
+                                "Eliminar" => ("danger", "ti-trash"),
+                                _ => ("secondary", "ti-question-mark")
+                            };
+                        }
+                        <span class="badge bg-@color"><i class="ti @icono me-1"></i>@Model.Accion</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded-3 p-2 text-center h-100">
+                        <small class="text-muted d-block fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Entidad</small>
+                        <span class="fw-semibold">@Model.Entidad</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="border rounded-3 p-2 text-center h-100">
+                        <small class="text-muted d-block fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Fecha</small>
+                        <span class="fw-semibold d-block" style="font-size:0.85rem;">@Model.Fecha.ToString("dd/MM/yyyy")</span>
+                        <span class="text-muted d-block" style="font-size:0.75rem;">@Model.Fecha.ToString("HH:mm:ss")</span>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="my-3" />
+
+            <!-- Diff visual -->
+            <div id="contenedorDiff"></div>
+
+        </div>
+    </div>
+    <!-- ← Botón de cerrar simple, no necesita _BotonesMant (no hay guardado) -->
+    <div class="d-flex justify-content-end mt-2">
+        <button type="button" id="btnCerrar_auditoria" class="btn btn-link text-danger fw-semibold">
+            <i class="ti ti-square-rounded-x"></i> &nbsp; Cerrar
+        </button>
+    </div>
+</div>
+
+<script>
+    var valoresAntesData   = @Html.Raw(Model.ValoresAntes ?? "null");
+    var valoresDespuesData = @Html.Raw(Model.ValoresDespues ?? "null");
+</script>
+
+<script src="~/js/Views/Auditoria/VerDetalle.js" asp-append-version="true"></script>

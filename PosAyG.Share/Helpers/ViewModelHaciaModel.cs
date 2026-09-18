@@ -87,6 +87,9 @@ public class ViewModelHaciaModel : Profile
         CreateMap<Roles, RolesViewModel>()
             .ReverseMap();
 
+        CreateMap<Roles, RolesClaimsViewModel>()
+            .ReverseMap();
+
         CreateMap<Usuarios, CrearUsuarioViewModel>()
             .ReverseMap();
 

@@ -115,7 +115,11 @@ public class UsuariosApp : BaseAplicacion, IUsuariosApp
             }
 
             var entidad = _mapper.Map<Usuarios>(model);
-            var resultado = await _usuarioRepositorio.AddAsync(entidad, model.Password, model.RolId);
+            var resultado = await _usuarioRepositorio.AddAsync(entidad,
+                                                               model.Password,
+                                                               model.RolId, 
+                                                               model.SucursalesAsignadas ?? new(),
+                                                               model.PermisosEspeciales);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
 
@@ -160,7 +164,7 @@ public class UsuariosApp : BaseAplicacion, IUsuariosApp
             var entidad = _mapper.Map(model, usuario);
             var resultado = await _usuarioRepositorio.UpdateAsync(entidad,
                                                                   model.RolId,
-                                                                  model.SucursalesAsignadas,
+                                                                  model.SucursalesAsignadas ?? new(),
                                                                   model.PermisosEspeciales);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);

@@ -37,7 +37,7 @@ public class RolApp : BaseAplicacion, IRolApp
     }
     public async Task<IEnumerable<RolesClaimsViewModel>>GetRolesClaims(Guid rolId)
     {
-        var entidades = _rolRepositorio.GetRolesClaims(rolId);
+        var entidades = await _rolRepositorio.GetRolesClaims(rolId);
         return _mapper.Map<List<RolesClaimsViewModel>>(entidades);
     }
     public async Task<RolesViewModel?> GetById(Guid Id)
@@ -66,7 +66,7 @@ public class RolApp : BaseAplicacion, IRolApp
                 validar.Errors.Add(new ValidationFailure("Rol", "Rol no encontrado"));
                 return;
             }
-            var resultado = await _rolRepositorio.AddAsync(entidaddb, model.Modulos);
+            var resultado = await _rolRepositorio.UpdateAsync(entidaddb, model.Modulos);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });

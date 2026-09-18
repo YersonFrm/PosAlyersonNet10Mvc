@@ -20,6 +20,7 @@ public static class ConfigServiciosAplicacion
         services.AddScoped<IRolApp, RolApp>();
         services.AddScoped<IUsuariosApp, UsuariosApp>();
         services.AddScoped<ISucursalesApp, SucursalesApp>();
+        services.AddScoped<IAuditoriasApp, AuditoriasApp>();
 
         return services;
     }

@@ -10,11 +10,11 @@ function cargarDatatable() {
     dataTableRoles = $("#tbRoles").DataTable({
         responsive: true,
         autoWidth: false,
-        //processing: true,
-        //serverSide: true,
+        processing: true,
+        serverSide: true,
         "ajax": {
-            "url": "/Admin/Roles/Todos",
-            "type": "GET",
+            "url": "/Roles/Todos",
+            "type": "POST",
             "datatype": "json"
         },
         "columns": [
@@ -97,7 +97,7 @@ $(document).on('click', '#tbRoles .btnEliminar', function () {
 var vistaRoles;
 async function Mantenimiento(id) {
     vistaRoles = await abrirMantenimiento(
-        '/Clientes/Mantenimiento/',
+        '/Roles/Mantenimiento/',
         { Id: id },
         dataTableRoles,
         'md',
@@ -110,7 +110,7 @@ async function Mantenimiento(id) {
 async function Eliminar(id) {
     const confirmado = await MensajeDesactivar();
     if (confirmado) {
-        EliminarEntidad(`/Admin/Roles/Desactivar/${id}`, function (data) {
+        EliminarEntidad(`/Roles/Desactivar/${id}`, function (data) {
             if (data?.success) {
                 mensajeOk(data.mensaje);
                 dataTableRoles.ajax.reload();

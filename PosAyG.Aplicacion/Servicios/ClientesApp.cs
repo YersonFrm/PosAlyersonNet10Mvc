@@ -8,6 +8,7 @@ using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys;
+using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.ViewsModels;
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -27,18 +28,16 @@ public class ClientesApp : BaseAplicacion, IClienteApp
         _validator = validator;
     }
 
-    public async Task<IEnumerable<ClientesViewModel>> GetAllAsync()
-    {
-        var entidades = await _clienteRepositorio.GetQueryable();
-        return _mapper.Map<IEnumerable<ClientesViewModel>>(entidades);
-    }
+    public async Task<IEnumerable<ClientesViewModel>> GetAllAsync() =>
+        _clienteRepositorio
+        .GetQueryable()
+        .ProjectTo<ClientesViewModel>(_mapper.ConfigurationProvider);
 
-    public async Task<DtResult<ClientesQuerys>> GetAllQueryAsync(DtParameters dtParameters)
-    {
-        var query = await _clienteRepositorio.GetQueryable();
-        var queryFilter = query.ProjectTo<ClientesQuerys>(_mapper.ConfigurationProvider);
-        return queryFilter.AplicarFiltroGenerico(dtParameters);
-    }
+    public async Task<DtResult<ClientesQuerys>> GetAllQueryAsync(DtParameters dtParameters) =>
+        _clienteRepositorio
+        .GetQueryable()
+        .ProjectTo<ClientesQuerys>(_mapper.ConfigurationProvider)
+        .AplicarFiltroGenerico(dtParameters);
 
     public async Task<ClientesViewModel?> GetByIdAsync(Guid id)
     {
@@ -61,7 +60,16 @@ public class ClientesApp : BaseAplicacion, IClienteApp
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
-            var entidad = _mapper.Map<Clientes>(viewModel);
+            var existeEntidad = await _clienteRepositorio.GetByIdAsync(viewModel.Id);
+
+            if (existeEntidad == null)
+            {
+                validar.Errors.Add(new("Cliente","El cliente no existe"));
+                return;
+            }
+
+            var entidad = _mapper.Map(viewModel, existeEntidad);
+
             var resultado = await _clienteRepositorio.UpdateAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);

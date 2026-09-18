@@ -14,7 +14,7 @@ function cargarDatatable() {
         serverSide: true,
         "ajax": {
             "url": "/Usuarios/Todos",
-            "type": "GET",
+            "type": "POST",
             "datatype": "json"
         },
         "columns": [

@@ -16,7 +16,7 @@ public class CategoriaRepositorio : BaseRepositorio, ICategoriaRepositorio
         _context = context;
     }
 
-    public async Task<IQueryable<Categorias>> GetQueryable()
+    public IQueryable<Categorias> GetQueryable()
     => _context.Categorias.AsQueryable();
 
     public async Task<Categorias?> GetByIdAsync(Guid id)

@@ -64,37 +64,13 @@ public class SucursalesRepositorio : BaseRepositorio, ISucursalesRepositorio
     public async Task<ValidationResult> UpdateAsync(Sucursales entidad)
     {
         return await EjecutarAsync(async (validacion) =>
-        {
-            var existente = await _context.Sucursales.FindAsync(entidad.Id);
-            if (existente == null)
-            {
-                validacion.Errors.Add(new ValidationFailure("Id",
-                    "Sucursal no encontrada."));
-                return;
-            }
-
+        { 
             // Si es principal, quitar principal de las demás
-            if (entidad.EsPrincipal && !existente.EsPrincipal)
+            if (entidad.EsPrincipal)
                 await _context.Sucursales
                     .Where(x => x.EsPrincipal && x.Id != entidad.Id)
                     .ExecuteUpdateAsync(x =>
-                        x.SetProperty(s => s.EsPrincipal, false));
-
-
-            existente.Nombre = entidad.Nombre;
-            existente.RNC = entidad.RNC;
-            existente.Direccion = entidad.Direccion;
-            existente.Telefono = entidad.Telefono;
-            existente.Email = entidad.Email;
-            existente.Slogan = entidad.Slogan;
-            existente.CobrarItbis = entidad.CobrarItbis;
-            existente.PorcentajeItbis = entidad.PorcentajeItbis;
-            existente.EsPrincipal = entidad.EsPrincipal;
-            existente.Estado = entidad.Estado;
-            existente.ActualizadoEn = DateTime.Now;
-
-            if (entidad.Logo != null && entidad.Logo.Length > 0)
-                existente.Logo = entidad.Logo;
+                        x.SetProperty(s => s.EsPrincipal, false));        
 
             if (validacion.IsValid)
             {

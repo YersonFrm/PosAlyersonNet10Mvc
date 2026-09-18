@@ -13,7 +13,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Admin/Sucursales/Todos",
+            url: "/Sucursales/Todos",
             type: "POST",
             datatype: "json"
         },
@@ -113,7 +113,7 @@ async function Mantenimiento(id) {
             content: function () {
                 var self = this;
                 return $.ajax({
-                    url: '/Admin/Sucursales/Mantenimiento/',
+                    url: '/Sucursales/Mantenimiento/',
                     method: 'GET',
                     data: { Id: id }
                 }).done(function (response) {

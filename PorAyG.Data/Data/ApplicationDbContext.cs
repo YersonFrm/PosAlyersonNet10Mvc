@@ -72,6 +72,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
         modelBuilder.ApplyConfiguration(new ProductoSucursalesMapping());
         modelBuilder.ApplyConfiguration(new CotizacionesMapping());
         modelBuilder.ApplyConfiguration(new DetalleCotizacionesMapping());
+        modelBuilder.ApplyConfiguration(new AuditoriaMapping());
 
         // ← Agregar super admin
         //modelBuilder.CrearSuperAdmin();
@@ -157,7 +158,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
                 contextoAuditoria.Auditorias.AddRange(registrosAuditoria);
                 await contextoAuditoria.SaveChangesAsync(cancellationToken);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // ← nunca tumbar la operación principal
             }

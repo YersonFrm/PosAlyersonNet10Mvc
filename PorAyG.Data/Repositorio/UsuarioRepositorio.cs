@@ -31,12 +31,10 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
         _userManager.Users
         .Include(x => x.Roles)
         .AsQueryable();
-
     public async Task<Usuarios?> GetByIdAsync(Guid id) => 
         await _userManager.Users
         .Include(x => x.Roles)
         .FirstOrDefaultAsync(x => x.Id == id);
-
     public async Task<IList<Claim>?> GetClaimsUserAsync(Guid usuarioId)
     {
         var usuario = await GetByIdAsync(usuarioId);
@@ -45,7 +43,6 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
 
         return await _userManager.GetClaimsAsync(usuario);
     }
-
     public async Task<IList<string>> GetRolByUsuario(Usuarios entidad) =>
         await _userManager.GetRolesAsync(entidad);
 
@@ -99,7 +96,11 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
         });
     }
 
-    public async Task<ValidationResult> AddAsync(Usuarios entidad, string password, Guid rolId)
+    public async Task<ValidationResult> AddAsync(Usuarios entidad,
+                                                 string password,
+                                                 Guid rolId,
+                                                 List<Guid> SucursalesAsignadas,
+                                                 List<string> PermisosEspeciales)
     {
         return await EjecutarAsync(async (validacion) =>
         {            
@@ -116,7 +117,31 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
                 var roldb = await _roleManager.FindByIdAsync(rolId.ToString());
                 
                 if (roldb != null && !string.IsNullOrEmpty(roldb.Name))
+                {
                     await _userManager.AddToRoleAsync(entidad, roldb.Name);
+
+
+                    // ← Guardar sucursales como claims
+                    var claimsActuales = await _userManager.GetClaimsAsync(entidad);
+
+                    // Eliminar sucursales anteriores
+                    foreach (var claim in claimsActuales.Where(x => x.Type == "SucursalId"))
+                        await _userManager.RemoveClaimAsync(entidad, claim);
+
+                    // Agregar nuevas
+                    foreach (var sucursalId in SucursalesAsignadas)
+                        await _userManager.AddClaimAsync(entidad,
+                            new Claim("SucursalId", sucursalId.ToString()));
+
+                    // Eliminar permisos especiales anteriores
+                    foreach (var claim in claimsActuales.Where(x => x.Type == "PermisoEspecial"))
+                        await _userManager.RemoveClaimAsync(entidad, claim);
+
+                    // Agregar nuevos
+                    foreach (var permiso in PermisosEspeciales)
+                        await _userManager.AddClaimAsync(entidad,
+                            new Claim("PermisoEspecial", permiso));
+                }                    
                 else
                 {
                     validacion.Errors.Add(new ValidationFailure("Creacion de usuario", "Rol no encontrado"));

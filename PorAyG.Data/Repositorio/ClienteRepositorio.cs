@@ -16,7 +16,7 @@ public class ClienteRepositorio : BaseRepositorio, IClienteRepositorio
         _context = context;
     }
 
-    public async Task<IQueryable<Clientes>> GetQueryable()
+    public IQueryable<Clientes> GetQueryable()
         => _context.Clientes.AsQueryable();
 
     public async Task<Clientes?> GetByIdAsync(Guid id)

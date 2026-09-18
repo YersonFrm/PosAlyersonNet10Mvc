@@ -1,12 +1,11 @@
 ﻿using FluentValidation.Results;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Request.Roles;
-using System.Data.Entity;
-using System.Reflection;
 using System.Security.Claims;
 
 namespace PorAyG.Data.Repositorio;
@@ -24,8 +23,11 @@ public class RolRepositorio : BaseRepositorio, IRolRepositorio
 
     public async Task<IQueryable<Roles>> GetQueryable() =>
         _roleManager.Roles.AsQueryable();
-    public async Task<Roles?> GetByIdAsync(Guid id) =>
-        await _roleManager.Roles.FirstOrDefaultAsync(x => x.Id == id);
+    public async Task<Roles?> GetByIdAsync(Guid id)
+    {
+        var entidad = await _roleManager.Roles.FirstOrDefaultAsync(x => x.Id == id);
+        return entidad;
+    }
     public async Task<IEnumerable<IdentityRoleClaim<Guid>>> GetRolesClaims(Guid rolId) =>
         await _context.RoleClaims.ToListAsync();
     public async Task<ValidationResult> AddAsync(Roles entidad, List<ControllerAccionesRequest> modulos)
@@ -74,8 +76,6 @@ public class RolRepositorio : BaseRepositorio, IRolRepositorio
                     }
                 }
             }
-
-
         });
     }
     public async Task<ValidationResult> UpdateAsync(Roles entidad, List<ControllerAccionesRequest> modulos)

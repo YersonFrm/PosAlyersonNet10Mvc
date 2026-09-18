@@ -1,0 +1,78 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+@model CategoriasViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE CATEGORIAS";
+    Layout = null;
+}
+
+<style>
+    /* Forzamos que el menú desplegable esté por encima de cualquier modal */
+    .ts-dropdown.body-positioned {
+        z-index: 99999999 !important;
+    }
+
+    /* Si no usas la clase body-positioned, usa la genérica */
+    .ts-dropdown {
+        z-index: 99999999 !important;
+    }
+</style>
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-forms me-2"></i>Mantenimiento de categorias
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <form id="FormMantenimiento-Categorias" enctype="multipart/form-data" method="post">
+                <input asp-for="Id" type="hidden" id="Id" />
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Nombre"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Nombre"
+                               type="text"
+                               class="form-control"
+                               placeholder="Nombre categoria">
+                        <span asp-validation-for="Nombre"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="PadreId"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="PadreId" cs-items="@Model.ListaCategorias"                              
+                               class="form-select text-start">
+
+                            <option value="">-- Seleccione una categoría --</option>
+                        </select>
+                        <span asp-validation-for="PadreId"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
+                    <div class="col-sm-8">
+                        <div class="form-control d-flex align-items-center">
+                            <input asp-for="Estado" type="checkbox" class="form-check-input me-2" />
+                            <label class="form-check-label mb-0" asp-for="Estado">Activo</label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <partial name="_BotonesMant" model="@("categorias")"/>
+
+</div>
+
+<script src="~/js/Views/Categorias/Mantenimiento.js" asp-append-version="true"> </script>
+

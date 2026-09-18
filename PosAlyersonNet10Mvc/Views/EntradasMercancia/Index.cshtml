@@ -1,0 +1,27 @@
+﻿@{
+    ViewData["Title"] = "Index";
+    ViewData["breadcrumb"] = "INVENTARIO";
+}
+<div class="card card-angles card-header-actions">
+    <partial name="_BotonesCrud" model="@("Gestión de Entradas de Mercancía")" />
+    <div class="card-body">
+        <div class="col">
+            <table class="table table-striped table-bordered" id="tbEntradasMercancia">
+                <thead>
+                    <tr>
+                        <th>N° Factura</th>
+                        <th>Proveedor</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Usuario</th>
+                        <th>Sucursal</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/Views/EntradaMercancias/Index.js" asp-append-version="true"></script>
+}

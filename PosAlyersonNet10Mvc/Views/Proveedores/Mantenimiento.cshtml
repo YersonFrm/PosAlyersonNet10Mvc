@@ -1,0 +1,107 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+@model ProveedoresViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE PROVEEDORES";
+    Layout = null;
+}
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-forms me-2"></i>Mantenimiento de proveedores
+            </h4>
+        </div>
+
+        <div class="card-body">
+
+            <form id="FormMantenimiento-Proveedores" enctype="multipart/form-data" method="post">
+                <input asp-for="Id" type="hidden" id="Id" />
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="RazonSocial"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="RazonSocial"
+                               type="text"
+                               class="form-control"
+                               placeholder="Razon social">
+                        <span asp-validation-for="RazonSocial"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Rnc"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Rnc"
+                               type="text"
+                               class="form-control"
+                               placeholder="Rnc"
+                               data-toggle="input-mask"
+                               data-mask-format="9-99-99999-9">
+                        <span asp-validation-for="Rnc"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Telefono"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Telefono"
+                               type="text"
+                               class="form-control"
+                               placeholder="Telefono"
+                               data-toggle="input-mask"
+                               data-mask-format="999-999-9999"
+                               maxlength="12">
+                        <span asp-validation-for="Telefono"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Email"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Email"
+                               type="text"
+                               class="form-control"
+                               placeholder="Email">
+                        <span asp-validation-for="Email"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="CondicionPago"></label>
+                    <div class="col-sm-8">
+                        <textarea asp-for="CondicionPago"
+                               type="text"
+                               class="form-control"
+                               placeholder="Condición de pago"
+                               rows="3"></textarea>
+                        <span asp-validation-for="CondicionPago"
+                              style="color: red; font-size: 12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row">
+                    <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
+                    <div class="col-sm-8">
+                        <div class="form-control d-flex align-items-center">
+                            <input asp-for="Estado" type="checkbox" class="form-check-input me-2" />
+                            <label class="form-check-label mb-0" asp-for="Estado">Activo</label>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("proveedores")" />
+</div>
+<script src="~/js/Views/Proveedores/Mantenimiento.js" asp-append-version="true"> </script>
+

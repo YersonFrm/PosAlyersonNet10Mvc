@@ -156,7 +156,7 @@
                                         if (User.HasClaim(p => p.Value == $"{item.NombreController.Replace("Controller", string.Empty)}_ver") || isSuperAdmin)
                                         {
                                             <li class="side-nav-item">
-                                                <a asp-area="@item.AreaController"
+                                                <a @* asp-area="@item.AreaController" *@
                                                    asp-action="Index"
                                                    asp-controller="@item.NombreController.Replace("Controller", string.Empty)" class="side-nav-link">
                                                     <span class="menu-icon"> <i class="ti ti-grip-vertical"></i> </span>

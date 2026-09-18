@@ -7,9 +7,9 @@ using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
-using PosAyG.Dominio.Querys;
-using PosAyG.Share.ViewsModels;
+using PosAyG.Dominio.Querys.Admin;
 using PosAyG.Share.ViewsModels.Admin;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 
 namespace PosAyG.Aplicacion.Servicios;
 
@@ -34,10 +34,10 @@ public class SucursalesApp : BaseAplicacion, ISucursalesApp
         return _mapper.Map<IEnumerable<SucursalesViewModel>>(entidades);
     }
 
-    public async Task<DtResult<ClientesQuerys>> GetAllQueryAsync(DtParameters dtParameters)
+    public async Task<DtResult<SucursalesQuerys>> GetAllQueryAsync(DtParameters dtParameters)
     {
         var query = await _sucursalesRepositorio.GetQueryable();
-        var queryFilter = query.ProjectTo<ClientesQuerys>(_mapper.ConfigurationProvider);
+        var queryFilter = query.ProjectTo<SucursalesQuerys>(_mapper.ConfigurationProvider);
         return queryFilter.AplicarFiltroGenerico(dtParameters);
     }
 
@@ -70,7 +70,18 @@ public class SucursalesApp : BaseAplicacion, ISucursalesApp
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
-            var entidad = _mapper.Map<Sucursales>(viewModel);
+            var existente = await _sucursalesRepositorio.GetByIdAsync(viewModel.Id);
+
+            if (existente == null)
+            {
+                validar.Errors.Add(new ValidationFailure("Id",
+                    "Sucursal no encontrada."));
+                return;
+            }
+
+            var entidad = _mapper.Map(viewModel, existente);
+
+            entidad.ActualizadoEn = DateTime.Now;
 
             if (viewModel.Logo != null && viewModel.Logo.Length > 0)
             {

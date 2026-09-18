@@ -31,6 +31,6 @@ public class ClientesViewModel
     [Display(Name = "Puntos :")]
     public int Puntos { get; set; } = 0;
     public DateTime CreadoEn { get; set; } = DateTime.Today;
-    public bool Estado { get; set; }
+    public bool Estado { get; set; } = true;
     public decimal CreditoDisponible => LimiteCredito - SaldoDeuda;
 }

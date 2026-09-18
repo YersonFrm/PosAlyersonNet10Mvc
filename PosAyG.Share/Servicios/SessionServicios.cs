@@ -18,7 +18,7 @@ public class SessionServicios : ISessionServicios
         => _accessor.HttpContext.User.Identity.IsAuthenticated;
 
     public string NombreUsuario
-    => _accessor.HttpContext.User.Identity.Name;
+        => _accessor.HttpContext.User.Identity.Name;
 
     public string NombreCompleto
         => IsAutenticated() ? _accessor.HttpContext.User.GetNombreCompleto() : string.Empty;
@@ -27,7 +27,7 @@ public class SessionServicios : ISessionServicios
         => IsAutenticated() ? _accessor.HttpContext?.Session.GetString("NombreSucursal") ?? "SIN SUCURSAL" : string.Empty;
 
     public bool IsSuperAdmin
-    => _accessor.HttpContext?.User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ?? false;
+        => _accessor.HttpContext?.User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ?? false;
 
     public bool IsVendedor
     => ObtenerClaimsSession<bool>("IsVendedor");

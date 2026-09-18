@@ -91,15 +91,22 @@
                     </div>
                 </div>
 
-                <div class="form-group row">
-                    <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
-                    <div class="col-sm-8">
-                        <div class="form-control d-flex align-items-center">
-                            <input asp-for="Estado" type="checkbox" class="form-check-input me-2" />
-                            <label class="form-check-label mb-0" asp-for="Estado">Activo</label>
+                @if (Model.Id == Guid.Empty)
+                {
+                   <input asp-for="Estado" type="hidden" /> 
+                }
+                else
+                {
+                    <div class="form-group row">
+                        <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
+                        <div class="col-sm-8">
+                            <div class="form-control d-flex align-items-center">
+                                <input asp-for="Estado" type="checkbox" class="form-check-input me-2" />
+                                <label class="form-check-label mb-0" asp-for="Estado">Activo</label>
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
 
             </form>
 

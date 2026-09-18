@@ -1,14 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Request.Roles;
 using PosAyG.Share.ViewsModels.Admin.RolesViewModels;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
 
-[Area("Admin")]
-[ControllerDisplayName("Permisos", "Administracion", 2)]
 
+[ControllerDisplayName("Permisos", "Administracion", 2)]
 public class RolesController : BaseController
 {
     private readonly IRolApp _roles;
@@ -24,9 +24,9 @@ public class RolesController : BaseController
     [HttpGet]
     public IActionResult Index() => View();
 
-    [HttpGet]
-    public async Task<IActionResult> Todos()
-        => Json(new { data = await _roles.GetAllAsync() });
+    [HttpPost]
+    public async Task<IActionResult> Todos(DtParameters dtParameters)
+        => Json(await _roles.GetAllQueryAsync(dtParameters));
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id, string param = "")

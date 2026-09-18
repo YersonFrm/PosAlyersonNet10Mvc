@@ -24,6 +24,7 @@ public static class ConfigServiciosEntidades
         services.AddScoped<ISucursalesRepositorio, SucursalesRepositorio>();
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
         services.AddScoped<IRolRepositorio, RolRepositorio>();
+        services.AddScoped<IAuditoriaRepositorio, AuditoriaRepositorio>();
 
         return services;
     }

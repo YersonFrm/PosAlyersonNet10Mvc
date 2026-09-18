@@ -134,7 +134,8 @@
                         <div class="form-group row mb-2">
                             <label class="col-sm-2 col-form-label" asp-for="RolId"></label>
                             <div class="col-sm-10">
-                                <select asp-for="RolId" asp-items="@ViewBag.Roles"
+                                <select asp-for="RolId" 
+                                        cs-items="@Model.Roles"
                                         class="form-select">
                                     <option value="">-- Seleccione un perfil --</option>
                                 </select>
@@ -174,7 +175,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="tbodySucursales">
-                                    @foreach (var s in ViewBag.ListaSucursales ?? new List<SelectListItem>())
+                                    @foreach (var s in Model.ListaSucursales ?? new List<PosAyG.Share.Helpers.SelectListItem>())
                                     {
                                         var asignado = Model.SucursalesAsignadas.Contains(Guid.Parse(s.Value));
 
@@ -206,12 +207,12 @@
                             </div>
                         </div>
 
-                        @if (!(ViewBag.ListaSucursales?.Any() ?? false))
+                        @if (!(Model.ListaSucursales?.Any() ?? false))
                         {
                             <div class="alert alert-warning py-2">
                                 <i class="ti ti-alert-triangle me-1"></i>
                                 No hay sucursales registradas.
-                                <a href="/Admin/Sucursales/Index" target="_blank">Crear sucursal</a>
+                                <a href="/Sucursales/Index" target="_blank">Crear sucursal</a>
                             </div>
                         }
                     </div>

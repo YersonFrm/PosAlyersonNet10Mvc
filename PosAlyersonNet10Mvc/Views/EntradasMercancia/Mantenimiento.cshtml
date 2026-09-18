@@ -1,0 +1,162 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+@model EntradaMercanciaViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE ENTRADAS";
+    Layout = null;
+}
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-package-import me-2"></i>Mantenimiento de Entradas de Mercancía
+            </h4>
+        </div>
+        <div class="card-body">
+            <form id="FormMantenimiento-EntradasMercancia" method="post">
+                <input asp-for="Id" type="hidden" />                
+                <input asp-for="Estado" type="hidden" />            
+                <input asp-for="UsuarioId" type="hidden" />
+
+                <!-- Encabezado -->
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="ProveedorId"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="ProveedorId"
+                                cs-items="@Model.ListaProveedores"
+                                class="form-select"
+                                id="ProveedorEntradaId">
+                            <option value="">-- Seleccione un proveedor --</option>
+                        </select>
+                        <span asp-validation-for="ProveedorId"
+                              style="color:red; font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                @if(Model.MostrarSucursales)
+                {
+                    <div class="form-group row mb-2">
+                        <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
+                        <div class="col-sm-8">
+                            <select asp-for="SucursalId"
+                                    cs-items="@Model.ListaSucursales"
+                                    class="form-select">
+                                <option value="">-- Seleccione una sucursal --</option>
+                            </select>
+                            <span asp-validation-for="SucursalId"
+                                  style="color:red; font-size:12px"
+                                  class="d-block text-start"></span>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <input asp-for="SucursalId" type="hidden" />                        
+                }
+                
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="NumeroFactura"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="NumeroFactura"
+                               type="text"
+                               class="form-control"
+                               placeholder="N° de factura del proveedor" />
+                        <span asp-validation-for="NumeroFactura"
+                              style="color:red; font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Fecha"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="Fecha"
+                               type="date"
+                               class="form-control" />
+                        <span asp-validation-for="Fecha"
+                              style="color:red; font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <div class="form-group row mb-3">
+                    <label class="col-sm-3 col-form-label" asp-for="Observaciones"></label>
+                    <div class="col-sm-8">
+                        <textarea asp-for="Observaciones"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Observaciones (opcional)"></textarea>
+                        <span asp-validation-for="Observaciones"
+                              style="color:red; font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <hr />
+
+                <!-- Detalle -->
+                <div class="row mb-2">
+                    <div class="col-12">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="fw-bold mb-0">
+                                <i class="ti ti-list me-1"></i>Detalle de productos
+                            </h6>
+                            <!-- Buscador de productos -->
+                            <!-- Buscador de productos — ancho completo -->
+                            <div class="position-relative w-100 mb-2">
+                                <input type="text"
+                                       id="buscadorProducto"
+                                       class="form-control"
+                                       placeholder="🔍 Buscar producto para agregar..." />
+                                <div id="resultadosProducto"
+                                     class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
+                                     style="z-index:1000; display:none; max-height:200px; overflow-y:auto;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered" id="tbDetalle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Producto</th>
+                                    <th style="width:120px;">Cantidad</th>
+                                    <th style="width:140px;">Costo Unitario</th>
+                                    <th style="width:120px;">Subtotal</th>
+                                    <th style="width:40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbDetalleBody">
+                                <!-- filas dinámicas -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Total:</td>
+                                    <td class="fw-bold text-success" id="totalEntrada">RD$ 0.00</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div id="errorDetalle" class="text-danger small" style="display:none;">
+                            Debe agregar al menos un producto.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles serializados para enviar -->
+                <input type="hidden" id="detallesJson" name="detallesJson" />
+
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("entradasmercancia")" />
+</div>
+<script src="~/js/Views/EntradaMercancias/Mantenimiento.js"></script>
+
+@if(Model.Id != Guid.Empty)
+{
+    <script>
+       var detallesIniciales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Detalles));
+    </script>
+}

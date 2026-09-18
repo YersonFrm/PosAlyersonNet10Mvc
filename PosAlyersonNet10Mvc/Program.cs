@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Identity;
 using PorAyG.Data.Extensiones;
 using PosAlyersonNet10Mvc.Extensiones;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAlyersonNet10Mvc.Middleware;
 using PosAyG.Aplicacion.Extensiones;
+using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Extensiones;
 using PosAyG.Share.Servicios;
@@ -27,6 +29,7 @@ builder.Services.AddScoped<IAlertasRepositorio, AlertaHub>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ISessionServicios, SessionServicios>();
+builder.Services.AddScoped<IUserClaimsPrincipalFactory<Usuarios>, CustomClaimsFactory>();
 
 builder.Services
     .AddIdentity()
@@ -66,6 +69,8 @@ else
     app.UseHsts();
 }
 
+app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseSession();
@@ -77,10 +82,16 @@ app.UseMiddleware<AutenticacionMiddleware>();
 
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Usuarios}/{action=Login}/{id?}")
-    .WithStaticAssets();
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Usuarios}/{action=login}/{id?}");
+
+    endpoints.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Index}/{id?}");
+});
 
 app.MapRazorPages()
    .WithStaticAssets();

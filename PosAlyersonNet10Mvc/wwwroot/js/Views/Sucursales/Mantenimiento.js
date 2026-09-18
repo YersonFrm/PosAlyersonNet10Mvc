@@ -33,7 +33,7 @@ $(document).on('click', '#btnGuardar_sucursales', async function (e) {
     try {
         await procesarGuardado(
             '#FormMantenimiento-Sucursales',
-            '/Admin/Sucursales/Mantenimiento/',
+            '/Sucursales/Mantenimiento/',
             vistaSucursales
         );
     } catch (e) {

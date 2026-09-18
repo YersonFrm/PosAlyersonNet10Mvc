@@ -6,7 +6,6 @@ using PosAyG.Share.ViewsModels.Admin;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
 
-[Area("Admin")]
 [ControllerDisplayName("Sucursales", "Administracion", 3)]
 public class SucursalesController : BaseController
 {

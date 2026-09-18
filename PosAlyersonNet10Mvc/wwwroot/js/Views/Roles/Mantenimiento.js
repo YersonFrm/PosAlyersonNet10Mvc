@@ -80,7 +80,7 @@
         $.validator.unobtrusive.parse($('#FormMantenimiento-Roles'));
         var frmValidation = $('#FormMantenimiento-Roles').valid();
 
-        var url = '/Admin/Roles/Mantenimiento/';
+        var url = '/Roles/Mantenimiento/';
         if (frmValidation) {
             var form_Entidad = $('#FormMantenimiento-Roles');
             await new Promise((resolve, reject) => {

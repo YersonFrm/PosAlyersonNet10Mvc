@@ -1,0 +1,558 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+@model ProductosViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE PRODUCTOS";
+    Layout = null;
+
+    string readOnly = ViewBag.CobrarItbis ? "readonly" : string.Empty;
+    bool isUnaSucursal = Model.ListaSucursales!.Count == 1 ? true : false;
+}
+<style>
+    #CategoriaId + .ts-wrapper .ts-dropdown,
+    .ts-wrapper[data-select-id="CategoriaId"] .ts-dropdown {
+        background-color: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
+        z-index: 9999 !important;
+        min-width: 300px !important;
+        overflow: hidden;
+
+        position: absolute !important;
+        left: 0 !important;
+        right: auto !important;
+    }
+
+
+    #ProveedorId + .ts-wrapper .ts-dropdown,
+    .ts-wrapper[data-select-id="ProveedorId"] .ts-dropdown {
+        background-color: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
+        z-index: 9999 !important;
+        min-width: 300px !important;
+        overflow: hidden;
+        position: absolute !important;
+        right: 0 !important;
+        left: auto !important;
+    }
+
+
+    #UnidadMedida + .ts-wrapper .ts-dropdown,
+    .ts-wrapper[data-select-id="UnidadMedida"] .ts-dropdown {
+        background-color: #fff !important;
+        border: 1px solid #e0e0e0 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
+        z-index: 9999 !important;
+        min-width: 300px !important;
+        overflow: hidden;
+        position: absolute !important;
+        right: 0 !important;
+        left: auto !important;
+    }
+
+</style>
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-2">
+            <h4 class="card-title">
+                <i class="ti ti-package me-2"></i>Mantenimiento de productos
+            </h4>
+        </div>
+
+        <div class="card-body">
+            <form id="FormMantenimiento-Productos" enctype="multipart/form-data" method="post">
+                <input asp-for="Id" type="hidden" />
+@*                 <input asp-for="CodigoBarras" type="hidden" />
+                <input asp-for="CodigoBarrasImagen" type="hidden" />  *@              
+                <input type="hidden" id="sucursalesJson" name="sucursalesJson" />
+
+                <ul class="nav nav-tabs mb-3" id="tabProductos" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-info-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-info" type="button" role="tab">
+                            <i class="ti ti-forms me-1"></i>Información
+                        </button>
+                    </li>
+
+                    @if (!isUnaSucursal)
+                    {
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="tab-sucursales-tab" data-bs-toggle="tab"
+                                    data-bs-target="#tab-sucursales" type="button" role="tab">
+                                <i class="ti ti-building me-1"></i>Sucursales
+                                <span class="badge bg-primary ms-1" id="badgeSucursalesProducto">0</span>
+                            </button>
+                        </li>
+                    }                        
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-barras-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-barras" type="button" role="tab">
+                            <i class="ti ti-barcode me-1"></i>Código de barras
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="tabProductosContent">
+
+                    <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+
+                        <p class="text-muted fw-semibold mb-2 text-start">
+                            <i class="ti ti-info-circle me-1"></i>General
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="Nombre"></label>
+                                    <div class="col-sm-8">
+                                        <input asp-for="Nombre" type="text" class="form-control"
+                                               placeholder="Nombre del producto" />
+                                        <span asp-validation-for="Nombre"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row mb-2 ">
+                                    <label class="col-sm-4 col-form-label" asp-for="CategoriaId"></label>
+                                    <div class="col-sm-8">
+                                        <select asp-for="CategoriaId" cs-items="@Model.ListaCategorias"
+                                                class="form-select">
+                                            <option value="">-- Seleccione una categoría --</option>
+                                        </select>
+                                        <span asp-validation-for="CategoriaId"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="ProveedorId"></label>
+                                    <div class="col-sm-8">
+                                        <select asp-for="ProveedorId" cs-items="@Model.ListaProveedores"
+                                                class="form-select">
+                                            <option value="">-- Seleccione una categoría --</option>
+                                        </select>
+                                        <span asp-validation-for="ProveedorId"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="UnidadMedida"></label>
+                                    <div class="col-sm-8">
+                                        <select asp-for="UnidadMedida" cs-items="@Model.ListaUnidadMedida"
+                                                class="form-control">
+                                            <option value="">-- Seleccione una categoría --</option>
+                                        </select>
+                                        <span asp-validation-for="UnidadMedida"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <p class="text-muted fw-semibold mb-2 text-start">
+                            <i class="ti ti-currency-dollar me-1"></i>Precios
+                        </p>
+                        <div class="row">
+                            <!-- Precio de compra -->
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="PrecioCompra"></label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">RD$</span>
+                                            <input asp-for="PrecioCompra"
+                                                   type="text"
+                                                   class="form-control text-start"
+                                                   data-toggle="input-mask"
+                                                   data-mask-format="currency"
+                                                   placeholder="0.00" />
+                                        </div>
+                                        <span asp-validation-for="PrecioCompra"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- ITBIS % -->
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="Itbis"></label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">%</span>
+                                            <input name="Itbis"
+                                                   value="@Model.Itbis"
+                                                   type="number"
+                                                   class="form-control"
+                                                   id="Itbis"
+                                                   min="0" max="100" step="0.01"
+                                                   placeholder="0.00"
+                                            @(ViewBag.CobrarItbis ? "readonly" : "") />
+                                        </div>
+                                        @if (ViewBag.CobrarItbis)
+                                        {
+                                            <small class="text-muted">
+                                                <i class="ti ti-info-circle me-1"></i>
+                                                Configurado globalmente al @ViewBag.PorcentajeItbis%
+                                            </small>
+                                        }
+                                        <span asp-validation-for="Itbis"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Precio sin ITBIS -->
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label">Precio sin ITBIS</label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">RD$</span>
+                                            <input type="text"
+                                                   id="PrecioSinItbis"
+                                                   class="form-control text-start"
+                                                   data-toggle="input-mask"
+                                                   data-mask-format="currency"
+                                                   placeholder="0.00" />
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="ti ti-calculator me-1"></i>
+                                            El precio de venta se calculará automáticamente
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Precio de venta (calculado o editable) -->
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label" asp-for="PrecioVenta"></label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">RD$</span>
+                                            <input asp-for="PrecioVenta"
+                                                   type="text"
+                                                   class="form-control text-start"
+                                                   id="PrecioVenta"
+                                                   data-toggle="input-mask"
+                                                   data-mask-format="currency"
+                                                   placeholder="0.00" />
+                                        </div>
+                                        <small class="text-muted">
+                                            <i class="ti ti-receipt me-1"></i>
+                                            Precio final que ve el cliente (incluye ITBIS)
+                                        </small>
+                                        <span asp-validation-for="PrecioVenta"
+                                              style="color:red;font-size:12px" class="d-block text-start"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Monto ITBIS calculado (solo lectura) -->
+                            <div class="col-md-6">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-4 col-form-label">Monto ITBIS</label>
+                                    <div class="col-sm-8">
+                                        <div class="input-group">
+                                            <span class="input-group-text">RD$</span>
+                                            <input type="text"
+                                                   id="MontoItbis"
+                                                   class="form-control text-start bg-light"
+                                                   placeholder="0.00"
+                                                   readonly />
+                                        </div>
+                                        <small class="text-muted">Calculado automáticamente</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (isUnaSucursal)
+                        {
+                            <div class="row g-3">
+                                @foreach (var s in Model.ListaSucursales ?? new())
+                                {
+                                    var asignada = Model.SucursalesProducto?
+                                    .FirstOrDefault(x => x.SucursalId == s.Id);
+
+                                    <div class="col-md-12">
+                                        <div class="card border @(asignada != null ? "border-primary" : "")"
+                                             id="card-sucursal-@s.Id">
+                                            <div class="card-body py-2 px-3">
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    @* <input type="checkbox"
+                                                           class="form-check-input chkSucursalProducto"
+                                                           id="chk-@s.Id"
+                                                           data-sucursal-id="@s.Id"
+                                                    @(asignada != null || isUnaSucursal ? "checked" : "") /> *@
+                                                    <label class="form-check-label fw-semibold"
+                                                           for="chk-@s.Id">
+                                                        <i class="ti ti-building me-1 text-primary"></i>
+                                                        @s.Nombre
+                                                        @if (s.EsPrincipal)
+                                                        {
+                                                            <span class="badge bg-warning text-dark ms-1">⭐</span>
+                                                        }
+                                                    </label>
+                                                </div>
+
+                                                <!-- Campos de stock — solo visibles si está marcado -->
+                                                <div class="row g-2 campos-stock-@s.Id"
+                                                     style="@(asignada != null || isUnaSucursal ? "" : "display:none;")">
+                                                    <div class="col-6">
+                                                        <label class="form-label small">Stock inicial</label>
+                                                        <input type="number"
+                                                               class="form-control form-control-sm"
+                                                               name="SucursalesProducto[@s.Id].StockActual"
+                                                               value="@(asignada?.StockActual ?? 0)"
+                                                               min="0"
+                                                               placeholder="0" />
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <label class="form-label small">Stock mínimo</label>
+                                                        <input type="number"
+                                                               class="form-control form-control-sm"
+                                                               name="SucursalesProducto[@s.Id].StockMinimo"
+                                                               value="@(asignada?.StockMinimo ?? 0)"
+                                                               min="0"
+                                                               placeholder="0" />
+                                                    </div>
+                                                    <div class="col-md-4 mt-1">
+                                                        <div class="form-group row mb-2">
+                                                            <div class="col-sm-7">
+                                                                <div class="form-control d-flex align-items-center gap-2">
+                                                                    <input type="checkbox"
+                                                                           class="form-check-input"
+                                                                           name="SucursalesProducto[@s.Id].Estado"                                                                           
+                                                                           @(asignada != null && asignada.Estado ? "checked" : "") />
+                                                                    <label class="form-check-label mb-0">Activo</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Hidden para identificar la sucursal -->
+                                                    <input type="hidden"
+                                                           name="SucursalesProducto[@s.Id].SucursalId"
+                                                           value="@s.Id" />
+                                                    <input type="hidden"
+                                                           name="SucursalesProducto[@s.Id].Id"
+                                                           value="@(asignada?.Id ?? Guid.Empty)" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                        }
+
+
+                        @*<hr class="my-3" />
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group row mb-2">
+                                    <label class="col-sm-5 col-form-label" asp-for="Estado"></label>
+                                    <div class="col-sm-7">
+                                        <div class="form-control d-flex align-items-center gap-2">
+                                            <input asp-for="Estado" type="checkbox" class="form-check-input" />
+                                            <label class="form-check-label mb-0">Activo</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> *@
+
+                    </div>
+
+                    <div class="tab-pane fade" id="tab-barras" role="tabpanel">
+                        <div class="row justify-content-center">
+                            <div class="col-md-6 text-center">
+
+                                <div class="p-4 border rounded bg-white mb-3">
+    
+                                    <!-- Input del código -->
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">
+                                            <i class="ti ti-barcode me-1"></i>Código de barras
+                                        </label>
+
+                                            @{
+                                                string soloLectura = Model.Id != Guid.Empty
+                                                    ? "readonly"
+                                                    : string.Empty;
+                                            }
+                                        
+                                        <input asp-for="CodigoBarras"
+                                               type="text"
+                                               class="form-control text-center fw-semibold"
+                                               placeholder="13 dígitos numéricos"
+                                               maxlength="13"
+                                               inputmode="numeric"
+                                               pattern="\d{13}"
+                                               soloLectura 
+                                               />
+                                        <span asp-validation-for="CodigoBarras"
+                                              style="color:red;font-size:12px"
+                                              class="d-block text-start"></span>
+                                    </div>
+
+                                    <!-- Preview de la imagen -->
+                                    @if (Model.CodigoBarrasImagen != null && Model.CodigoBarrasImagen.Length > 0)
+                                    {
+                                        <img id="previewCodigoBarras"
+                                             src="data:image/png;base64,@Convert.ToBase64String(Model.CodigoBarrasImagen)"
+                                             alt="Código de barras"
+                                             class="img-fluid mb-2"
+                                             style="max-height:100px;" />
+                                    }
+                                    else
+                                    {
+                                        <img id="previewCodigoBarras"
+                                             src=""
+                                             style="display:none; max-height:100px;"
+                                             class="img-fluid mb-2" />
+                                        <div id="sinCodigo" class="text-muted py-3">
+                                            <i class="ti ti-barcode-off" style="font-size:52px;"></i>
+                                            <p class="mb-0 mt-2">Ingresa el código para previsualizar</p>
+                                        </div>
+                                    }
+
+                                    <!-- Botón descargar -->
+                                    <div id="btnDescargarCodigo"
+                                         style="@(Model.CodigoBarrasImagen != null ? "" : "display:none;")">
+                                        <a id="linkDescargar"
+                                               href="data:image/png;base64,@(Model.CodigoBarrasImagen != null ? Convert.ToBase64String(Model.CodigoBarrasImagen) : "")"
+                                               download="barcode_@Model.CodigoBarras"
+                                               class="btn btn-outline-primary btn-sm">
+                                            <i class="ti ti-download me-1"></i>Descargar imagen
+                                        </a>
+                                    </div>
+
+                                </div> 
+
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (!isUnaSucursal)
+                    {
+                        <!-- Tab Sucursales -->
+                        <div class="tab-pane fade" id="tab-sucursales" role="tabpanel">
+
+                            <p class="text-muted small mb-3">
+                                <i class="ti ti-info-circle me-1"></i>
+                                Selecciona las sucursales donde estará disponible este producto
+                                y define el stock inicial y mínimo por sucursal.
+                            </p>
+
+                            <div class="row g-2">
+                                @foreach (var s in Model.ListaSucursales ?? new())
+                                {
+                                    var asignada = Model.SucursalesProducto?
+                                    .FirstOrDefault(x => x.SucursalId == s.Id);
+
+                                    <div class="col-md-12">
+
+                                        <div class="card border @(asignada != null ? "border-primary" : "")"
+                                                id="card-sucursal-@s.Id">
+
+                                            <div class="card-body py-2 px-3">
+
+                                                <div class="d-flex align-items-center gap-2 mb-2">
+                                                    <input type="checkbox"
+                                                            class="form-check-input chkSucursalProducto"
+                                                            id="chk-@s.Id"
+                                                            data-sucursal-id="@s.Id"
+                                                    @(asignada != null ? "checked" : "") />
+                                                    <label class="form-check-label fw-semibold"
+                                                            for="chk-@s.Id">
+                                                        <i class="ti ti-building me-1 text-primary"></i>
+                                                        @s.Nombre
+                                                        @if (s.EsPrincipal)
+                                                        {
+                                                            <span class="badge bg-warning text-dark ms-1">⭐</span>
+                                                        }
+                                                    </label>
+                                                </div>
+
+                                                <!-- Campos de stock — solo visibles si está marcado -->
+                                                <div class="row g-2 campos-stock-@s.Id"
+                                                        style="@(asignada != null ? "" : "display:none;")">
+
+                                                    <div class="col-4">
+                                                        <label class="form-label small">Stock inicial</label>
+                                                        <input type="number"
+                                                                class="form-control form-control-sm"
+                                                                name="SucursalesProducto[@s.Id].StockActual"
+                                                                value="@(asignada?.StockActual ?? 0)"
+                                                                min="0"
+                                                                placeholder="0" />
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <label class="form-label small">Stock mínimo</label>
+                                                        <input type="number"
+                                                                class="form-control form-control-sm"
+                                                                name="SucursalesProducto[@s.Id].StockMinimo"
+                                                                value="@(asignada?.StockMinimo ?? 0)"
+                                                                min="0"
+                                                                placeholder="0" />
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <label class="form-label small"></label>
+                                                        <div class="form-group row">
+                                                            <div class="col-sm-12">
+                                                                <div class="form-control d-flex align-items-center gap-2">                                                                    
+                                                                    <input type="checkbox"
+                                                                           class="form-check-input"
+                                                                           name="SucursalesProducto[@s.Id].Estado"
+                                                                           id="checkEstado-@s.Id"
+                                                                    @(asignada != null && asignada.Estado ? "checked" : "") />
+
+                                                                    <label class="form-check-label mb-0">Activar</label>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <!-- Hidden para identificar la sucursal -->
+                                                    <input type="hidden"
+                                                            name="SucursalesProducto[@s.Id].SucursalId"
+                                                            value="@s.Id" />
+                                                    <input type="hidden"
+                                                            name="SucursalesProducto[@s.Id].Id"
+                                                            value="@(asignada?.Id ?? Guid.Empty)" />
+                                                </div>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            @if (!(Model.ListaSucursales?.Any() ?? false))
+                            {
+                                <div class="alert alert-warning py-2">
+                                    <i class="ti ti-alert-triangle me-1"></i>
+                                    No hay sucursales registradas.
+                                </div>
+                            }
+                        </div>
+                    }
+
+                </div>
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("productos")" />
+</div>
+
+<script src="~/js/Views/Productos/Mantenimiento.js" asp-append-version="true"></script>

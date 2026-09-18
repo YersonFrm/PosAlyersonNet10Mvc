@@ -91,7 +91,7 @@ function featureBotonesExportarLink() {
         // ← Cargar sucursales por AJAX solo si se debe mostrar
         
         if (mostrarFiltroSucursal) {
-            $.get('/Admin/Sucursales/TodasParaFiltro', function (data) {
+            $.get('/Sucursales/TodasParaFiltro', function (data) {
                 const $select = $div.find('#filtroSucursalDt');
                 data.forEach(s => {
                     $select.append(`<option value="${s.value}">${s.text}</option>`);
