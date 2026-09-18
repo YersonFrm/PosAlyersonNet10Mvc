@@ -91,7 +91,15 @@ public class ViewModelHaciaModel : Profile
             .ReverseMap();
 
         CreateMap<Usuarios, EditarUsuarioViewModel>()
-            .ReverseMap();
+              .ForMember(dest => dest.Telefono, opt => opt.MapFrom(db => db.PhoneNumber))
+             .ForMember(dest => dest.RolId, opt => opt.MapFrom(db => db.Roles.FirstOrDefault() != null ? db.Roles.FirstOrDefault().Id : Guid.Empty))
+             .ForMember(dest => dest.SucursalesAsignadas, opt => opt.Ignore())
+             .ForMember(dest => dest.PermisosEspeciales, opt => opt.Ignore())
+             .ForMember(dest => dest.Roles, opt => opt.Ignore())
+             .ForMember(dest => dest.ListaSucursales, opt => opt.Ignore())
+             .ReverseMap()
+             .ForMember(dest => dest.PhoneNumber, opt => opt.MapFrom(db => db.Telefono));
+             //.ForMember(dest => dest.Email, opt => opt.MapFrom(db => db.Email))
 
         CreateMap<IdentityRoleClaim<Guid>, RolesClaimsViewModel>()
             .ReverseMap();

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using PosAyG.Dominio.Entidades;
 
@@ -34,6 +35,14 @@ public class UsuarioMapping : IEntityTypeConfiguration<Usuarios>
             .HasColumnType("varchar(256)");
 
         builder.Property(u => u.PhoneNumber)
-            .HasColumnType("varchar(50)");         
+            .HasColumnType("varchar(50)");
+
+        builder
+            .HasMany(u => u.Roles)
+            .WithMany(r => r.Usuarios)
+            .UsingEntity<IdentityUserRole<Guid>>(
+                j => j.HasOne<Roles>().WithMany().HasForeignKey(ur => ur.RoleId),
+                j => j.HasOne<Usuarios>().WithMany().HasForeignKey(ur => ur.UserId)
+            );
     }
 }

@@ -1,7 +1,7 @@
 using PorAyG.Data.Extensiones;
-using PosAlyersonNet10Mvc.Helpers;
 using PosAlyersonNet10Mvc.Extensiones;
-
+using PosAlyersonNet10Mvc.Helpers;
+using PosAlyersonNet10Mvc.Middleware;
 using PosAyG.Aplicacion.Extensiones;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Extensiones;
@@ -14,6 +14,13 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 builder.Services.AddScoped<ControllerDiscovery>();
 
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Usuarios/login";
+    options.AccessDeniedPath = "/Home/AccesoDenegado";
+    options.LogoutPath = "/Usuarios/CerrarSession";
+});
+
 // ── Registrar servicios ANTES de builder.Build() ──────────────────────────
 builder.Services.AddSignalR();
 builder.Services.AddScoped<IAlertasRepositorio, AlertaHub>();
@@ -24,6 +31,7 @@ builder.Services.AddScoped<ISessionServicios, SessionServicios>();
 builder.Services
     .AddIdentity()
     .AddAutoMapper()
+    .AddMemoryCacheServer()
     .AddFluentValidation()
     .AddDatabase(builder.Configuration)
     .AddServiciosEntidades()
@@ -42,6 +50,11 @@ builder.Services.AddAuthorization();
 // ── Build ─────────────────────────────────────────────────────────────────
 var app = builder.Build();
 
+app.UseMigrationsEndPoint();
+
+app.MapHub<NotificacionHub>("/hubs/notificacion");
+
+
 // ── Pipeline DESPUÉS de builder.Build() ───────────────────────────────────
 if (app.Environment.IsDevelopment())
 {
@@ -55,11 +68,12 @@ else
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseSession();
+
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-app.MapHub<NotificacionHub>("/hubs/notificaciones");
+app.UseMiddleware<AutenticacionMiddleware>();
 
 app.MapStaticAssets();
 

@@ -1,6 +1,6 @@
 ﻿// ── Conexión SignalR ──────────────────────────────────────────────────────────
 const conexionAlertas = new signalR.HubConnectionBuilder()
-    .withUrl("/hubs/alertas")
+    .withUrl("/hubs/notificacion")
     .withAutomaticReconnect()
     .build();
 

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.ViewsModels;
@@ -73,14 +74,14 @@ public class UsuariosController : BaseController
         }
 
         _session.AgregarClaimsSession("NombreSucursal", listaSucursales);
-        return Redirect("/");
+        return Redirect("/Home/Index");
     }
     [HttpGet]
     public IActionResult Index() => View();
 
     [HttpGet]
-    public async Task<IActionResult> Todos()
-        => Json(new { data = await _usuariosServicios.GetAllAsync() });
+    public async Task<IActionResult> Todos(DtParameters dtParameters)
+        => Json( await _usuariosServicios.GetAllQueryAsync(dtParameters));
 
     [HttpGet]
     public async Task<IActionResult> TodosRoles()

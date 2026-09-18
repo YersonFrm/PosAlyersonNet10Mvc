@@ -28,10 +28,14 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
     }
 
     public async Task<IQueryable<Usuarios>> GetQueryable() => 
-        _userManager.Users.AsQueryable();
+        _userManager.Users
+        .Include(x => x.Roles)
+        .AsQueryable();
 
     public async Task<Usuarios?> GetByIdAsync(Guid id) => 
-        await _userManager.Users.FirstOrDefaultAsync(x => x.Id == id);
+        await _userManager.Users
+        .Include(x => x.Roles)
+        .FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<IList<Claim>?> GetClaimsUserAsync(Guid usuarioId)
     {
@@ -41,6 +45,9 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
 
         return await _userManager.GetClaimsAsync(usuario);
     }
+
+    public async Task<IList<string>> GetRolByUsuario(Usuarios entidad) =>
+        await _userManager.GetRolesAsync(entidad);
 
     public async Task<ValidationResult> LoginAsync(string username,
                                                    string password,

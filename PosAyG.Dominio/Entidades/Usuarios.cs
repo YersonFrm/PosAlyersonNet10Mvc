@@ -11,4 +11,5 @@ public class Usuarios : IdentityUser<Guid>
     public ICollection<Caja>? Cajas { get; set; }
     public ICollection<Venta>? Ventas { get; set; }
     public ICollection<MovimientosInventarios>? MovimientosInventario { get; set; }
+    public ICollection<Roles> Roles { get; set; }
 }

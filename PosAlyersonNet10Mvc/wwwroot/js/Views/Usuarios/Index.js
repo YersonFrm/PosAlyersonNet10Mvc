@@ -10,10 +10,10 @@ function cargarDatatable() {
     dataTableUsuarios = $("#tbUsuarios").DataTable({
         responsive: true,
         autoWidth: false,
-        //processing: true,
-        //serverSide: true,
+        processing: true,
+        serverSide: true,
         "ajax": {
-            "url": "/Admin/Usuarios/Todos",
+            "url": "/Usuarios/Todos",
             "type": "GET",
             "datatype": "json"
         },
@@ -133,7 +133,7 @@ $(document).on("click", "#tbUsuarios .btnResetearPass", async function (e) {
                 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
             },
             data: { Id: rowData.id },
-            url: '/Admin/Usuarios/ResetearClave/',
+            url: '/Usuarios/ResetearClave/',
             success: function (data) {
                 if (data.success) {
                     MensajeVentanaOk(data.mensaje);
@@ -163,7 +163,7 @@ $(document).on("click", "#tbUsuarios .btnResetearPass", async function (e) {
                 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
             },
             data: { Id: rowData.id },
-            url: '/Admin/Usuarios/ResetearClave/',
+            url: '/Usuarios/ResetearClave/',
             success: function (data) {
                 if (data.success) {
                     MensajeVentanaOk(data.mensaje);
@@ -197,7 +197,7 @@ $(document).on("click", "#tbUsuarios .btnDesbloquearBloquear", async function (e
                 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
             },
             data: { Id: rowData.id },
-            url: '/Admin/Usuarios/DesbloquearAndBloqeuar/',
+            url: '/Usuarios/DesbloquearAndBloqeuar/',
             success: function (data) {
                 if (data.success) {
                     MensajeVentanaOk(data.mensaje);
@@ -226,7 +226,7 @@ async function NuevoUsuario() {
             content: function () {
                 var self = this;
                 return $.ajax({
-                    url: '/Admin/Usuarios/CrearUsuario/',
+                    url: '/Usuarios/CrearUsuario/',
                     method: 'GET',
                     //data: { Id: id }
                 }).done(function (response) {
@@ -270,7 +270,7 @@ async function EditarUsuario(id) {
             content: function () {
                 var self = this;
                 return $.ajax({
-                    url: '/Admin/Usuarios/EditarUsuario/',
+                    url: '/Usuarios/EditarUsuario/',
                     method: 'GET',
                     data: { Id: id }
                 }).done(function (response) {

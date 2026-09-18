@@ -105,7 +105,7 @@ async function Guardarusuarios() {
     //ESTO SIRVE EN COJUNTO CON $.validator.unobtrusive.parse PARA VALIDAR EL FORMULARIO
     var frmVlalidation = $('#FormMantenimiento-Usuarios').valid();
 
-    var url = '/Admin/Usuarios/CrearUsuario/';
+    var url = '/Usuarios/CrearUsuario/';
     if (frmVlalidation) {
         var form_Entidad = $('#FormMantenimiento-Usuarios');
         const resultado = await new Promise((resolve, reject) => {
@@ -136,7 +136,7 @@ function CrearRol(nuevoRol) {
         content: function () {
             var self = this;
             return $.ajax({
-                url: '/Admin/Roles/Mantenimiento/',
+                url: '/Roles/Mantenimiento/',
                 method: 'GET',
                 data: { param: nuevoRol }
             }).done(function (response) {
@@ -186,7 +186,7 @@ function CrearRol(nuevoRol) {
 function cargarRoles(callback) {
     $.ajax({
         type: 'GET',
-        url: '/Admin/Usuarios/TodosRoles',
+        url: '/Usuarios/TodosRoles',
         cache: false,
         success: function (data) {
             callback(data.data);

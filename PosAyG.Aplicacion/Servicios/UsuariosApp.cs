@@ -38,13 +38,14 @@ public class UsuariosApp : BaseAplicacion, IUsuariosApp
 
     public async Task<IEnumerable<UsuariosViewModel>> GetAllAsync()
     {
-        var entidades = await _usuarioRepositorio.GetQueryable();
+        var entidades = await _usuarioRepositorio.GetQueryable();  
         return _mapper.Map<IEnumerable<UsuariosViewModel>>(entidades);
     }
     public async Task<EditarUsuarioViewModel?> GetById(Guid Id)
     {
         var entidad = await _usuarioRepositorio.GetByIdAsync(Id);
         return _mapper.Map<EditarUsuarioViewModel>(entidad);
+
     }
     public async Task<MiPerfilViewModel?> GetMyProfileById()
     {
@@ -156,7 +157,7 @@ public class UsuariosApp : BaseAplicacion, IUsuariosApp
                 }
             }
 
-            var entidad = _mapper.Map<Usuarios>(model);
+            var entidad = _mapper.Map(model, usuario);
             var resultado = await _usuarioRepositorio.UpdateAsync(entidad,
                                                                   model.RolId,
                                                                   model.SucursalesAsignadas,

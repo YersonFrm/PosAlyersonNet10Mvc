@@ -61,6 +61,9 @@ public class ModelHaciaModelQuery : Profile
 
         CreateMap<Roles, RolesQuerys>();
 
+        CreateMap<Usuarios, UsuarioQuerys>()
+            .ForMember(dest => dest.NombreRol,
+                opt => opt.MapFrom(src => src.Roles.FirstOrDefault() != null ? src.Roles.FirstOrDefault().Name : "SIN ROL"));
 
         CreateMap<EntradasMercancias, EntradaMercanciaQuerys>()
             .ForMember(dest => dest.Proveedor, opt => opt.MapFrom(db => db.Proveedor.RazonSocial))
