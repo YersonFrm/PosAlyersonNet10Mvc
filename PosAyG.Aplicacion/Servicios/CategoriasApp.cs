@@ -81,14 +81,14 @@ public class CategoriasApp : BaseAplicacion, ICategoriasApp
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Categoria", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _categoriaRepositorio.GetByIdAsync(id);
 
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Categoria", "La compañía no existe."));
                 return;
             }
             var resultado = await _categoriaRepositorio.InactivateAsync(entidad);

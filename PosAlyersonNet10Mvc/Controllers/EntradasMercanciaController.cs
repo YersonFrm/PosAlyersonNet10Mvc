@@ -1,5 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Helpers.Filtros;
+using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Enums;
+using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.ViewsModels.Inventario;
+using QuestPDF.Infrastructure;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -7,20 +14,20 @@ namespace PosAlyersonNet10Mvc.Controllers;
 [ControllerDisplayName("Entradas", "Inventario", 3)]
 public class EntradasMercanciaController : BaseController
 {
-    private readonly IEntradaMercanciaServicios _entradasServicio;
-    private readonly ISucursalesServicios _sucursalesServicio;
-    private readonly IProveedoresServicios _proveedoresServicio;
-    private readonly IProductosServicios _productosServicio;
-    private readonly IProductoSucursalesServicios _productosServicioSucursal;
+    private readonly IEntradaMercanciasApp _entradasServicio;
+    private readonly ISucursalesApp _sucursalesServicio;
+    private readonly IProveedoresApp _proveedoresServicio;
+    private readonly IProductosApp _productosServicio;
+    private readonly IProductoSucursalesApp _productosServicioSucursal;
     private readonly ISessionServicios _session;
 
     public EntradasMercanciaController(
-        IEntradaMercanciaServicios entradas,
-        IProveedoresServicios proveedores,
-        IProductosServicios productos,
-        ISucursalesServicios sucursales,
+        IEntradaMercanciasApp entradas,
+        IProveedoresApp proveedores,
+        IProductosApp productos,
+        ISucursalesApp sucursales,
         ISessionServicios session,
-        IProductoSucursalesServicios productosSucursal)
+        IProductoSucursalesApp productosSucursal)
     {
         _entradasServicio = entradas;
         _proveedoresServicio = proveedores;
@@ -38,7 +45,7 @@ public class EntradasMercanciaController : BaseController
                                            Guid? sucursalId = null,
                                            string? fechaDesde = null,
                                            string? fechaHasta = null)
-        => Json(await _entradasServicio.Query(dtParameters, sucursalId, fechaDesde, fechaHasta));
+        => Json(await _entradasServicio.GetAllQueryAsync(dtParameters, sucursalId, fechaDesde, fechaHasta));
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id)
@@ -51,19 +58,19 @@ public class EntradasMercanciaController : BaseController
             UsuarioId = _session.ObtenerUserId()
         };
 
-        var proveedores = await _proveedoresServicio.Todos();
-        var productos = await _productosServicio.Todos();
+        var proveedores = await _proveedoresServicio.GetAllActiveAsync();
+        var productos = await _productosServicio.GetAllProductoSucursaleActiveAsync();
 
         if (Id != Guid.Empty)
         {
-            var entrada = await _entradasServicio.PorId(Id);
+            var entrada = await _entradasServicio.GetByIdAsync(Id);
             if (entrada is null) return NotFound();
             viewmodel = entrada;
         }
 
 
         //SI TIENE LOS PERMISOS PUEDE ELEGIR ENTRE SUCURSALES
-        var sucursales = await _sucursalesServicio.Todos();
+        var sucursales = await _sucursalesServicio.GetAllAsync();
         if (sucursales.Count() > 1)
         {
             viewmodel.MostrarSucursales = true;
@@ -102,8 +109,8 @@ public class EntradasMercanciaController : BaseController
         if (!ModelState.IsValid) return CustomResponse(ModelState);
 
         var resultado = viewmodel.Id == Guid.Empty
-            ? await _entradasServicio.Crear(viewmodel)
-            : await _entradasServicio.Editar(viewmodel);
+            ? await _entradasServicio.AddAsync(viewmodel)
+            : await _entradasServicio.UpdateAsync(viewmodel);
 
         return CustomResponse(resultado);
     }
@@ -111,20 +118,20 @@ public class EntradasMercanciaController : BaseController
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Confirmar(Guid id)
     {
-        var resultado = await _entradasServicio.Confirmar(id);
+        var resultado = await _entradasServicio.ConfirmarAsync(id);
         return CustomResponse(resultado);
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Reabrir(Guid id)
     {
-        return CustomResponse(await _entradasServicio.Reabrir(id));
+        return CustomResponse(await _entradasServicio.ReabrirAsync(id));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Anular(Guid id)
     {
-        var resultado = await _entradasServicio.Anular(id);
+        var resultado = await _entradasServicio.InactivateAsync(id);
         return CustomResponse(resultado);
     }
 
@@ -134,7 +141,7 @@ public class EntradasMercanciaController : BaseController
         if (string.IsNullOrWhiteSpace(param)) return Json(new List<object>());
 
         //var productos = await _productosServicio.Todos();
-        var productosSucursal = await _productosServicioSucursal.ObtenerPorSucursales(new() { sucuralId });
+        var productosSucursal = await _productosServicioSucursal.GetBySucursalId(sucuralId);
 
         var resultado = productosSucursal
             .Where(x => x.NombreProducto.Contains(param, StringComparison.OrdinalIgnoreCase) ||
@@ -168,21 +175,21 @@ public class EntradasMercanciaController : BaseController
     //    return File(pdf, "application/pdf", $"Entrada-{entrada.NumeroFactura}.pdf");
     //}
 
-    [HttpGet]
-    public async Task<IActionResult> VerFactura(Guid id)
-    {
-        var entrada = await _entradasServicio.PorId(id);
-        if (entrada == null) return NotFound();
+    //[HttpGet]
+    //public async Task<IActionResult> VerFactura(Guid id)
+    //{
+    //    var entrada = await _entradasServicio.PorId(id);
+    //    if (entrada == null) return NotFound();
 
-        var empresa = await _sucursalesServicio.PorId();
+    //    var empresa = await _sucursalesServicio.PorId();
 
-        if (empresa == null) return BadRequest("No hay configuración de empresa.");
+    //    if (empresa == null) return BadRequest("No hay configuración de empresa.");
 
-        QuestPDF.Settings.License = LicenseType.Community;
+    //    QuestPDF.Settings.License = LicenseType.Community;
 
-        var documento = new EntradaMercanciaDocumento(entrada, empresa);
-        var pdf = documento.GeneratePdf();
+    //    var documento = new EntradaMercanciaDocumento(entrada, empresa);
+    //    var pdf = documento.GeneratePdf();
 
-        return File(pdf, "application/pdf");
-    }
+    //    return File(pdf, "application/pdf");
+    //}
 }

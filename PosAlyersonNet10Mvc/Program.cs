@@ -25,7 +25,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 // ── Registrar servicios ANTES de builder.Build() ──────────────────────────
 builder.Services.AddSignalR();
-builder.Services.AddScoped<IAlertasRepositorio, AlertaHub>();
+builder.Services.AddScoped<IAlertasHub, AlertaHub>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ISessionServicios, SessionServicios>();

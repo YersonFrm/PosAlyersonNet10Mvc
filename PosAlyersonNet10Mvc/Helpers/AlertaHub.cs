@@ -3,7 +3,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PosAlyersonNet10Mvc.Helpers;
 
-public class AlertaHub : IAlertasRepositorio
+public class AlertaHub : IAlertasHub
 {
     private readonly IHubContext<NotificacionHub> _hubContext;
 

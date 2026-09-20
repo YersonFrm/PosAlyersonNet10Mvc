@@ -1,6 +1,6 @@
 ﻿<!-- Overlay de carga global -->
 <div id="overlayGlobal" style="
-    display: none;
+    display: flex;
     position: fixed;
     top: 0; left: 0;
     width: 100%; height: 100%;
@@ -11,19 +11,20 @@
     justify-content: center;
     gap: 20px;">
 
-    <div style="text-align:center;">
-        <h3 class="fw-bold text-primary mb-3">A&G</h3>
+    <div style="
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        padding: 32px 40px;
+        text-align: center;
+        min-width: 260px;">
 
-        <div style="display:flex; gap:8px; justify-content:center; align-items:center;">
-            <div class="spinner-grow text-primary" style="width:.7rem;height:.7rem;"
-                 role="status"></div>
-            <div class="spinner-grow text-primary" style="width:.7rem;height:.7rem;
-                 animation-delay:0.15s;" role="status"></div>
-            <div class="spinner-grow text-primary" style="width:.7rem;height:.7rem;
-                 animation-delay:0.30s;" role="status"></div>
+        <h3 class="fw-bold text-primary mb-3">A&G</h3>
+        <p class="text-muted fs-10 mt-3 mb-2" id="overlayMensaje">Cargando módulo...</p>
+        <div class="spinner-border spinner-border-sm text-primary mt-1" role="status">
+            <span class="visually-hidden">Cargando...</span>
         </div>
 
-        <p class="text-muted fs-10 mt-3 mb-0" id="overlayMensaje">Cargando módulo...</p>
     </div>
 </div>
 

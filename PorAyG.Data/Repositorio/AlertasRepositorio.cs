@@ -1,23 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
+using PorAyG.Data.Helpers;
+using PorAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class AlertasRepositorio : IAlertasRepositorio
+public class AlertasRepositorio : BaseRepositorio, IAlertasRepositorio
 {
     private readonly ApplicationDbContext _context;
-    private readonly IAlertasRepositorio _alertaHub;
+    private readonly IAlertasHub _alertaHub;
 
-    public AlertasRepositorio(ApplicationDbContext context, IAlertasRepositorio alertaHub)
+    public AlertasRepositorio(ApplicationDbContext context, IAlertasHub alertaHub)
     {
         _context = context;
         _alertaHub = alertaHub;
     }
 
-    public async Task<IEnumerable<Alerta>> ObtenerNoLeidas()
+    public async Task<IEnumerable<Alerta>> GetAlertasNoLeidas()
         => await _context.Alertas
             .Where(x => !x.Leida)
             .OrderByDescending(x => x.FechaCreacion)
@@ -45,12 +47,11 @@ public class AlertasRepositorio : IAlertasRepositorio
     }
 
     // ← Método genérico que cualquier módulo puede llamar
-    public async Task Crear(
-        AlertaTipoEnum tipo,
-        string mensaje,
-        string icono = "ti ti-bell",
-        string color = "warning",
-        string? url = null)
+    public async Task AddAlerta(AlertaTipoEnum tipo,
+                                string mensaje,
+                                string icono = "ti ti-bell",
+                                string color = "warning",
+                                string? url = null)
     {
         // Evitar duplicados
         var existe = await _context.Alertas.AnyAsync(x =>
@@ -88,13 +89,5 @@ public class AlertasRepositorio : IAlertasRepositorio
         });
     }
 
-    public Task ActualizarContadorAsync(int total)
-    {
-        throw new NotImplementedException();
-    }
 
-    public Task EnviarNuevaAlertaAsync(object alerta)
-    {
-        throw new NotImplementedException();
-    }
 }

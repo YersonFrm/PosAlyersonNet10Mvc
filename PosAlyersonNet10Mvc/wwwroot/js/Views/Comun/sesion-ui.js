@@ -4,7 +4,7 @@
  */
 function cerrarSesion() {
     $.ajax({
-        url: '/Admin/Usuarios/CerrarSession',
+        url: '/Usuarios/CerrarSession',
         method: 'POST',
         success: function (response) {
             if (response.redirectUrl) {
@@ -29,7 +29,6 @@ function cerrarSesion() {
         const href = link.getAttribute('href');
         if (!href) return;
 
-        // Ignorar: anclas, javascript:void, # , target="_blank", dropdown toggles
         if (href.startsWith('#') ||
             href.startsWith('javascript') ||
             link.target === '_blank' ||
@@ -39,20 +38,17 @@ function cerrarSesion() {
         overlay.style.display = 'flex';
     });
 
-    // Mostrar al enviar formularios de navegación
     document.addEventListener('submit', function (e) {
         const form = e.target;
-        // Ignorar formularios AJAX (los que usan procesarGuardado)
         if (form.id && form.id.startsWith('FormMantenimiento')) return;
         overlay.style.display = 'flex';
     });
 
-    // Ocultar cuando la página termina de cargar
+    // ← Ahora SÍ hace algo real: oculta el overlay que nació visible
     window.addEventListener('load', function () {
         overlay.style.display = 'none';
     });
 
-    // Ocultar si el usuario regresa con el botón atrás del navegador
     window.addEventListener('pageshow', function () {
         overlay.style.display = 'none';
     });

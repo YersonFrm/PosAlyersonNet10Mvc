@@ -16,11 +16,11 @@ public class CategoriaRepositorio : BaseRepositorio, ICategoriaRepositorio
         _context = context;
     }
 
-    public IQueryable<Categorias> GetQueryable()
-    => _context.Categorias.AsQueryable();
+    public IQueryable<Categorias> GetQueryable() => 
+        _context.Categorias.AsQueryable();
 
-    public async Task<Categorias?> GetByIdAsync(Guid id)
-        => await _context.Categorias.FindAsync(id);
+    public async Task<Categorias?> GetByIdAsync(Guid id) => 
+        await _context.Categorias.FindAsync(id);
 
     public async Task<ValidationResult> AddAsync(Categorias entidad)
     {

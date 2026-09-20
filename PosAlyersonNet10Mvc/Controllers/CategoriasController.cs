@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using PuntodeVentaAlyersonMVCNetCore10.Herramientas._4.__Filtro;
-using PuntodeVentaAlyersonMVCNetCore10.Herramientas._5.__Estaticos;
-using PuntodeVentaAlyersonMVCNetCore10.Models._3.__Interfaces;
-using PuntodeVentaAlyersonMVCNetCore10.Models._4.__ViewsModels;
+using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Helpers.Filtros;
+using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -11,9 +11,9 @@ namespace PosAlyersonNet10Mvc.Controllers;
 [ControllerDisplayName("Categorias", "Inventario", 4)]
 public class CategoriasController : BaseController
 {
-    private readonly ICategoriasServicios _categorias;
+    private readonly ICategoriasApp _categorias;
 
-    public CategoriasController(ICategoriasServicios categorias)
+    public CategoriasController(ICategoriasApp categorias)
     {
         _categorias = categorias;
     }
@@ -24,7 +24,7 @@ public class CategoriasController : BaseController
 
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters)
-        => Json(await _categorias.Query(dtParameters));
+        => Json(await _categorias.GetAllQueryAsync(dtParameters));
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id, string param = "")
@@ -33,11 +33,11 @@ public class CategoriasController : BaseController
         {
             Nombre = param
         };
-        var todasCategorias = await _categorias.Todos();
+        var todasCategorias = await _categorias.GetAllAsync();
 
         if (Id != Guid.Empty)
         {
-            viewmodel = await _categorias.PorId(Id);
+            viewmodel = await _categorias.GetByIdAsync(Id);
 
             if (viewmodel is null)
             {
@@ -62,14 +62,14 @@ public class CategoriasController : BaseController
         if (!ModelState.IsValid) return CustomResponse(ModelState);
 
         var resultado = viewmodel.Id == Guid.Empty
-            ? await _categorias.Crear(viewmodel)
-            : await _categorias.Actualizar(viewmodel);
+            ? await _categorias.AddAsync(viewmodel)
+            : await _categorias.UpdateAsync(viewmodel);
 
         return CustomResponse(resultado);
     }
 
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(Guid Id)
-    => CustomResponse(await _categorias.Desactivar(Id));
+    => CustomResponse(await _categorias.InactivateAsync(Id));
 
 }

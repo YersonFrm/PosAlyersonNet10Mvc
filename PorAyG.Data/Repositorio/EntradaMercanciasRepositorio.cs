@@ -19,7 +19,7 @@ public class EntradaMercanciasRepositorio : BaseRepositorio, IEntadaMercanciasRe
         _sessionServicios = sessionServicios;
     }
 
-    public async Task<IQueryable<EntradasMercancias>> GetQueryable()
+    public IQueryable<EntradasMercancias> GetQueryable()
     => _context.EntradasMercancias
                .Include(x => x.Proveedor)
                .Include(x => x.Usuario)

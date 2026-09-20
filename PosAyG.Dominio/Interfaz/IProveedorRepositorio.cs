@@ -8,7 +8,7 @@ public interface IProveedorRepositorio
     Task<ValidationResult> AddAsync(Proveedores entidad);
     Task<ValidationResult> DeleteAsync(Proveedores entidad);
     Task<Proveedores?> GetByIdAsync(Guid id);
-    Task<IQueryable<Proveedores>> GetQueryable();
+    IQueryable<Proveedores> GetQueryable();
     Task<ValidationResult> InactivateAsync(Proveedores entidad);
     Task<ValidationResult> UpdateAsync(Proveedores entidad);
 }

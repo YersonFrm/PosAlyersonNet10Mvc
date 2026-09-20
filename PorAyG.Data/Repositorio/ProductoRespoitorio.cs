@@ -19,18 +19,10 @@ public class ProductoRespoitorio : BaseRepositorio, IProductoRepositorio
         _sessionServicios = sessionServicios;
     }
 
-    public IQueryable<ProductoSucursales> GetQueryable(Guid? sucursalId = null)
-        => _context.ProductosxSucursales
-                .Include(p => p.Producto)
-                .Include(p => p.Sucursal)
-                .Include(p => p.Producto!.Categoria)
-                .Include(p => p.Producto!.Proveedor)
-                .AsSplitQuery()
-                .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId);
-
+    public IQueryable<Productos> GetQueryable() => 
+        _context.Productos.AsQueryable();
     public async Task<Productos?> GetByIdAsync(Guid id) =>
-        await _context.Productos.FindAsync(id);
-
+        await _context.Productos.FirstOrDefaultAsync(x => x.Id == id);
     public async Task<ValidationResult> AddAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -59,6 +51,7 @@ public class ProductoRespoitorio : BaseRepositorio, IProductoRepositorio
             if (validacion.IsValid)
             {
                 _context.Productos.Update(entidad);
+
                 if (entidad.ProductoSucursales?.Any() == true)
                 {
                     foreach (var s in entidad.ProductoSucursales)

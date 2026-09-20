@@ -3,7 +3,7 @@ using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 
 namespace PorAyG.Data.Repositorio;
 
@@ -16,7 +16,7 @@ public class ProveedorRepositorio : BaseRepositorio, IProveedorRepositorio
         _context = context;
     }
 
-    public async Task<IQueryable<Proveedores>> GetQueryable()
+    public IQueryable<Proveedores> GetQueryable()
         => _context.Proveedores.AsQueryable();
 
     public async Task<Proveedores?> GetByIdAsync(Guid id)

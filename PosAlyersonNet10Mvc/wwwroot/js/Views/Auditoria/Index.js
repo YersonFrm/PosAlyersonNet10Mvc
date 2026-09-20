@@ -82,6 +82,11 @@ function cargarDatatable() {
 }
 
 // ── Filtros específicos (Acción y Entidad) — no cubiertos por featureBotonesExportarLink ──
+
+$(document).on('click', '#btnLimpiarFechas', limpiarFechas);
+
+
+
 $(document).on('filtroFechaCambiado', function (e, data) {
     filtroFechaDesde = data.desde;
     filtroFechaHasta = data.hasta;
@@ -138,3 +143,18 @@ $("#btnActualizar").on("click", function (e) {
         btnActualizar.stop();
     }, false);
 });
+
+function limpiarFechas() {
+    // ← Resetear también el estado interno del daterangepicker
+    const picker = $('#filtroRangoFechaDt').data('daterangepicker');
+
+    if (picker) {
+        picker.setStartDate(moment());
+        picker.setEndDate(moment());
+    }
+
+    $('#filtroRangoFechaDt').val('');
+    fechaDesde = null;
+    fechaHasta = null;
+    dataTableAuditoria.ajax.reload();
+}

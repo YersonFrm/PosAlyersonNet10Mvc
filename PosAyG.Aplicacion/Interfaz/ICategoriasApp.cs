@@ -9,6 +9,7 @@ public interface ICategoriasApp
 {
     Task<ValidationResult> AddAsync(CategoriasViewModel viewModel);
     Task<ValidationResult> DeleteAsync(Guid id);
+    Task<IEnumerable<CategoriasViewModel>> GetAllActivoAsync();
     Task<IEnumerable<CategoriasViewModel>> GetAllAsync();
     Task<DtResult<CategoriasQuerys>> GetAllQueryAsync(DtParameters dtParameters);
     Task<CategoriasViewModel?> GetByIdAsync(Guid id);

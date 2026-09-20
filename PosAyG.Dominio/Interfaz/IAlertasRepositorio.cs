@@ -1,11 +1,14 @@
 ﻿using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 
-namespace PosAyG.Dominio.Interfaz;
+namespace PorAyG.Dominio.Interfaz;
 
 public interface IAlertasRepositorio
 {
-    Task ActualizarContadorAsync(int total);
-    Task EnviarNuevaAlertaAsync(object alerta);
-
+    Task AddAlerta(AlertaTipoEnum tipo,
+                   string mensaje,
+                   string icono = "ti ti-bell",
+                   string color = "warning",
+                   string? url = null);
+    Task<IEnumerable<Alerta>> GetAlertasNoLeidas();
 }

@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using PosAlyersonNet10Mvc.Helpers;
+using PosAyG.Aplicacion.Servicios;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -7,9 +9,9 @@ namespace PosAlyersonNet10Mvc.Controllers;
 [ControllerDisplayName("Alertas", "Administracion", 4, visible: false)]
 public class AlertasController : BaseController
 {
-    private readonly IAlertasServicios _alertas;
+    private readonly IAlertasApp _alertas;
 
-    public AlertasController(IAlertasServicios alertas)
+    public AlertasController(IAlertasApp alertas)
     {
         _alertas = alertas;
     }
@@ -17,7 +19,7 @@ public class AlertasController : BaseController
     [HttpGet]
     public async Task<IActionResult> ObtenerNoLeidas()
     {
-        var alertas = await _alertas.ObtenerNoLeidas();
+        var alertas = await _alertas.GetAlertasNoLeidas();
         var total = alertas.Count();
 
         var data = alertas.Select(a => new
@@ -34,17 +36,17 @@ public class AlertasController : BaseController
         return Json(new { exito = true, total, data });
     }
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> MarcarLeida(Guid id)
-    {
-        await _alertas.MarcarLeida(id);
-        return Json(new { exito = true });
-    }
+    //[HttpPost, ValidateAntiForgeryToken]
+    //public async Task<IActionResult> MarcarLeida(Guid id)
+    //{
+    //    await _alertas.MarcarLeida(id);
+    //    return Json(new { exito = true });
+    //}
 
-    [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> MarcarTodasLeidas()
-    {
-        await _alertas.MarcarTodasLeidas();
-        return Json(new { exito = true });
-    }
+    //[HttpPost, ValidateAntiForgeryToken]
+    //public async Task<IActionResult> MarcarTodasLeidas()
+    //{
+    //    await _alertas.MarcarTodasLeidas();
+    //    return Json(new { exito = true });
+    //}
 }

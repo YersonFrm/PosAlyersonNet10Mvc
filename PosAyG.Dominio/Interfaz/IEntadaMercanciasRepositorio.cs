@@ -9,7 +9,7 @@ public interface IEntadaMercanciasRepositorio
     Task<ValidationResult> ConfirmarAsync(EntradasMercancias entidad);
     Task<ValidationResult> DeleteAsync(EntradasMercancias entidad);
     Task<EntradasMercancias?> GetByIdAsync(Guid id);
-    Task<IQueryable<EntradasMercancias>> GetQueryable();
+    IQueryable<EntradasMercancias> GetQueryable();
     Task<ValidationResult> InactivateAsync(EntradasMercancias entidad);
     Task<ValidationResult> ReabrirAsync(EntradasMercancias entidad);
     Task<ValidationResult> UpdateAsync(EntradasMercancias entidad);

@@ -35,6 +35,11 @@ public class ProductosValidaciones : AbstractValidator<ProductosViewModel>
             .OverridePropertyName("Precio de venta")
             .WithMessage("Debe ser mayor al precio de compra.");
 
+        RuleFor(x => x.SucursalesProducto)
+            .Must(sucursales => sucursales != null && sucursales.Count > 0 &&
+                                 sucursales.Any(s => s.Estado || s.Id != Guid.Empty))
+            .WithMessage("Debe elegir al menos una (1) sucursal");
+
         //RuleFor(x => x.StockActual)
         //    .GreaterThanOrEqualTo(0).WithMessage("No puede ser negativo.")
         //    .OverridePropertyName("Cant. Actual");

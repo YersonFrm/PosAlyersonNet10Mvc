@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
 using PosAyG.Aplicacion.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -17,6 +18,7 @@ namespace PosAyG.Aplicacion.Servicios;
 public class ProductosApp : BaseAplicacion, IProductosApp
 {
     private readonly IProductoRepositorio _productoRepositorio;
+    private readonly IProductosSucursalesRepositorio _productosSucursalesRepositorio;
     private readonly IDescuentosApp _descuentosApp;
     private readonly IMapper _mapper;
     private readonly IValidator<ProductosViewModel> _validator;
@@ -24,36 +26,68 @@ public class ProductosApp : BaseAplicacion, IProductosApp
     public ProductosApp(IProductoRepositorio productoRepositorio,
                         IDescuentosApp descuentosApp,
                         IMapper mapper,
-                        IValidator<ProductosViewModel> validator)
+                        IValidator<ProductosViewModel> validator,
+                        IProductosSucursalesRepositorio productosSucursalesRepositorio)
     {
         _productoRepositorio = productoRepositorio;
         _descuentosApp = descuentosApp;
         _mapper = mapper;
         _validator = validator;
+        _productosSucursalesRepositorio = productosSucursalesRepositorio;
     }
 
-    public async Task<IEnumerable<ProductosViewModel>> GetAllAsync()
-    {
-        var entidades = _productoRepositorio.GetQueryable();
-        return _mapper.Map<IEnumerable<ProductosViewModel>>(entidades);
-    }
+    #region PRODUCTOS
+    public async Task<IEnumerable<ProductosViewModel>> GetAllProductoAsync() =>
+        _productoRepositorio
+        .GetQueryable()
+        .ProjectTo<ProductosViewModel>(_mapper.ConfigurationProvider);
 
-    public async Task<DtResult<ProductoSucursalesQuerys>> GetAllQueryAsync(DtParameters dtParameters, Guid? sucursalId)
-    {
-        var query = _productoRepositorio.GetQueryable(sucursalId);
-        var queryFilter = query.ProjectTo<ProductoSucursalesQuerys>(_mapper.ConfigurationProvider);
-        return queryFilter.AplicarFiltroGenerico(dtParameters);
-    }
-
-    public async Task<ProductosViewModel?> GetByIdAsync(Guid id)
+    public async Task<ProductosViewModel?> GetProductoByIdAsync(Guid id)
     {
         var entidad = await _productoRepositorio.GetByIdAsync(id);
         return _mapper.Map<ProductosViewModel>(entidad);
     }
 
+    #endregion
+
+    #region PRODUCTOS_SUCURSALES
+    public async Task<DtResult<ProductoSucursalesQuerys>> GetAllQueryProductoSucursaleAsync(DtParameters dtParameters, Guid? sucursalId = null) =>
+        _productosSucursalesRepositorio
+        .GetQueryable(sucursalId)
+        .ProjectTo<ProductoSucursalesQuerys>(_mapper.ConfigurationProvider)
+        .AplicarFiltroGenerico(dtParameters);
+
+    public async Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleAsync() =>
+        _productosSucursalesRepositorio
+        .GetQueryable()
+        .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider);
+       
+    public async Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosSucursaleBySucursalId(Guid? Id = null) =>
+        await _productosSucursalesRepositorio
+              .GetQueryable(Id)
+              .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+              .ToListAsync();
+
+    public async Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleActiveAsync() =>
+        _productosSucursalesRepositorio
+        .GetQueryable()
+        .Where(x => x.Estado)
+        .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider);
+
+    public async Task<List<ProductoSucursalesViewModel>> GetListProductoSucursaleByProductoId(Guid Id) =>
+        await _productosSucursalesRepositorio
+              .GetQueryable()
+              .Where(x => x.ProductoId == Id)
+              .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+              .ToListAsync();
+
+    #endregion
+
+
+    #region PRODUCTOS_VENTAS
     public async Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentas(string param, Guid? categoriaId = null)
     {
-        var query = _productoRepositorio.GetQueryable();
+        var query = _productosSucursalesRepositorio.GetQueryable();
 
         query = query.Where(p => p.Estado && p.StockActual > 0);
 
@@ -90,28 +124,33 @@ public class ProductosApp : BaseAplicacion, IProductosApp
         return productos;
     }
 
-    public async Task<IEnumerable<ProductoSucursalesViewModel>> ProductosBajosStock(Guid? sucursalId = null)
+    public async Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosBajosStock(Guid? sucursalId = null)
     {
-        var query = _productoRepositorio.GetQueryable(sucursalId);
+        var query = _productosSucursalesRepositorio.GetQueryable(sucursalId);
         var queryMapper = query.Where(x => x.StockActual <= x.StockMinimo && x.Estado)
                                .OrderBy(x => x.StockActual);
 
         return _mapper.Map<IEnumerable<ProductoSucursalesViewModel>>(queryMapper);
     }
 
-    public async Task<ProductoSucursalesViewModel?> PorCodigoBarra(string param)
+    public async Task<ProductoSucursalesViewModel?> GetByCodigoBarra(string param)
     {
-        var query = _productoRepositorio.GetQueryable();
+        var query = _productosSucursalesRepositorio.GetQueryable();
         var productoxBarra = query.FirstOrDefault(x => x.Producto!.CodigoBarras == param);
         return _mapper.Map<ProductoSucursalesViewModel>(productoxBarra);
     }
-    
+
+    #endregion
+
+
+    //GLOBAL PRODUCTO/PRODUCTOSUCURSAL
+
     public async Task<ValidationResult> AddAsync(ProductosViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
             var entidad = _mapper.Map<Productos>(viewModel);
-            var resultado = await _productoRepositorio.AddAsync(entidad);
+            var resultado = await _productosSucursalesRepositorio.AddAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
@@ -122,25 +161,28 @@ public class ProductosApp : BaseAplicacion, IProductosApp
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
             var entidad = _mapper.Map<Productos>(viewModel);
-            var resultado = await _productoRepositorio.UpdateAsync(entidad);
+            entidad.ProductoSucursales = _mapper.Map<List<ProductoSucursales>>(viewModel.SucursalesProducto);
+
+            var resultado = await _productosSucursalesRepositorio.UpdateAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
     }
 
-    public async Task<ValidationResult> InactivateAsync(Guid id)
+        
+    public async Task<ValidationResult> InactivateProductoAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _productoRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
                 return;
             }
             var resultado = await _productoRepositorio.InactivateAsync(entidad);
@@ -149,19 +191,19 @@ public class ProductosApp : BaseAplicacion, IProductosApp
         });
     }
 
-    public async Task<ValidationResult> DeleteAsync(Guid id)
+    public async Task<ValidationResult> DeleteProductoAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _productoRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
                 return;
             }
             var resultado = await _productoRepositorio.DeleteAsync(entidad);
@@ -169,4 +211,49 @@ public class ProductosApp : BaseAplicacion, IProductosApp
                 validar.Errors.Add(error);
         });
     }
+
+
+    public async Task<ValidationResult> InactivateProductoSucursalAsync(Guid id)
+    {
+        return await EjecutarAsync(async (validar) =>
+        {
+            if (id == Guid.Empty)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
+                return;
+            }
+            var entidad = await _productoRepositorio.GetByIdAsync(id);
+            if (entidad == null)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                return;
+            }
+            var resultado = await _productoRepositorio.InactivateAsync(entidad);
+            foreach (var error in resultado.Errors)
+                validar.Errors.Add(error);
+        });
+    }
+
+    public async Task<ValidationResult> DeleteProductoSucursalAsync(Guid id)
+    {
+        return await EjecutarAsync(async (validar) =>
+        {
+            if (id == Guid.Empty)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
+                return;
+            }
+            var entidad = await _productoRepositorio.GetByIdAsync(id);
+            if (entidad == null)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                return;
+            }
+            var resultado = await _productoRepositorio.DeleteAsync(entidad);
+            foreach (var error in resultado.Errors)
+                validar.Errors.Add(error);
+        });
+    }
+
+
 }

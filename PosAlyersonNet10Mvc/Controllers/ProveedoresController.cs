@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
+using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -9,9 +11,9 @@ namespace PosAlyersonNet10Mvc.Controllers;
 [ControllerDisplayName("Proveedores", "Inventario", 2)]
 public class ProveedoresController : BaseController
 {
-    private readonly IProveedoresServicios _proveedores;
-    private readonly IEntradaMercanciaServicios _entrada;
-    public ProveedoresController(IProveedoresServicios proveedores, IEntradaMercanciaServicios entrada)
+    private readonly IProveedoresApp _proveedores;
+    private readonly IEntradaMercanciasApp _entrada;
+    public ProveedoresController(IProveedoresApp proveedores, IEntradaMercanciasApp entrada)
     {
         _proveedores = proveedores;
         _entrada = entrada;
@@ -22,7 +24,7 @@ public class ProveedoresController : BaseController
 
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters)
-        => Json(await _proveedores.Querys(dtParameters));
+        => Json(await _proveedores.GetAllQueryAsync(dtParameters));
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id, string param = "")
@@ -34,7 +36,7 @@ public class ProveedoresController : BaseController
 
         if (Id != Guid.Empty)
         {
-            viewmodel = await _proveedores.PorId(Id);
+            viewmodel = await _proveedores.GetByIdAsync(Id);
 
             if (viewmodel == null)
             {
@@ -49,34 +51,34 @@ public class ProveedoresController : BaseController
     public async Task<IActionResult> Mantenimiento(ProveedoresViewModel viewmodel)
     {
         return viewmodel.Id == Guid.Empty
-           ? CustomResponse(await _proveedores.Crear(viewmodel))
-           : CustomResponse(await _proveedores.Actualizar(viewmodel));
+           ? CustomResponse(await _proveedores.AddAsync(viewmodel))
+           : CustomResponse(await _proveedores.UpdateAsync(viewmodel));
     }
 
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(Guid Id)
-        => CustomResponse(await _proveedores.Desactivar(Id));
+        => CustomResponse(await _proveedores.InactivateAsync(Id));
 
 
-    [HttpGet]
-    public async Task<IActionResult> ObtenerHistorialEntradas(Guid proveedorId)
-    {
-        var entradas = await _entrada.ObtenerPorProveedor(proveedorId);
-        var proveedor = await _proveedores.PorId(proveedorId);
+    //[HttpGet]
+    //public async Task<IActionResult> ObtenerHistorialEntradas(Guid proveedorId)
+    //{
+    //    var entradas = await _entrada.ObtenerPorProveedor(proveedorId);
+    //    var proveedor = await _proveedores.GetByIdAsync(proveedorId);
 
-        var resumen = new
-        {
-            totalEntradas = entradas.Count(x => x.Estado == "Confirmada"),
-            totalComprado = entradas.Where(x => x.Estado == "Confirmada").Sum(x => x.Total),
-            entradasAnuladas = entradas.Count(x => x.Estado == "Anulada"),
-            entradasBorrador = entradas.Count(x => x.Estado == "Borrador"),
-            ultimaEntrada = entradas.Where(x => x.Estado == "Confirmada")
-                                       .OrderByDescending(x => x.Fecha)
-                                       .FirstOrDefault()?.Fecha
-        };
+    //    var resumen = new
+    //    {
+    //        totalEntradas = entradas.Count(x => x.Estado == "Confirmada"),
+    //        totalComprado = entradas.Where(x => x.Estado == "Confirmada").Sum(x => x.Total),
+    //        entradasAnuladas = entradas.Count(x => x.Estado == "Anulada"),
+    //        entradasBorrador = entradas.Count(x => x.Estado == "Borrador"),
+    //        ultimaEntrada = entradas.Where(x => x.Estado == "Confirmada")
+    //                                   .OrderByDescending(x => x.Fecha)
+    //                                   .FirstOrDefault()?.Fecha
+    //    };
 
-        return Json(new { exito = true, entradas, resumen });
-    }
+    //    return Json(new { exito = true, entradas, resumen });
+    //}
 
 }
 

@@ -7,7 +7,7 @@ using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
-using PosAyG.Dominio.Querys;
+using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -27,27 +27,25 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
         _validator = validator;
     }
 
-
-
-    public async Task<IEnumerable<ProveedoresViewModel>> GetAllAsync()
-    {
-        var entidades = await _proveedorRepositorio.GetQueryable();
-        return _mapper.Map<IEnumerable<ProveedoresViewModel>>(entidades);
-    }
-
-    public async Task<DtResult<ClientesQuerys>> GetAllQueryAsync(DtParameters dtParameters)
-    {
-        var query = await _proveedorRepositorio.GetQueryable();
-        var queryFilter = query.ProjectTo<ClientesQuerys>(_mapper.ConfigurationProvider);
-        return queryFilter.AplicarFiltroGenerico(dtParameters);
-    }
-
+    public async Task<IEnumerable<ProveedoresViewModel>> GetAllAsync() =>
+        _proveedorRepositorio
+        .GetQueryable()
+        .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider);
+    public async Task<DtResult<ProveedoresQuerys>> GetAllQueryAsync(DtParameters dtParameters) =>
+        _proveedorRepositorio
+        .GetQueryable()
+        .ProjectTo<ProveedoresQuerys>(_mapper.ConfigurationProvider)
+        .AplicarFiltroGenerico(dtParameters);
+    public async Task<IEnumerable<ProveedoresViewModel>> GetAllActiveAsync() =>
+        _proveedorRepositorio
+        .GetQueryable()
+        .Where(x => x.Estado)
+        .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider);
     public async Task<ProveedoresViewModel?> GetByIdAsync(Guid id)
     {
         var entidad = await _proveedorRepositorio.GetByIdAsync(id);
         return _mapper.Map<ProveedoresViewModel>(entidad);
     }
-
     public async Task<ValidationResult> AddAsync(ProveedoresViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
@@ -58,18 +56,24 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
                 validar.Errors.Add(error);
         });
     }
-
     public async Task<ValidationResult> UpdateAsync(ProveedoresViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
-            var entidad = _mapper.Map<Proveedores>(viewModel);
+            var entidad = await _proveedorRepositorio.GetByIdAsync(viewModel.Id);
+
+            if (entidad == null)
+            {
+                validar.Errors.Add(new("Proveedor", "El registro no existe"));
+                return;
+            }
+
+            entidad = _mapper.Map(viewModel, entidad);
             var resultado = await _proveedorRepositorio.UpdateAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
     }
-
     public async Task<ValidationResult> InactivateAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
@@ -90,8 +94,7 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
-    }
-
+    }    
     public async Task<ValidationResult> DeleteAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
