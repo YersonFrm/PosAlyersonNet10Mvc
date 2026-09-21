@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
-using PosAyG.Aplicacion.Servicios;
+using PosAyG.Aplicacion.Interfaz;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 

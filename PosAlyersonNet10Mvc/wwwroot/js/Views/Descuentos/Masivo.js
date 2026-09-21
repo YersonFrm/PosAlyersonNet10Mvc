@@ -16,7 +16,7 @@
     // CARGAR PRODUCTOS
     // ══════════════════════════════════════════════════════════════════════════
     function cargarProductos() {
-        $.get('/Ventas/Descuentos/ProductosParaMasivo', function (data) {
+        $.get('/Descuentos/ProductosParaMasivo', function (data) {
             todosLosProductos = data;
             productosFiltrados = data;
             renderizarTabla();
@@ -291,7 +291,7 @@
         btnGuardar_masivo.start();
 
         $.ajax({
-            url: '/Ventas/Descuentos/GuardarMasivo',
+            url: '/Descuentos/GuardarMasivo',
             method: 'POST',
             contentType: 'application/json',
             headers: {

@@ -8,7 +8,6 @@ using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys;
-using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.ViewsModels;
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -60,15 +59,15 @@ public class ClientesApp : BaseAplicacion, IClienteApp
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
-            var existeEntidad = await _clienteRepositorio.GetByIdAsync(viewModel.Id);
+            var entidad = await _clienteRepositorio.GetByIdAsync(viewModel.Id);
 
-            if (existeEntidad == null)
+            if (entidad == null)
             {
-                validar.Errors.Add(new("Cliente","El cliente no existe"));
+                validar.Errors.Add(new("Cliente", "El cliente no existe"));
                 return;
             }
 
-            var entidad = _mapper.Map(viewModel, existeEntidad);
+            entidad = _mapper.Map(viewModel, entidad);
 
             var resultado = await _clienteRepositorio.UpdateAsync(entidad);
             foreach (var error in resultado.Errors)

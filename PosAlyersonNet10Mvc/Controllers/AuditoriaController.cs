@@ -3,7 +3,7 @@ using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 
-namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
+namespace PosAlyersonNet10Mvc.Controllers;
 
 [ControllerDisplayName("Auditoría", area: "Administracion", orden: 4)]
 public class AuditoriaController : BaseController

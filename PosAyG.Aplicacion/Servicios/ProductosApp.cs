@@ -37,6 +37,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
     }
 
     #region PRODUCTOS
+
     public async Task<IEnumerable<ProductosViewModel>> GetAllProductoAsync() =>
         _productoRepositorio
         .GetQueryable()
@@ -51,17 +52,19 @@ public class ProductosApp : BaseAplicacion, IProductosApp
     #endregion
 
     #region PRODUCTOS_SUCURSALES
+
     public async Task<DtResult<ProductoSucursalesQuerys>> GetAllQueryProductoSucursaleAsync(DtParameters dtParameters, Guid? sucursalId = null) =>
-        _productosSucursalesRepositorio
-        .GetQueryable(sucursalId)
-        .ProjectTo<ProductoSucursalesQuerys>(_mapper.ConfigurationProvider)
-        .AplicarFiltroGenerico(dtParameters);
+             _productosSucursalesRepositorio
+             .GetQueryable(sucursalId)
+             .ProjectTo<ProductoSucursalesQuerys>(_mapper.ConfigurationProvider)
+             .AplicarFiltroGenerico(dtParameters);
 
     public async Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleAsync() =>
-        _productosSucursalesRepositorio
-        .GetQueryable()
-        .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider);
-       
+        await _productosSucursalesRepositorio
+             .GetQueryable()
+             .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+             .ToListAsync();
+    
     public async Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosSucursaleBySucursalId(Guid? Id = null) =>
         await _productosSucursalesRepositorio
               .GetQueryable(Id)
@@ -69,10 +72,11 @@ public class ProductosApp : BaseAplicacion, IProductosApp
               .ToListAsync();
 
     public async Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleActiveAsync() =>
-        _productosSucursalesRepositorio
-        .GetQueryable()
-        .Where(x => x.Estado)
-        .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider);
+         await _productosSucursalesRepositorio
+            .GetQueryable()
+            .Where(x => x.Estado)
+            .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+            .ToListAsync();
 
     public async Task<List<ProductoSucursalesViewModel>> GetListProductoSucursaleByProductoId(Guid Id) =>
         await _productosSucursalesRepositorio
@@ -81,10 +85,22 @@ public class ProductosApp : BaseAplicacion, IProductosApp
               .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
               .ToListAsync();
 
+    public async Task<ProductoSucursalesViewModel?> GetProductoSucursaleByProductoSucursalId(Guid Id) =>
+        await _productosSucursalesRepositorio
+              .GetQueryable()
+              .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+              .FirstOrDefaultAsync(x => x.Id == Id);
+
+    public async Task<ProductoSucursalesViewModel?> GetProductoSucursaleById(Guid Id) =>
+        await _productosSucursalesRepositorio
+              .GetQueryable()
+              .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
+              .FirstOrDefaultAsync(x => x.Id == Id);
+
     #endregion
 
-
     #region PRODUCTOS_VENTAS
+
     public async Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentas(string param, Guid? categoriaId = null)
     {
         var query = _productosSucursalesRepositorio.GetQueryable();
@@ -104,7 +120,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
         }
 
         //APLICAR DESCUENTOS
-        var descuentosdb = await _descuentosApp.ObtenerDescuentosActivos();
+        var descuentosdb = await _descuentosApp.GetDescuentosActivos();
         var productos = _mapper.Map<IEnumerable<ProductosVentasViewModel>>(query);
 
         foreach (var prod in productos)
@@ -118,7 +134,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
             //Modificamos
             prod.PrecioVenta = precioFinal;
             prod.TieneDescuento = descuento != null;
-            prod.PorcentajeDescuento = descuento?.Tipo == TipoDescuentoEnum.Porcentaje ? descuento.Valor : (decimal?)null;
+            prod.PorcentajeDescuento = descuento?.Tipo == TipoDescuentoEnum.Porcentaje.ToString() ? descuento.Valor : (decimal?)null;
         }
 
         return productos;
@@ -144,7 +160,6 @@ public class ProductosApp : BaseAplicacion, IProductosApp
 
 
     //GLOBAL PRODUCTO/PRODUCTOSUCURSAL
-
     public async Task<ValidationResult> AddAsync(ProductosViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>

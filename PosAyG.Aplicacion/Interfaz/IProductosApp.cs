@@ -20,4 +20,6 @@ public interface IProductosApp
     Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosBajosStock(Guid? sucursalId = null);
     Task<ValidationResult> UpdateAsync(ProductosViewModel viewModel);
     Task<List<ProductoSucursalesViewModel>> GetListProductoSucursaleByProductoId(Guid Id);
+    Task<ProductoSucursalesViewModel?> GetProductoSucursaleByProductoSucursalId(Guid Id);
+    Task<ProductoSucursalesViewModel?> GetProductoSucursaleById(Guid Id);
 }

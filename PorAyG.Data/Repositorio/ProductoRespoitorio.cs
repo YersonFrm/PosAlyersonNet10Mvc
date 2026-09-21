@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
-using PosAyG.Dominio.Helpers;
 using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
@@ -19,7 +18,7 @@ public class ProductoRespoitorio : BaseRepositorio, IProductoRepositorio
         _sessionServicios = sessionServicios;
     }
 
-    public IQueryable<Productos> GetQueryable() => 
+    public IQueryable<Productos> GetQueryable() =>
         _context.Productos.AsQueryable();
     public async Task<Productos?> GetByIdAsync(Guid id) =>
         await _context.Productos.FirstOrDefaultAsync(x => x.Id == id);

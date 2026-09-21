@@ -14,7 +14,8 @@ public class DescuentosViewModel
 
     [Display(Name = "Tipo de descuento")]
     [Required(ErrorMessage = "*Obligatorio")]
-    public TipoDescuentoEnum Tipo { get; set; }
+    public string Tipo { get; set; }
+
 
     [Display(Name = "Valor")]
     [Required(ErrorMessage = "*Obligatorio")]

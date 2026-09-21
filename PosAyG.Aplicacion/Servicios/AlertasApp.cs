@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using PorAyG.Dominio.Interfaz;
 using PosAyG.Aplicacion.Helpers;
+using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 

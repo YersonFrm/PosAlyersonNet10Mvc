@@ -1,7 +1,7 @@
 ﻿using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 
-namespace PosAyG.Aplicacion.Servicios;
+namespace PosAyG.Aplicacion.Interfaz;
 
 public interface IAlertasApp
 {

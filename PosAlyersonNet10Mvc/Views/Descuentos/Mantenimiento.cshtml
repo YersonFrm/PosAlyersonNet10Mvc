@@ -1,0 +1,198 @@
+﻿@using PosAyG.Share.Ventas.Ventas
+@model DescuentosViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE DESCUENTOS";
+    Layout = null;
+}
+<style>
+    .ts-dropdown.body-positioned { z-index: 99999999 !important; }
+    .ts-dropdown { z-index: 99999999 !important; }
+</style>
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-discount me-2"></i>Mantenimiento de Descuentos
+            </h4>
+        </div>
+        <div class="card-body">
+            <form id="FormMantenimiento-Descuentos" method="post">
+                <input asp-for="Id" type="hidden" />
+                <input asp-for="PrecioVenta" type="hidden" id="PrecioVenta" />
+
+                <!-- Producto -->
+                @* <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
+                    <div class="col-sm-8">
+                        <select asp-for="ProductoSucursalId"
+                                asp-items="@Model.ListaProductos"
+                                class="form-select"
+                                id="ProductoId">
+                            <option value="">-- Seleccione un producto --</option>
+                        </select>
+                        <span asp-validation-for="ProductoSucursalId"
+                              style="color:red;font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div> *@
+
+                @if (Model.Id != Guid.Empty)
+                {
+                   <input type="hidden" id="ProductoSucursalIdHidden" value="@Model.ProductoSucursalId" />
+                }
+
+                <!-- Sucursales -->
+                @if (Model.ListaSucursales != null && Model.ListaSucursales.Count() > 0)
+                {                        
+                    <!-- Selector de sucursales — solo si tiene permiso -->
+                    <div class="form-group row mb-2" id="filaSucursales">
+                        <label class="col-sm-3 col-form-label">Sucursales</label>
+                        <div class="col-sm-8">
+                            <select asp-for="SucursalesSeleccionadas"
+                                    cs-items="@Model.ListaSucursales"
+                                    class="form-select">
+                                <option value="">-- Seleccione un producto --</option>
+                            </select>
+                            <span asp-validation-for="SucursalesSeleccionadas"
+                                  style="color:red;font-size:12px"
+                                  class="d-block text-start"></span>
+                        </div>
+                    </div>
+
+                    <!-- Producto se carga según sucursales seleccionadas -->
+                    <div class="form-group row mb-2">
+                        <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
+                        <div class="col-sm-8">
+                            <select asp-for="ProductoSucursalId"
+                                    class="form-select">
+                                <option value="">-- Seleccione primero una sucursal --</option>
+                            </select>
+                            <span asp-validation-for="ProductoSucursalId"
+                                  style="color:red;font-size:12px"
+                                  class="d-block text-start"></span>
+                        </div>
+                    </div>
+
+                }
+                else
+                {
+                    <div class="form-group row mb-2">
+                        <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
+                        <div class="col-sm-8">
+                            <select asp-for="ProductoSucursalId"
+                                    cs-items="@Model.ListaProductos"
+                                    class="form-select">
+                                <option value="">-- Seleccione un producto --</option>
+                            </select>
+                            <span asp-validation-for="ProductoSucursalId"
+                                  style="color:red;font-size:12px"
+                                  class="d-block text-start"></span>
+                        </div>
+                    </div>
+                }
+
+                <!-- Precio actual (solo lectura) -->
+                <div class="form-group row mb-2" id="filaPrecioActual" style="display:none;">
+                    <label class="col-sm-3 col-form-label">Precio actual</label>
+                    <div class="col-sm-8">
+                        <input type="text"
+                               id="precioActualVisible"
+                               class="form-control bg-light"
+                               readonly />
+                    </div>
+                </div>
+
+                <!-- Tipo de descuento -->
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Tipo"></label>
+                    <div class="col-sm-8">
+                        <div class="d-flex gap-3 mt-1">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       name="Tipo" id="tipoPorcentaje"
+                                       value="Porcentaje"
+                                       @(Model.Tipo == "Porcentaje" || string.IsNullOrEmpty(Model.Tipo) ? "checked" : "") />
+                                <label class="form-check-label" for="tipoPorcentaje">
+                                    % Porcentaje
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio"
+                                       name="Tipo" id="tipoMontoFijo"
+                                       value="MontoFijo"
+                                       @(Model.Tipo == "MontoFijo" ? "checked" : "") />
+                                <label class="form-check-label" for="tipoMontoFijo">
+                                    RD$ Monto fijo
+                                </label>
+                            </div>
+                        </div>
+                        <span asp-validation-for="Tipo"
+                              style="color:red;font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <!-- Valor -->
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Valor"></label>
+                    <div class="col-sm-8">
+                        <div class="input-group">
+                            <span class="input-group-text" id="prefijoValor">%</span>
+                            <input asp-for="Valor"
+                                   type="number"
+                                   class="form-control"
+                                   id="Valor"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="Valor"
+                              style="color:red;font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <!-- Precio con descuento (solo lectura) -->
+                <div class="form-group row mb-2" id="filaPrecioDescuento" style="display:none;">
+                    <label class="col-sm-3 col-form-label">Precio con descuento</label>
+                    <div class="col-sm-8">
+                        <input type="text"
+                               id="precioDescuentoVisible"
+                               class="form-control bg-success bg-opacity-10 fw-bold text-success"
+                               readonly />
+                        <input asp-for="PrecioConDescuento" type="hidden" id="PrecioConDescuento" />
+                    </div>
+                </div>
+
+                <!-- Fecha expiración -->
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="FechaExpiracion"></label>
+                    <div class="col-sm-8">
+                        <input asp-for="FechaExpiracion"
+                               type="date"
+                               class="form-control"
+                               id="FechaExpiracion"
+                               min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" />
+                        <span asp-validation-for="FechaExpiracion"
+                              style="color:red;font-size:12px"
+                              class="d-block text-start"></span>
+                    </div>
+                </div>
+
+                <!-- Estado -->
+                <div class="form-group row mb-2">
+                    <label class="col-sm-3 col-form-label" asp-for="Estado"></label>
+                    <div class="col-sm-8">
+                        <div class="form-control d-flex align-items-center gap-2">
+                            <input asp-for="Estado" type="checkbox" class="form-check-input" />
+                            <label class="form-check-label mb-0">Activo</label>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("descuentos")" />
+</div>
+<script src="~/js/Views/Descuentos/Mantenimiento.js" asp-append-version="true"></script>

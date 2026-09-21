@@ -1,4 +1,5 @@
-﻿$(document).ready(function () {
+﻿$(document).ready(function ()
+{
     $("input").attr("autocomplete", "off");
     inicializarProducto();
     inicializarCalculos();
@@ -20,7 +21,8 @@
     }
 });
 
-function inicializarProducto() {
+function inicializarProducto()
+{
     $('#ProductoSucursalId').on('change', function () {
         const id = $(this).val();
         if (!id) {
@@ -30,7 +32,7 @@ function inicializarProducto() {
             return;
         }
 
-        $.get('/Ventas/Descuentos/ObtenerPrecioProducto', { id }, function (data) {
+        $.get('/Descuentos/ObtenerPrecioProducto', { id }, function (data) {
             $('#PrecioVenta').val(data.precioVenta);
             mostrarPrecios(data.precioVenta);
             calcularDescuento();
@@ -97,7 +99,7 @@ $(document).on('click', '#btnGuardar_descuentos', async function (e) {
     try {
         await procesarGuardado(
             '#FormMantenimiento-Descuentos',
-            '/Ventas/Descuentos/Mantenimiento/',
+            '/Descuentos/Mantenimiento/',
             vistaDescuentos
         );
     } catch (e) {
@@ -133,10 +135,12 @@ if (document.getElementById('SucursalesSeleccionadas')) {
         onItemAdd: function () {
             this.setTextboxValue('');
         },
-        onChange: function (valores) {
+        onChange: function (valores)
+        {
             cargarProductosPorSucursalesYSeleccionar(valores, null);
         },
-        render: {
+        render:
+        {
             option: function (data, escape) {
                 return `<div class="option d-flex align-items-center gap-2">
                             <i class="ti ti-building text-primary" style="font-size:12px;"></i>
@@ -195,47 +199,48 @@ if (document.getElementById('SucursalesSeleccionadas')) {
 }
 
 
-var ProductoSelectNormal = new TomSelect('#ProductoSucursalId', {
-    plugins: ['clear_button'],
-    placeholder: 'Selecciona un producto...',
-    //dropdownParent: 'body',
-    create: false,
-    onItemAdd: function () {
-        this.setTextboxValue('');
-        this.control_input.readOnly = true;
-        this.control_input.style.caretColor = 'transparent';
-    },
-    onItemRemove: function () {
-        this.control_input.readOnly = false;
-        this.control_input.style.caretColor = '';
-    },
-    onChange: function (value) {
-        //if (value) cargarPrecioProducto(value);
-    },
-    render: {
-        option: function (data, escape) {
-            // ← Estilo diferente para deshabilitados
-            if (data.disabled) {
-                return `<div class="option d-flex align-items-center gap-2 text-muted">
-                            <i class="ti ti-tag text-warning" style="font-size:12px;"></i>
-                            <span>${escape(data.text)}</span>
-                        </div>`;
-            }
-            return `<div class="option d-flex align-items-center gap-2">
-                        <i class="ti ti-package text-primary" style="font-size:12px;"></i>
-                        <span>${escape(data.text)}</span>
-                    </div>`;
-        },
-        no_results: function () {
-            return `<div class="px-3 py-2 text-muted">
-                        <i class="ti ti-search-off fs-5 me-1"></i>
-                        No se encontraron resultados
-                    </div>`;
-        }
-    }
-});
+// var ProductoSelectNormal = new TomSelect('#ProductoSucursalId', {
+//     plugins: ['clear_button'],
+//     placeholder: 'Selecciona un producto...',
+//     //dropdownParent: 'body',
+//     create: false,
+//     onItemAdd: function () {
+//         this.setTextboxValue('');
+//         this.control_input.readOnly = true;
+//         this.control_input.style.caretColor = 'transparent';
+//     },
+//     onItemRemove: function () {
+//         this.control_input.readOnly = false;
+//         this.control_input.style.caretColor = '';
+//     },
+//     onChange: function (value) {
+//         //if (value) cargarPrecioProducto(value);
+//     },
+//     render: {
+//         option: function (data, escape) {
+//             // ← Estilo diferente para deshabilitados
+//             if (data.disabled) {
+//                 return `<div class="option d-flex align-items-center gap-2 text-muted">
+//                             <i class="ti ti-tag text-warning" style="font-size:12px;"></i>
+//                             <span>${escape(data.text)}</span>
+//                         </div>`;
+//             }
+//             return `<div class="option d-flex align-items-center gap-2">
+//                         <i class="ti ti-package text-primary" style="font-size:12px;"></i>
+//                         <span>${escape(data.text)}</span>
+//                     </div>`;
+//         },
+//         no_results: function () {
+//             return `<div class="px-3 py-2 text-muted">
+//                         <i class="ti ti-search-off fs-5 me-1"></i>
+//                         No se encontraron resultados
+//                     </div>`;
+//         }
+//     }
+// });
 
 // ── Cargar productos por sucursales seleccionadas ─────────────────────────────
+
 function cargarProductosPorSucursalesYSeleccionar(sucursalIds, productoSucursalIdSeleccionado) {
     if (!sucursalIds || sucursalIds.length === 0) return;
 
@@ -243,7 +248,7 @@ function cargarProductosPorSucursalesYSeleccionar(sucursalIds, productoSucursalI
         ? sucursalIds.map(id => `sucursalIds=${id}`).join('&')
         : `sucursalIds=${sucursalIds}`;
 
-    $.get(`/Ventas/Descuentos/ProductosPorSucursales?${params}`, function (data) {
+    $.get(`/Descuentos/ProductosPorSucursales?${params}`, function (data) {
         ProductoSelect.clearOptions();
         ProductoSelect.clear();
 

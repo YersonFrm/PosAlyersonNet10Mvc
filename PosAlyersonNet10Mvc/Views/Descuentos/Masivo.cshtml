@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "DESCUENTO MASIVO";
+    Layout = null;
+}}
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-3">
+            <h4 class="card-title">
+                <i class="ti ti-discount-2 me-2"></i>Aplicar Descuento Masivo
+            </h4>
+        </div>
+        <div class="card-body">
+            <!-- Configuración del descuento -->
+            <div class="row mb-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Tipo de descuento</label>
+                    <div class="d-flex gap-3 mt-1">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio"
+                                   name="tipodescuento" id="tipoPorcentaje"
+                                   value="Porcentaje" checked />
+                            <label class="form-check-label" for="tipoPorcentaje">
+                                % Porcentaje
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio"
+                                   name="tipodescuento" id="tipoMontoFijo"
+                                   value="MontoFijo" />
+                            <label class="form-check-label" for="tipoMontoFijo">
+                                RD$ Monto fijo
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Valor</label>
+                    <div class="input-group">
+                        <span class="input-group-text" id="prefijoValor">%</span>
+                        <input type="number"
+                               id="valorDescuento"
+                               class="form-control"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="0.00" />
+                    </div>
+                    <div id="errorValor" class="text-danger small mt-1" style="display:none;"></div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Fecha de expiración</label>
+                    <input type="date"
+                           id="fechaExpiracion"
+                           class="form-control"
+                           min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" />
+                    <div id="errorFecha" class="text-danger small mt-1" style="display:none;"></div>
+                </div>
+            </div>
+
+            <hr />
+
+            <!-- Buscador y tabla -->
+            <div class="row mb-2">
+
+                <div class="col-md-6 d-flex align-items-center gap-2">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="chkSeleccionarTodos" />
+                        <label class="form-check-label" for="chkSeleccionarTodos">
+                            Seleccionar todos los disponibles
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+                    <span class="badge bg-primary fs-6" id="contadorSeleccionados">
+                        0 productos seleccionados
+                    </span>
+                </div>
+            </div>
+
+            <div id="errorProductos" class="text-danger small mb-2" style="display:none;">
+                Debe seleccionar al menos un producto.
+            </div>
+
+            <div class="row mb-2">
+                <div class="col-md-3">
+                    <select id="selectPorPagina" class="form-select form-select-sm">
+                        <option value="10" selected>10 por página</option>
+                        <option value="25">25 por página</option>
+                        <option value="50">50 por página</option>
+                    </select>
+                </div>
+
+                <div class="col-md-8">
+                    <input type="text"
+                           id="buscadorProducto"
+                           class="form-control"
+                           placeholder="🔍 Buscar por nombre o categoría..." />
+                </div>
+
+            </div>
+
+
+
+
+            <table class="table table-sm table-bordered" id="tbProductosMasivo">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width:40px;"></th>
+                        <th>Producto</th>
+                        @if (User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ||
+                             User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_sucursales_asignadas"))
+                        {
+                            <th>Sucursal</th>
+                        }
+                        <th>Categoría</th>
+                        <th class="text-end">Precio Venta</th>
+                        <th class="text-end">Precio con Descuento</th>
+                        <th class="text-center">Estado</th>
+                    </tr>
+                </thead>
+                <tbody id="tbProductosBody">
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-3">
+                            <i class="ti ti-loader-2 me-1"></i>Cargando productos...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <!-- Paginación -->
+            <div class="d-flex justify-content-between align-items-center mt-2">
+                <small class="text-muted" id="infoPaginacion"></small>
+                <nav>
+                    <ul class="pagination pagination-sm mb-0" id="paginacionProductos"></ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesMant" model="@("masivo")" />
+</div>
+
+<script src="~/js/Views/Descuentos/Masivo.js" asp-append-version="true"></script>

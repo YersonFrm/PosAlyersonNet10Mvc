@@ -30,13 +30,14 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
             .FiltrarPorSucursalesAsignadas(_sessionServicios,
                                            sucursalId,
                                            x => x.ProductoSucursal!.SucursalId);
+
     public async Task<Descuentos?> GetByIdAsync(Guid id) =>
         await _context.Descuentos.FindAsync(id);
+
     public async Task<ValidationResult> AddAsync(Descuentos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
         {
-
             if (await _context.Descuentos.AnyAsync(x =>
                 x.ProductoSucursalId == entidad.ProductoSucursalId && x.Estado))
             {
@@ -51,12 +52,11 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
             }
         });
     }
+
     public async Task<ValidationResult> AddAMasivosync(List<Descuentos> entidades)
     {
         return await EjecutarAsync(async (validacion) =>
         {
-
-
             if (validacion.IsValid)
             {
                 await _context.Descuentos.AddRangeAsync(entidades);
@@ -64,16 +64,11 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
             }
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(Descuentos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
-        {
-            var existente = await _context.Descuentos.FindAsync(entidad.Id);
-            if (existente == null)
-            {
-                validacion.Errors.Add(new ValidationFailure("Id", "Descuento no encontrado."));
-            }
-
+        {     
             // Verificar que no exista otro descuento activo para ese producto
             if (entidad.Estado && await _context.Descuentos.AnyAsync(x =>
                 x.ProductoSucursalId == entidad.ProductoSucursalId &&
@@ -84,12 +79,6 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
                     "Este producto ya tiene un descuento activo."));
             }
 
-            existente.Tipo = entidad.Tipo;
-            existente.Valor = entidad.Valor;
-            existente.PrecioConDescuento = entidad.PrecioConDescuento;
-            existente.FechaExpiracion = entidad.FechaExpiracion;
-            existente.Estado = entidad.Estado;
-
             if (validacion.IsValid)
             {
                 _context.Descuentos.Update(entidad);
@@ -97,6 +86,7 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
             }
         });
     }
+
     public async Task<ValidationResult> InactivateAsync(Descuentos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -106,6 +96,7 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
             await _context.SaveChangesAsync();
         });
     }
+
     public async Task<ValidationResult> DeleteAsync(Descuentos entidad)
     {
         return await EjecutarAsync(async (validacion) =>

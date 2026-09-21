@@ -1,8 +1,8 @@
-﻿using PorAyG.Data.Data;
+﻿using Microsoft.EntityFrameworkCore;
+using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
-using System.Data.Entity;
 
 namespace PorAyG.Data.Repositorio;
 

@@ -18,7 +18,7 @@ public class DescuentosValidaciones : AbstractValidator<DescuentosViewModel>
 
         RuleFor(x => x.Valor)
             .LessThanOrEqualTo(100)
-            .When(x => x.Tipo == TipoDescuentoEnum.Porcentaje)
+            .When(x => x.Tipo == TipoDescuentoEnum.Porcentaje.ToString())
             .WithMessage("El porcentaje no puede ser mayor a 100%.")
             .OverridePropertyName("Valor");
 

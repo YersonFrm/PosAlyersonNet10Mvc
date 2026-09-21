@@ -17,7 +17,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Ventas/Descuentos/Todos",
+            url: "/Descuentos/Todos",
             type: "POST",
             datatype: "json",
             data: function (d) {
@@ -177,7 +177,7 @@ $(document).on('filtroFechaCambiado', function (e, data) {
 var vistaDescuentos;
 async function Mantenimiento(id) {
     vistaDescuentos = await abrirMantenimiento(
-        '/Ventas/Descuentos/Mantenimiento/',
+        '/Descuentos/Mantenimiento/',
         { Id: id },
         dataTableDescuentos,
         'md',
@@ -189,7 +189,7 @@ async function Mantenimiento(id) {
 
 async function MantenimientoMasivos() {
     vistaDescuentos = await abrirMantenimiento(
-        '/Ventas/Descuentos/Masivo/',
+        '/Descuentos/Masivo/',
         null,
         dataTableDescuentos,
         'md',
@@ -202,7 +202,7 @@ async function MantenimientoMasivos() {
 async function Eliminar(id) {
     const confirmado = await MensajeEliminar();
     if (confirmado) {
-        EliminarEntidad(`/Ventas/Descuentos/Eliminar/${id}`, function (data) {
+        EliminarEntidad(`/Descuentos/Eliminar/${id}`, function (data) {
             if (data?.success) {
                 mensajeOk(data.mensaje);
                 dataTableDescuentos.ajax.reload();

@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "Descuentos";
+    ViewData["breadcrumb"] = "INVENTARIO";
+}
+<div class="card card-angles card-header-actions">
+
+    <div class="card-header d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 fw-bold">
+            <span class="ms-2"> Gestión de Descuentos </span>
+        </h4>
+        <div class="d-flex gap-2">
+            <button class="ladda-button btn btn-primary btn-sm rounded-pill" data-style="expand-right" id="btnMasivo">
+                <span class="ladda-label">
+                    <i class="ti ti-plus"></i> <i class="ti ti-plus"></i> Masivos
+                </span>
+            </button>
+            <button class="ladda-button btn btn-primary btn-sm rounded-pill" data-style="expand-right" id="btnAgregar">
+                <span class="ladda-label">
+                    <i class="ti ti-plus"></i> Nuevo
+                </span>
+            </button>
+            <button class="ladda-button btn btn-success btn-sm rounded-pill" data-style="expand-right" id="btnActualizar">
+                <span class="ladda-label">
+                    <i class="ti ti-refresh"></i> Actualizar
+                </span>
+            </button>
+        </div>
+    </div>    <div class="card-body">
+        <div class="col">
+            <table class="table table-striped table-bordered" id="tbDescuentos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Precio con Descuento</th>
+                        <th>Expira</th>
+                        <th>Estado</th>
+                        <th>Sucursal</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/Views/Descuentos/Index.js" asp-append-version="true"></script>
+}
