@@ -46,7 +46,7 @@
                 {                        
                     <!-- Selector de sucursales — solo si tiene permiso -->
                     <div class="form-group row mb-2" id="filaSucursales">
-                        <label class="col-sm-3 col-form-label">Sucursales</label>
+                        <label class="col-sm-3 col-form-label" asp-for="SucursalesSeleccionadas"></label>
                         <div class="col-sm-8">
                             <select asp-for="SucursalesSeleccionadas"
                                     cs-items="@Model.ListaSucursales"

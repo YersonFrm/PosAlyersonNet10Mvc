@@ -60,6 +60,7 @@ public class DescuentosController : BaseController
         if (!sucursalIds.Any()) return Json(new List<object>());
 
         var productos = await _productosServicio.GetAllProductoSucursaleActiveAsync();
+        var descuentosActivos = await _descuentosServicio.GetDescuentosActivos();
 
         var produtctosGroup = productos
             .Where(x => sucursalIds.Contains(x.SucursalId) && x.Estado)
@@ -72,6 +73,8 @@ public class DescuentosController : BaseController
             })
             .OrderBy(x => x.sucursal)
             .ThenBy(x => x.text);
+
+    
 
         return Json(produtctosGroup);
     }
@@ -98,6 +101,7 @@ public class DescuentosController : BaseController
         if (Id != Guid.Empty)
         {
             viewmodel = await _descuentosServicio.GetByIdAsync(Id);
+
             if (viewmodel is null) return NotFound();
         }
 
@@ -113,7 +117,7 @@ public class DescuentosController : BaseController
             if (viewmodel.Id != Guid.Empty)
             {
                 var sucursalProducto = await _productosServicio.GetProductoSucursaleById(viewmodel.ProductoSucursalId);
-                viewmodel.SucursalesSeleccionadas.Add(sucursalProducto!.SucursalId);
+                ViewBag.SucursalesSeleccionadas.Add(sucursalProducto!.SucursalId);
             }
         }
         else

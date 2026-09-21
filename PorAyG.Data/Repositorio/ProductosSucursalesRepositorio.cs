@@ -28,7 +28,13 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
                     .AsSplitQuery()
                     .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId);
     public async Task<ProductoSucursales?> GetByIdAsync(Guid id) =>
-        await _context.ProductosxSucursales.FindAsync(id);
+        await _context.ProductosxSucursales
+              .Include(p => p.Producto)
+              .Include(p => p.Sucursal)
+              .Include(p => p.Producto!.Categoria)
+              .Include(p => p.Producto!.Proveedor)
+              .AsSplitQuery()
+              .FirstOrDefaultAsync(x => x.Id == id);
     public async Task<ValidationResult> AddAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>

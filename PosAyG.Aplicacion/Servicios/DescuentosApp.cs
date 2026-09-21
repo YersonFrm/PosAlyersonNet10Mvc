@@ -112,9 +112,8 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
                 });
 
             }
+            var resultado = await _descuentosRepositorio.AddAMasivosync(listModel);
 
-            var entidad = _mapper.Map<List<Descuentos>>(listModel);
-            var resultado = await _descuentosRepositorio.AddAMasivosync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
