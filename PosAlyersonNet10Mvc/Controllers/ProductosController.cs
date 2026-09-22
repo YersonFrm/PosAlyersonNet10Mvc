@@ -6,7 +6,10 @@ using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.Reportes.Productos;
 using PosAyG.Share.ViewsModels.Inventario;
+using QuestPDF.Fluent;
+using QuestPDF.Infrastructure;
 using SkiaSharp;
 using ZXing;
 using ZXing.Common;
@@ -216,126 +219,52 @@ public class ProductosController : BaseController
         => CustomResponse(await _productosServicio.DeleteProductoAsync(Id));
 
 
-    //[HttpGet]
-    //public async Task<IActionResult> ExportarInventarioPdf(Guid? sucursalId = null)
-    //{
-    //    bool esReporteMultiple = false;
+    [HttpGet]
+    public async Task<IActionResult> ExportarPDF(Guid? sucursalId = null)
+    {
+        bool esReporteMultiple = false;
 
-    //    var tienePermisoTodas = _sessionServicio.IsSuperAdmin
-    //         || _sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1;
+        var tienePermisoTodas = _sessionServicio.IsSuperAdmin
+             || _sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1;
 
-    //    if (tienePermisoTodas)
-    //    {
-    //        if (!sucursalId.HasValue)
-    //        {
-    //            esReporteMultiple = true;
-    //        }
-    //    }
+        if (tienePermisoTodas)
+        {
+            if (!sucursalId.HasValue)
+            {
+                esReporteMultiple = true;
+            }
+        }
 
-    //    var productos = await _productosServicio.ObtenerPorSucursales(sucursalId);
-    //    var sucursales = await _sucursalServicio.GetAllAsync();
+        var productos = await _productosServicio.GetProductosSucursaleBySucursalId(sucursalId);
+        var sucursales = await _sucursalServicio.GetAllAsync();
 
-    //    QuestPDF.Settings.License = LicenseType.Community;
-    //    var pdf = new ReporteInventarioDocumento(productos,
-    //                                             esReporteMultiple ? sucursales : sucursales.Where(x => x.Id == sucursalId),
-    //                                             esReporteMultiple).GeneratePdf();
+        QuestPDF.Settings.License = LicenseType.Community;
 
-    //    var nombreArchivo = esReporteMultiple
-    //        ? $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-Todas-Sucursales.pdf"
-    //        : $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-{sucursales?.First().Nombre}.pdf";
+        var pdf = new ExportarProductoPDF(productos,
+                                          esReporteMultiple ? sucursales : sucursales.Where(x => x.Id == sucursalId),
+                                          esReporteMultiple)
+                                         .GeneratePdf();
 
-    //    return File(pdf, "application/pdf", nombreArchivo);
-    //}
+        var nombreArchivo = esReporteMultiple
+            ? $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-Todas-Sucursales.pdf"
+            : $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-{sucursales?.First().Nombre}.pdf";
+
+        return File(pdf, "application/pdf", nombreArchivo);
+    }
 
 
-    //[HttpGet]
-    //public async Task<IActionResult> ExportarInventarioExcel(Guid? sucursalId = null)
-    //{
-    //    bool esReporteMultiple = false;
+    [HttpGet]
+    public async Task<IActionResult> ExportarEXCEL(Guid? sucursalId = null)
+    {
+        var productos = await _productosServicio.GetProductosSucursaleBySucursalId(sucursalId);
+        var sucursal = await _sucursalServicio.GetAllAsync();
 
-    //    var tienePermisoTodas = _sessionServicio.IsSuperAdmin
-    //         || _sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1;
+        var productoExcel = ExportarProductoExcel.ProductosExcel(_sessionServicio, productos, sucursal, sucursalId);
 
-    //    if (tienePermisoTodas)
-    //    {
-    //        if (!sucursalId.HasValue)
-    //        {
-    //            esReporteMultiple = true;
-    //        }
-    //    }
-
-    //    var productos = await _productosServicio.GetProductosBySucursalId(sucursalId);
-    //    var sucursal = await _sucursalServicio.GetAllAsync();
-    //    using var workbook = new XLWorkbook();
-
-    //    if (esReporteMultiple)
-    //    {
-    //        // ← Dos hojas (Normal / Bajo) por cada sucursal
-    //        var gruposPorSucursal = productos
-    //            .GroupBy(x => x.NombreSucursal)
-    //            .OrderBy(g => g.Key);
-
-    //        foreach (var grupo in gruposPorSucursal)
-    //        {
-    //            var nombreSucursal = LimpiarNombreHoja(grupo.Key ?? "Sin sucursal");
-
-    //            var normales = grupo
-    //                .Where(x => x.StockActual > x.StockMinimo)
-    //                .OrderBy(x => x.NombreProducto)
-    //                .ToList();
-
-    //            var bajos = grupo
-    //                .Where(x => x.StockActual <= x.StockMinimo)
-    //                .OrderBy(x => x.NombreProducto)
-    //                .ToList();
-
-    //            var wsNormal = workbook.Worksheets.Add($"{nombreSucursal} - Normal");
-    //            AgregarEncabezadosInventario(wsNormal);
-    //            AgregarFilasInventario(wsNormal, normales, 2);
-    //            wsNormal.Columns().AdjustToContents();
-
-    //            var wsBajo = workbook.Worksheets.Add($"{nombreSucursal} - Bajo");
-    //            AgregarEncabezadosInventario(wsBajo);
-    //            AgregarFilasInventario(wsBajo, bajos, 2, esBajo: true);
-    //            wsBajo.Columns().AdjustToContents();
-    //        }
-    //    }
-    //    else
-    //    {
-    //        // ── Hoja 1: Stock normal ──────────────────────────────────────────────
-    //        var wsNormal = workbook.Worksheets.Add("Stock Normal");
-
-    //        var normales = productos
-    //            .Where(x => x.StockActual > x.StockMinimo)
-    //            .OrderBy(x => x.NombreProducto)
-    //            .ToList();
-    //        AgregarEncabezadosInventario(wsNormal);
-    //        AgregarFilasInventario(wsNormal, normales, 2);
-    //        wsNormal.Columns().AdjustToContents();
-
-    //        // ── Hoja 2: Stock bajo ────────────────────────────────────────────────
-    //        var wsBajo = workbook.Worksheets.Add("Stock Bajo");
-    //        var bajos = productos
-    //            .Where(x => x.StockActual <= x.StockMinimo)
-    //            .OrderBy(x => x.NombreProducto)
-    //            .ToList();
-    //        AgregarEncabezadosInventario(wsBajo);
-    //        AgregarFilasInventario(wsBajo, bajos, 2, esBajo: true);
-    //        wsBajo.Columns().AdjustToContents();
-    //    }
-
-    //    using var stream = new MemoryStream();
-    //    workbook.SaveAs(stream);
-    //    stream.Seek(0, SeekOrigin.Begin);
-
-    //    var nombreArchivo = esReporteMultiple
-    //        ? $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-Todas-Sucursales.xlsx"
-    //        : $"{DateTime.Today:yyyy-MM-dd}-Reporte-Inventario-{sucursal?.FirstOrDefault()!.Nombre}.xlsx";
-
-    //    return File(stream.ToArray(),
-    //        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    //        nombreArchivo);
-    //}
+        return File(productoExcel.Item1.ToArray(),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    productoExcel.Item2);
+    }
 
 
     [HttpGet]

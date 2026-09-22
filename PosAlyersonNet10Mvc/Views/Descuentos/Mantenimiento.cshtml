@@ -48,7 +48,9 @@
                     <div class="form-group row mb-2" id="filaSucursales">
                         <label class="col-sm-3 col-form-label" asp-for="SucursalesSeleccionadas"></label>
                         <div class="col-sm-8">
-                            <select asp-for="SucursalesSeleccionadas"
+                            <select id="SucursalesSeleccionadas"
+                                    asp-for="SucursalesSeleccionadas"
+                                    cs-selected="@Model.SucursalesSeleccionadas"
                                     cs-items="@Model.ListaSucursales"
                                     class="form-select">
                                 <option value="">-- Seleccione un producto --</option>
@@ -63,7 +65,8 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
                         <div class="col-sm-8">
-                            <select asp-for="ProductoSucursalId"
+                            <select id="ProductoSucursalId"
+                                    asp-for="ProductoSucursalId"
                                     class="form-select">
                                 <option value="">-- Seleccione primero una sucursal --</option>
                             </select>
@@ -79,7 +82,9 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
                         <div class="col-sm-8">
-                            <select asp-for="ProductoSucursalId"
+                            <select id="ProductoSucursalId"
+                                    asp-for="ProductoSucursalId"
+                                    cs-selected="@Model.ProductoSucursalId"
                                     cs-items="@Model.ListaProductos"
                                     class="form-select">
                                 <option value="">-- Seleccione un producto --</option>

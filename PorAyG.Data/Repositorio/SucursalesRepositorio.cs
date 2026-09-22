@@ -23,12 +23,13 @@ public class SucursalesRepositorio : BaseRepositorio, ISucursalesRepositorio
     {
         var query = _context.Sucursales.AsQueryable();
 
-        if (sinFiltro)
+        if (_sessionServicios.IsSuperAdmin || !sinFiltro)
         {
             query = query.FiltrarPorSucursalesAsignadas(_sessionServicios, null, x => x.Id);
         }
 
         return query;
+
     }
 
     public async Task<Sucursales?> GetByIdAsync(Guid id)

@@ -85,7 +85,6 @@ var detalles = [];
 function cargarDetallesExistentes() {
 
     if (typeof detallesIniciales === 'undefined' || !detallesIniciales.length) return;
-
     detallesIniciales.forEach(d => {
         const detalle = {
             productoId: d.ProductoId,
@@ -116,7 +115,7 @@ function inicializarBuscadorProducto() {
 
         const SucursalId = $("#SucursalId").val();
         timeout = setTimeout(function () {
-            $.get('/EntradasMercancia/BuscarProducto', { param: q, sucuralId: SucursalId}, function (data) {
+            $.get('/EntradasMercancia/BuscarProducto', { param: q, sucuralId: SucursalId }, function (data) {
                 const $res = $('#resultadosProducto').empty();
 
                 if (!data.length) {
@@ -127,8 +126,7 @@ function inicializarBuscadorProducto() {
                             </div>`
                     );
                 }
-                else
-                {
+                else {
                     data.forEach(p => {
                         $res.append(`
                             <div class="p-2 border-bottom resultado-producto"

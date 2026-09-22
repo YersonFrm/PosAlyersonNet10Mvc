@@ -6,7 +6,6 @@ using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.ViewsModels.Inventario;
-using QuestPDF.Infrastructure;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -79,7 +78,6 @@ public class EntradasMercanciaController : BaseController
                 value: c => c.Id.ToString(),
                 conIndice: true);
         }
-
 
         viewmodel.ListaProveedores = proveedores.ToSelectList(
             text: c => $"{c.RazonSocial}",

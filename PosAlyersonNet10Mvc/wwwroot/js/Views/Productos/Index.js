@@ -130,11 +130,11 @@ function inicializarFiltros() {
     });
 
     $(document).on('click', '#btnExportarPdf', function () {
-        window.open(`/Productos/ExportarInventarioPdf?sucursalId=${filtroSucursalId ?? ''}`, '_blank');
+        window.open(`/Productos/ExportarPDF?sucursalId=${filtroSucursalId ?? ''}`, '_blank');
     });
 
     $(document).on('click', '#btnExportarExcel', function () {
-        window.location.href = `/Productos/ExportarInventarioExcel?sucursalId=${filtroSucursalId ?? ''}`;
+        window.location.href = `/Productos/ExportarEXCEL?sucursalId=${filtroSucursalId ?? ''}`;
     });
 }
 

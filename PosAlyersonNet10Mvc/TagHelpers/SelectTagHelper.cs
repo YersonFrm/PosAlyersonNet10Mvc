@@ -11,11 +11,25 @@ public class SelectTagHelper : TagHelper
     public IEnumerable<SelectListItem>? Items { get; set; }
 
     [HtmlAttributeName("cs-selected")]
-    public string? SelectedValue { get; set; }
+    public object? Selected { get; set; }
 
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         if (Items == null) return;
+
+        // Detectar si es lista o valor único
+        IEnumerable<string> selectedValues = Selected switch
+        {
+            IEnumerable<string> lista => lista,
+            IEnumerable<Guid> listaGuid => listaGuid.Select(g => g.ToString()),
+            IEnumerable<int> listaInt => listaInt.Select(i => i.ToString()),
+            IEnumerable<object> listaObj => listaObj.Select(o => o.ToString()!),
+            string valor => new[] { valor },
+            Guid guid => new[] { guid.ToString() },
+            int numero => new[] { numero.ToString() },
+            null => Enumerable.Empty<string>(),
+            _ => new[] { Selected.ToString()! }
+        };
 
         var grupos = Items.GroupBy(i => i.Group?.Name).ToList();
         var sb = new StringBuilder();
@@ -27,8 +41,11 @@ public class SelectTagHelper : TagHelper
 
             foreach (var item in grupo)
             {
-                var selected = item.Selected || item.Value == SelectedValue ? "selected" : "";
                 var disabled = item.Disabled ? "disabled" : "";
+                var selected = item.Selected || selectedValues.Contains(item.Value)
+                    ? "selected"
+                    : "";
+
                 sb.AppendLine($"<option value=\"{item.Value}\" {selected} {disabled}>{item.Text}</option>");
             }
 

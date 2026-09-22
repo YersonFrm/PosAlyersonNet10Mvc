@@ -32,7 +32,11 @@ public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
                                            x => x.ProductoSucursal!.SucursalId);
 
     public async Task<Descuentos?> GetByIdAsync(Guid id) =>
-        await _context.Descuentos.FindAsync(id);
+        await _context.Descuentos
+              .Include(x => x.ProductoSucursal)
+              .Include(x => x.ProductoSucursal.Producto)
+              .Include(x => x.ProductoSucursal.Sucursal)
+              .FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<ValidationResult> AddAsync(Descuentos entidad)
     {

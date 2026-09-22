@@ -5,9 +5,9 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Share.Reportes.Productos;
 
-public class ReporteProductos
+public static class ExportarProductoExcel
 {
-    public (MemoryStream, string) ExportarInventarioExcel(ISessionServicios session,
+    public static  (MemoryStream, string)  ProductosExcel(ISessionServicios session,
                                                           IEnumerable<ProductoSucursalesViewModel> productos,
                                                           IEnumerable<SucursalesViewModel> sucursales,
                                                           Guid? sucursalId = null)
@@ -92,10 +92,7 @@ public class ReporteProductos
 
         return (stream, nombreArchivo);
     }
-
-
-
-    private string LimpiarNombreHoja(string nombre)
+    private static string LimpiarNombreHoja(string nombre)
     {
         var invalidos = new[] { ':', '\\', '/', '?', '*', '[', ']' };
         foreach (var c in invalidos)
@@ -103,7 +100,7 @@ public class ReporteProductos
 
         return nombre.Length > 25 ? nombre[..25] : nombre;
     }
-    private void AgregarEncabezadosInventario(IXLWorksheet ws)
+    private static void AgregarEncabezadosInventario(IXLWorksheet ws)
     {
         var headers = new[] { "Nombre", "Categoría", "Proveedor",
                               "Stock Actual", "Stock Mínimo",
@@ -118,7 +115,7 @@ public class ReporteProductos
         headerRange.Style.Font.FontColor = XLColor.White;
         headerRange.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
     }
-    private void AgregarFilasInventario(IXLWorksheet ws,
+    private static void AgregarFilasInventario(IXLWorksheet ws,
                                         List<ProductoSucursalesViewModel> productos,
                                         int startRow,
                                         bool esBajo = false)

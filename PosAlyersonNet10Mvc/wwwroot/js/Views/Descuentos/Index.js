@@ -182,7 +182,7 @@ async function Mantenimiento(id) {
         dataTableDescuentos,
         'md',
         () => {
-            console.log('Modal cerrado, lógica extra aquí');
+            //console.log('Modal cerrado, lógica extra aquí');
         }
     );
 }
@@ -194,7 +194,7 @@ async function MantenimientoMasivos() {
         dataTableDescuentos,
         'md',
         () => {
-            console.log('Modal cerrado, lógica extra aquí');
+            //console.log('Modal cerrado, lógica extra aquí');
         }
     );
 }

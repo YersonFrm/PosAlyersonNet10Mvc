@@ -34,6 +34,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
         _productosSucursalesRepositorio = productosSucursalesRepositorio;
         _validatorMasivos = validatorMasivos;
     }
+
     public async Task<IEnumerable<DescuentosViewModel>> GetAllAsync() => 
         await _descuentosRepositorio.GetQueryable()
               .ProjectTo<DescuentosViewModel>(_mapper.ConfigurationProvider)
@@ -65,7 +66,6 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
              .Where(x => x.Estado)
              .ProjectTo<DescuentosViewModel>(_mapper.ConfigurationProvider)
              .ToListAsync();    
-
     public async Task<ValidationResult> AddAsync(DescuentosViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>

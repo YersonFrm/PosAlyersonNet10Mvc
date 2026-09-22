@@ -1,5 +1,4 @@
 ﻿using LinqKit;
-using Microsoft.EntityFrameworkCore;
 using PosAyG.Dominio.Interfaz;
 using System.Linq.Expressions;
 
@@ -31,7 +30,6 @@ public static class SucursalFilterExtensions
             var parametroUnico = selectorSucursalId.Parameters[0];
             var cuerpoUnico = Expression.Equal(selectorSucursalId.Body, Expression.Constant(sucursalIdOpt.Value));
             var lambdaUnico = Expression.Lambda<Func<T, bool>>(cuerpoUnico, parametroUnico);
-
             return query.Where(lambdaUnico);
         }
 

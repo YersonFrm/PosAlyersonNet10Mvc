@@ -1,4 +1,5 @@
 ﻿using PosAyG.Share.Helpers;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 
 namespace PosAyG.Share.ViewsModels.Inventario;
@@ -7,7 +8,7 @@ public class EntradaMercanciaViewModel
 {
     public Guid Id { get; set; }
 
-    [Display(Name = "N° Factura")]
+    [DisplayName("N° Factura:")]
     [Required(ErrorMessage = "*Obligatorio")]
     [MaxLength(50, ErrorMessage = "Máximo 50 caracteres.")]
     public string NumeroFactura { get; set; } = null!;
@@ -15,28 +16,27 @@ public class EntradaMercanciaViewModel
     public string? NombreUsuario { get; set; }
     public string? NombreProveedor { get; set; }
 
-
-    [Display(Name = "Proveedor")]
+    [DisplayName("Proveedor:")]
     [Required(ErrorMessage = "*Obligatorio")]
     public Guid ProveedorId { get; set; }
 
     public Guid UsuarioId { get; set; }
 
 
-    [Display(Name = "Sucursales")]
+    [DisplayName("Sucursales")]
     public Guid SucursalId { get; set; }
 
-    [Display(Name = "Fecha")]
+    [Display(Name = "Fecha:")]
     [Required(ErrorMessage = "*Obligatorio")]
     public DateTime Fecha { get; set; }
 
-    [Display(Name = "Total")]
+    [DisplayName("Total:")]
     public decimal Total { get; set; }
 
-    [Display(Name = "Estado")]
-    public string Estado { get; set; }
+    [DisplayName("Estado:")]
+    public string Estado { get; set; } = string.Empty;
 
-    [Display(Name = "Observaciones")]
+    [DisplayName("Observaciones:")]
     [MaxLength(500, ErrorMessage = "Máximo 500 caracteres.")]
     public string? Observaciones { get; set; }
 

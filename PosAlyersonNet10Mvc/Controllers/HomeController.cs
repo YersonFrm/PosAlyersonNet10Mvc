@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using MySqlX.XDevAPI;
+using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.ViewsModels;
 using System.Diagnostics;
 
@@ -7,15 +11,88 @@ namespace PosAlyersonNet10Mvc.Controllers;
 
 public class HomeController : Controller
 {
-    public IActionResult Index()
+
+    private readonly ISessionServicios _sessionServicios;
+    private readonly ISucursalesApp _sucursalesApp;
+    private readonly ICajasApp _cajasApp;
+
+    public HomeController(ISessionServicios sessionServicios, ISucursalesApp sucursalesApp, ICajasApp cajasApp)
     {
-        return View();
+        _sessionServicios = sessionServicios;
+        _sucursalesApp = sucursalesApp;
+        _cajasApp = cajasApp;
     }
 
-    public IActionResult Privacy()
+    public IActionResult Index() => View(); 
+
+    public IActionResult Privacy() => View();
+
+
+
+    [HttpGet]
+    public async Task<IActionResult> SeleccionarSucursal()
     {
-        return View();
+        var sucursalIds = _sessionServicios.ObtenerSucursalesIdAsignadas();
+
+        // Si solo tiene 1 redirigir directo
+        if (sucursalIds.Count == 1)
+            return Redirect("/Home/Index");
+
+        var sucursales = await _sucursalesApp.GetAllAsync();
+
+        var lista = sucursales
+            .Where(s => sucursalIds.Contains(s.Id))
+            .ToList();
+
+        Guid? cajaId = _sessionServicios.ObtenerCajaId();
+
+        if (cajaId.HasValue && cajaId.Value != Guid.Empty)
+        {
+            var cajadb = await _cajasApp.GetByIdAsync(cajaId.Value);
+
+            if (cajadb != null)
+            {
+                ViewBag.CajaSucursalId = cajadb.SucursalId;
+            }
+        }
+
+        return View(lista);
     }
+
+    [HttpPost]
+    public async Task<IActionResult> SeleccionarSucursal(Guid sucursalId)
+    {
+        // Guardar la sucursal seleccionada en la sesión, si es válida
+        Guid? cajaId = _sessionServicios.ObtenerCajaId();
+
+        // Guardar la sucursal seleccionada en la sesión
+        _sessionServicios.AgregarClaimsSession("SucursalActiva", sucursalId.ToString());
+
+        var nombreSucursal = await _sucursalesApp.GetByIdAsync(sucursalId);
+
+        List<string> listaSucursales = new()
+        {
+            nombreSucursal?.Nombre ?? "SIN SUCURSAL"
+        };
+
+        _sessionServicios.AgregarClaimsSession("NombreSucursal", listaSucursales);
+
+        // Validar si la caja seleccionada pertenece a la sucursal seleccionada
+        if (cajaId.HasValue && cajaId.Value != Guid.Empty)
+        {
+            var cajadb = await _cajasApp.GetByIdAsync(cajaId.Value);
+
+            if (cajadb != null && cajadb.SucursalId == sucursalId)
+            {
+                _sessionServicios.AgregarClaimsSession("IsVendedor", true);
+                return RedirectToAction("NuevaVenta", "Ventas", new { area = "Ventas" });
+            }
+        }
+
+        _sessionServicios.AgregarClaimsSession("IsVendedor", false);
+        return Redirect("/Home/Index");
+    }
+
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? statusCode = null)

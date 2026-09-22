@@ -1,6 +1,7 @@
 ﻿$(document).ready(function ()
 {
     $("input").attr("autocomplete", "off");
+
     inicializarProducto();
     inicializarCalculos();
 
@@ -19,6 +20,7 @@
             cargarProductosPorSucursalesYSeleccionar(sucursalIds, productoSucursalId);
         }
     }
+
 });
 
 function inicializarProducto()
@@ -114,7 +116,8 @@ $(document).on('click', '#btnCancelar_descuentos', function (e) {
     vistaDescuentos.close();
 });
 
-function formatear(valor) {
+function formatear(valor)
+{
     return new Intl.NumberFormat('es-DO', {
         style: 'currency', currency: 'DOP'
     }).format(valor ?? 0);
@@ -132,7 +135,8 @@ if (document.getElementById('SucursalesSeleccionadas')) {
         //dropdownParent: 'body',
         copyClassesToDropdown: true,
         create: false,
-        onItemAdd: function () {
+        onItemAdd: function ()
+        {
             this.setTextboxValue('');
         },
         onChange: function (valores)
@@ -198,46 +202,45 @@ if (document.getElementById('SucursalesSeleccionadas')) {
     });
 }
 
-
-var ProductoSelectNormal = new TomSelect('#ProductoSucursalId', {
-    plugins: ['clear_button'],
-    placeholder: 'Selecciona un producto...',
-    //dropdownParent: 'body',
-    create: false,
-    onItemAdd: function () {
-        this.setTextboxValue('');
-        this.control_input.readOnly = true;
-        this.control_input.style.caretColor = 'transparent';
-    },
-    onItemRemove: function () {
-        this.control_input.readOnly = false;
-        this.control_input.style.caretColor = '';
-    },
-    onChange: function (value) {
-        //if (value) cargarPrecioProducto(value);
-    },
-    render: {
-        option: function (data, escape) {
-            // ← Estilo diferente para deshabilitados
-            if (data.disabled) {
-                return `<div class="option d-flex align-items-center gap-2 text-muted">
-                            <i class="ti ti-tag text-warning" style="font-size:12px;"></i>
-                            <span>${escape(data.text)}</span>
-                        </div>`;
-            }
-            return `<div class="option d-flex align-items-center gap-2">
-                        <i class="ti ti-package text-primary" style="font-size:12px;"></i>
-                        <span>${escape(data.text)}</span>
-                    </div>`;
-        },
-        no_results: function () {
-            return `<div class="px-3 py-2 text-muted">
-                        <i class="ti ti-search-off fs-5 me-1"></i>
-                        No se encontraron resultados
-                    </div>`;
-        }
-    }
-});
+// var ProductoSelectNormal = new TomSelect('#ProductoSucursalId', {
+//     plugins: ['clear_button'],
+//     placeholder: 'Selecciona un producto...',
+//     //dropdownParent: 'body',
+//     create: false,
+//     onItemAdd: function () {
+//         this.setTextboxValue('');
+//         this.control_input.readOnly = true;
+//         this.control_input.style.caretColor = 'transparent';
+//     },
+//     onItemRemove: function () {
+//         this.control_input.readOnly = false;
+//         this.control_input.style.caretColor = '';
+//     },
+//     onChange: function (value) {
+//         //if (value) cargarPrecioProducto(value);
+//     },
+//     render: {
+//         option: function (data, escape) {
+//             // ← Estilo diferente para deshabilitados
+//             if (data.disabled) {
+//                 return `<div class="option d-flex align-items-center gap-2 text-muted">
+//                             <i class="ti ti-tag text-warning" style="font-size:12px;"></i>
+//                             <span>${escape(data.text)}</span>
+//                         </div>`;
+//             }
+//             return `<div class="option d-flex align-items-center gap-2">
+//                         <i class="ti ti-package text-primary" style="font-size:12px;"></i>
+//                         <span>${escape(data.text)}</span>
+//                     </div>`;
+//         },
+//         no_results: function () {
+//             return `<div class="px-3 py-2 text-muted">
+//                         <i class="ti ti-search-off fs-5 me-1"></i>
+//                         No se encontraron resultados
+//                     </div>`;
+//         }
+//     }
+// });
 
 // ── Cargar productos por sucursales seleccionadas ─────────────────────────────
 

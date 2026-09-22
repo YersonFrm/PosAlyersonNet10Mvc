@@ -183,7 +183,6 @@ public class ProductosApp : BaseAplicacion, IProductosApp
                 validar.Errors.Add(error);
         });
     }
-
         
     public async Task<ValidationResult> InactivateProductoAsync(Guid id)
     {
@@ -226,7 +225,6 @@ public class ProductosApp : BaseAplicacion, IProductosApp
                 validar.Errors.Add(error);
         });
     }
-
 
     public async Task<ValidationResult> InactivateProductoSucursalAsync(Guid id)
     {
