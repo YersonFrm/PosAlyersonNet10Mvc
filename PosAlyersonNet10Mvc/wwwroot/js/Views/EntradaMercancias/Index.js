@@ -217,7 +217,7 @@ $(document).on('click', '#tbEntradasMercancia .btnReabrir', function () {
 
 $(document).on('click', '#tbEntradasMercancia .btnVerFactura', function () {
     const rowData = dataTableEntradas.row($(this).closest('tr')).data();
-    window.open(`/EntradasMercancia/VerFactura/${rowData.id}`, '_blank');
+    window.open(`/EntradasMercancia/ExportarFactura/${rowData.id}`, '_blank');
 });
 
 $(document).on('click', '#tbEntradasMercancia .btnDescargarFactura', function () {

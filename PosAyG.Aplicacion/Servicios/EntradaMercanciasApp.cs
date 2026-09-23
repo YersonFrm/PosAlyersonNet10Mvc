@@ -45,7 +45,7 @@ public class EntradaMercanciasApp : BaseAplicacion, IEntradaMercanciasApp
 
         if (sucursalId.HasValue && sucursalId != Guid.Empty)
         {
-            query.Where(x => x.SucursalId == sucursalId);
+            query = query.Where(x => x.SucursalId == sucursalId);
         }
 
         if (!string.IsNullOrEmpty(fechaDesde) && DateTime.TryParse(fechaDesde, out var desde))

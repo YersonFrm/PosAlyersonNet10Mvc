@@ -1,0 +1,163 @@
+﻿@using PosAyG.Share.Ventas
+@model CajasViewModel
+@{
+    ViewData["Title"] = "MANTENIMIENTO DE CAJA";
+    Layout = null;
+}
+
+<style>
+    /* Forzamos que el menú desplegable esté por encima de cualquier modal */
+    .ts-dropdown.body-positioned {
+        z-index: 99999999 !important;
+    }
+
+    /* Si no usas la clase body-positioned, usa la genérica */
+    .ts-dropdown {
+        z-index: 99999999 !important;
+    }
+</style>
+
+<div class="col-12">
+    <div class="card mb-0">
+        <div class="card-header p-2">
+            <h4 class="card-title">
+                <i class="ti ti-package me-2"></i>Mantenimiento de cajas
+            </h4>
+        </div>
+
+        <div class="card-body">
+            <form id="FormMantenimiento-Cajas" enctype="multipart/form-data" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="SucursalId" />
+
+                <input type="hidden"
+                       id="opcionesUsuariosJson"
+                       value="@System.Text.Json.JsonSerializer.Serialize(
+                                  Model.ListaUsuarios?.Select(u => new { value = u.Value, text = u.Text }))" />
+
+                <input type="hidden" id="mostrarSucursalesInput"
+                       value="@(Model.MostrarSucursales && Model.Id == Guid.Empty ? "true" : "false")" />
+                
+                <ul class="nav nav-tabs mb-3" id="tabCajas" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="tab-info-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-info" type="button" role="tab">
+                            <i class="ti ti-forms me-1"></i>Información
+                        </button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="tabCajasContent">
+                    <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
+                        <div class="row">
+                            <div class="col-lg-12">
+
+                                <!-- ← Hidden que refleja exactamente qué caso se está mostrando -->
+                                <input type="hidden" id="mostrarSucursalesInput"
+                                       value="@(Model.MostrarSucursales && Model.Id == Guid.Empty ? "true" : "false")" />
+
+                                @if (Model.MostrarSucursales)
+                                {
+                                    if (Model.Id == Guid.Empty)
+                                    {
+                                        <div class="form-group row mb-2">
+                                            <label class="col-sm-3 col-form-label">Sucursales: </label>
+                                            <div class="col-sm-8">
+                                                <select id="selectSucursales" multiple class="form-select">
+                                                    @foreach (var s in Model.ListaSucursales ?? new List<PosAyG.Share.Helpers.SelectListItem>())
+                                                    {
+                                                        <option value="@s.Value">@s.Text</option>
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div id="contenedorCajas"></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="form-group row mb-2">
+                                            <label class="col-sm-3 col-form-label" asp-for="Nombre"></label>
+                                            <div class="col-sm-8">
+                                                <input asp-for="Nombre"
+                                                       type="text"
+                                                       class="form-control"
+                                                       placeholder="Nombre de la caja">
+                                                <span asp-validation-for="Nombre"
+                                                      style="color:red;font-size:12px"
+                                                      class="d-block text-start"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row mb-2">
+                                            <label class="col-sm-3 col-form-label" asp-for="UsuarioId"></label>
+                                            <div class="col-sm-8">
+                                                <select cs-selected="@Model.UsuarioId"
+                                                        cs-items="@Model.ListaUsuarios"
+                                                        class="form-select"
+                                                        id="UsuarioId">
+                                                    <option value="">-- Sin usuario --</option>
+                                                </select>
+                                                <span asp-validation-for="UsuarioId"
+                                                      style="color:red;font-size:12px"
+                                                      class="d-block text-start"></span>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group row mb-2">
+                                            <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
+                                            <div class="col-sm-8">
+                                                <select asp-for="SucursalId"
+                                                        cs-items="@Model.ListaSucursales"
+                                                        class="form-select">
+                                                    <option value="">-- Seleccione sucursal --</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="form-group row mb-2">
+                                        <label class="col-sm-3 col-form-label" asp-for="UsuarioId"></label>
+                                        <div class="col-sm-8">
+                                            <select cs-selected="@Model.UsuarioId"
+                                                    cs-items="@Model.ListaUsuarios"
+                                                    class="form-select"
+                                                    id="UsuarioId">
+                                                <option value="">-- Sin usuario --</option>
+                                            </select>
+                                            <span asp-validation-for="UsuarioId"
+                                                  style="color:red;font-size:12px"
+                                                  class="d-block text-start"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group row mb-2">
+                                        <label class="col-sm-3 col-form-label" asp-for="Nombre"></label>
+                                        <div class="col-sm-8">
+                                            <input asp-for="Nombre"
+                                                   type="text"
+                                                   class="form-control"
+                                                   placeholder="Nombre de la caja">
+                                            <span asp-validation-for="Nombre"
+                                                  style="color:red;font-size:12px"
+                                                  class="d-block text-start"></span>
+                                        </div>
+                                    </div>
+
+                                    <input type="hidden" asp-for="SucursalId"
+                                           value="@User.FindFirst("SucursalId")?.Value" />
+                                }
+
+                            </div>
+                        </div>                    
+                        
+                    </div>
+                </div>                
+            </form>            
+        </div>        
+    </div>       
+    <partial name="_BotonesMant" model="@("cajas")" />
+   
+</div>    
+<script src="~/js/Views/Cajas/Mantenimiento.js" asp-append-version="true"></script>

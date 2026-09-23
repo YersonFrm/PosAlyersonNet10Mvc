@@ -22,9 +22,8 @@
                 <div class="form-group row mb-2">
                     <label class="col-sm-3 col-form-label" asp-for="ProveedorId"></label>
                     <div class="col-sm-8">
-                        <select id="ProveedorEntradaId"
-                                asp-for="ProveedorId"   
-                                cs-selected="@Model.ProveedorId"
+                        <select id="ProveedorId"
+                                cs-selected="@Model.ProveedorId"                                
                                 cs-items="@Model.ListaProveedores"
                                 class="form-select">
                             <option value="">-- Seleccione un proveedor --</option>
@@ -40,8 +39,8 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
                         <div class="col-sm-8">
-                            <select id="SucursalId" 
-                                    name="SucursalId"
+                            <select id="SucursalId"
+                                    cs-selected="@Model.SucursalId"                                    
                                     cs-items="@Model.ListaSucursales"
                                     class="form-select">
                                 <option value="">-- Seleccione una sucursal --</option>
@@ -154,11 +153,18 @@
     </div>
     <partial name="_BotonesMant" model="@("entradasmercancia")" />
 </div>
+
 <script src="~/js/Views/EntradaMercancias/Mantenimiento.js"></script>
 
 @if(Model.Id != Guid.Empty)
 {
     <script>
-       var detallesIniciales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Detalles));
+        var detallesIniciales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Detalles));
     </script>
+}
+else
+{
+    <script>
+        var detallesIniciales = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(string.Empty));
+    </script>    
 }

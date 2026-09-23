@@ -19,7 +19,7 @@ public class CajasRepositorio : BaseRepositorio, ICajasRepositorio
         _sessionServicios = sessionServicios;
     }
 
-    public async Task<IQueryable<Caja>> GetQueryable(Guid? sucursalId = null)
+    public IQueryable<Caja> GetQueryable(Guid? sucursalId = null)
         => _context.Cajas
             .Include(x => x.Usuario)
             .Include(x => x.Sucursal)
@@ -32,7 +32,6 @@ public class CajasRepositorio : BaseRepositorio, ICajasRepositorio
 
     public async Task<Caja?> GetByUsuarioIdAsync(Guid id)
     => await _context.Cajas.FirstOrDefaultAsync(x => x.UsuarioId == id);
-
 
     public async Task<ValidationResult> AddAsync(Caja entidad)
     {

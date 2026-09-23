@@ -5,7 +5,10 @@ using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.Reportes.EntradasMercancias;
 using PosAyG.Share.ViewsModels.Inventario;
+using QuestPDF.Fluent;
+using QuestPDF.Infrastructure;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
@@ -63,6 +66,7 @@ public class EntradasMercanciaController : BaseController
         if (Id != Guid.Empty)
         {
             viewmodel = await _entradasServicio.GetByIdAsync(Id);
+            
             if (viewmodel is null) return NotFound();
         }
 
@@ -172,21 +176,21 @@ public class EntradasMercanciaController : BaseController
     //    return File(pdf, "application/pdf", $"Entrada-{entrada.NumeroFactura}.pdf");
     //}
 
-    //[HttpGet]
-    //public async Task<IActionResult> VerFactura(Guid id)
-    //{
-    //    var entrada = await _entradasServicio.PorId(id);
-    //    if (entrada == null) return NotFound();
+    [HttpGet]
+    public async Task<IActionResult> ExportarFactura(Guid id)
+    {
+        var entrada = await _entradasServicio.GetByIdAsync(id);
+        if (entrada == null) return NotFound();
 
-    //    var empresa = await _sucursalesServicio.PorId();
+        var empresa = await _sucursalesServicio.GetByIdAsync(_session.ObtenerSucursalId());
 
-    //    if (empresa == null) return BadRequest("No hay configuración de empresa.");
+        if (empresa == null) return BadRequest("No hay configuración de empresa.");
 
-    //    QuestPDF.Settings.License = LicenseType.Community;
+        QuestPDF.Settings.License = LicenseType.Community;
 
-    //    var documento = new EntradaMercanciaDocumento(entrada, empresa);
-    //    var pdf = documento.GeneratePdf();
+        var documento = new ExportarEntradaFactura(entrada, empresa);
+        var pdf = documento.GeneratePdf();
 
-    //    return File(pdf, "application/pdf");
-    //}
+        return File(pdf, "application/pdf");
+    }
 }

@@ -5,6 +5,8 @@ namespace PosAyG.Share.ViewsModels.Admin.UsuariosViewModels;
 
 public class UsuariosViewModel
 {
+    public Guid Id { get; set; }
+
     [Required(ErrorMessage = "El nombre es requerido")]
     [MaxLength(150, ErrorMessage = "Máximo 150 caracteres")]
     public string Nombre { get; set; } = null!;

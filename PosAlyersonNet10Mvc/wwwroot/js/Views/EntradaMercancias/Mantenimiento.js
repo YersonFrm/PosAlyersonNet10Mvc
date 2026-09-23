@@ -1,11 +1,14 @@
-﻿$(document).ready(function () {
+﻿// ── Estado del detalle ────────────────────────────────────────────────────────
+var detalles = [];
+
+$(document).ready(function () {
     $("input").attr("autocomplete", "off");
     inicializarBuscadorProducto();
     cargarDetallesExistentes();
 });
 
 // ── TomSelect Proveedor ───────────────────────────────────────────────────────
-var ProveedorSelect = new TomSelect('#ProveedorEntradaId', {
+var ProveedorSelect = new TomSelect('#ProveedorId', {
     plugins: ['clear_button'],
     placeholder: 'Selecciona un proveedor...',
     //dropdownParent: 'body',
@@ -38,11 +41,9 @@ var ProveedorSelect = new TomSelect('#ProveedorEntradaId', {
     }
 });
 
-
 if (esSuperAdmin || tieneMasUnaSucursal) {
-
     // ── TomSelect Sucursal ───────────────────────────────────────────────────────
-    var ProveedorSelect = new TomSelect('#SucursalId', {
+    var SucursalSelect = new TomSelect('#SucursalId', {
         plugins: ['clear_button'],
         placeholder: 'Selecciona una sucursal...',
         //dropdownParent: 'body',
@@ -77,15 +78,13 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
 
 }
 
-
-// ── Estado del detalle ────────────────────────────────────────────────────────
-var detalles = [];
-
 // ── Cargar detalles existentes (modo edición) ─────────────────────────────────
-function cargarDetallesExistentes() {
-
+function cargarDetallesExistentes()
+{
     if (typeof detallesIniciales === 'undefined' || !detallesIniciales.length) return;
-    detallesIniciales.forEach(d => {
+
+    detallesIniciales.forEach(d =>
+    {
         const detalle = {
             productoId: d.ProductoId,
             nombre: d.NombreProducto,

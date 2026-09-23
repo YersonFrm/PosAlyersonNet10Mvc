@@ -6,5 +6,6 @@ public enum CotizacionesEstadoEnum
     Aceptada,
     Rechazada,
     Vencida,
-    Convertida
+    Convertida, 
+    Cancelada
 }

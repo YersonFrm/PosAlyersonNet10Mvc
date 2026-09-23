@@ -42,9 +42,8 @@ public class CotizacionesViewModel
     public decimal Impuesto { get; set; }
     public decimal Total { get; set; }
 
-    public List<DetalleCotizacionesViewModel> Detalles { get; set; } = new();
-
     // Listas para el formulario
+    public List<DetalleCotizacionesViewModel> Detalles { get; set; } = new();
     public IEnumerable<SelectListItem>? ListaClientes { get; set; }
     public IEnumerable<SelectListItem>? ListaSucursales { get; set; }
 }

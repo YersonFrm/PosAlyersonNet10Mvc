@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
 using PosAyG.Aplicacion.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -28,24 +29,30 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
     }
 
     public async Task<IEnumerable<ProveedoresViewModel>> GetAllAsync() =>
-        _proveedorRepositorio
-        .GetQueryable()
-        .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider);
+        await _proveedorRepositorio
+             .GetQueryable()
+             .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider)
+             .ToListAsync();
+
     public async Task<DtResult<ProveedoresQuerys>> GetAllQueryAsync(DtParameters dtParameters) =>
         _proveedorRepositorio
         .GetQueryable()
         .ProjectTo<ProveedoresQuerys>(_mapper.ConfigurationProvider)
         .AplicarFiltroGenerico(dtParameters);
+
     public async Task<IEnumerable<ProveedoresViewModel>> GetAllActiveAsync() =>
-        _proveedorRepositorio
-        .GetQueryable()
-        .Where(x => x.Estado)
-        .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider);
+        await _proveedorRepositorio
+              .GetQueryable()
+              .Where(x => x.Estado)
+              .ProjectTo<ProveedoresViewModel>(_mapper.ConfigurationProvider)
+              .ToListAsync();
+
     public async Task<ProveedoresViewModel?> GetByIdAsync(Guid id)
     {
         var entidad = await _proveedorRepositorio.GetByIdAsync(id);
         return _mapper.Map<ProveedoresViewModel>(entidad);
     }
+
     public async Task<ValidationResult> AddAsync(ProveedoresViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
@@ -56,6 +63,7 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(ProveedoresViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
@@ -74,6 +82,7 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> InactivateAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
@@ -95,6 +104,7 @@ public class ProveedoresApp : BaseAplicacion, IProveedoresApp
                 validar.Errors.Add(error);
         });
     }    
+
     public async Task<ValidationResult> DeleteAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
