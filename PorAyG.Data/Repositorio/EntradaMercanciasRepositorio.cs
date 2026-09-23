@@ -33,6 +33,7 @@ public class EntradaMercanciasRepositorio : BaseRepositorio, IEntadaMercanciasRe
                 .Include(x => x.Usuario)
                 .Include(x => x.Sucursal)
                 .Include(x => x.Detalles)
+                .Include(x => x.Detalles).ThenInclude(x => x.Producto)
                 .AsSplitQuery()
                 .FirstOrDefaultAsync(x => x.Id == id);
 

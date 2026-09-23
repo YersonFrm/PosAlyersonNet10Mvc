@@ -62,9 +62,8 @@ public class EntradasMercanciaController : BaseController
 
         if (Id != Guid.Empty)
         {
-            var entrada = await _entradasServicio.GetByIdAsync(Id);
-            if (entrada is null) return NotFound();
-            viewmodel = entrada;
+            viewmodel = await _entradasServicio.GetByIdAsync(Id);
+            if (viewmodel is null) return NotFound();
         }
 
 

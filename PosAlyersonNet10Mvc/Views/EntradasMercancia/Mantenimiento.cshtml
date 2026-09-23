@@ -23,7 +23,7 @@
                     <label class="col-sm-3 col-form-label" asp-for="ProveedorId"></label>
                     <div class="col-sm-8">
                         <select id="ProveedorEntradaId"
-                                asp-for="ProveedorId"
+                                asp-for="ProveedorId"   
                                 cs-selected="@Model.ProveedorId"
                                 cs-items="@Model.ListaProveedores"
                                 class="form-select">
@@ -40,10 +40,8 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
                         <div class="col-sm-8">
-                            <select 
-                                    id="SucursalId"
-                                    asp-for="SucursalId"
-                                    cs-selected="@Model.SucursalId"
+                            <select id="SucursalId" 
+                                    name="SucursalId"
                                     cs-items="@Model.ListaSucursales"
                                     class="form-select">
                                 <option value="">-- Seleccione una sucursal --</option>
