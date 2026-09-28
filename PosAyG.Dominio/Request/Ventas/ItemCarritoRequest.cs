@@ -1,4 +1,4 @@
-﻿namespace PosAyG.Share.Ventas.Ventas;
+﻿namespace PosAyG.Dominio.Request.Ventas;
 
 public class ItemCarritoRequest
 {

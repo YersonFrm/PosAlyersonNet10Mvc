@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.EntityFrameworkCore;
 using PosAyG.Aplicacion.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -36,28 +37,29 @@ public class UsuariosApp : BaseAplicacion, IUsuariosApp
         _sessionServicios = sessionServicios;
     }
 
-    public async Task<IEnumerable<UsuariosViewModel>> GetAllAsync()
-    {
-        var entidades = await _usuarioRepositorio.GetQueryable();  
-        return _mapper.Map<IEnumerable<UsuariosViewModel>>(entidades);
-    }
+    public async Task<IEnumerable<UsuariosViewModel>> GetAllAsync() =>
+        await _usuarioRepositorio.GetQueryable()
+              .ProjectTo<UsuariosViewModel>(_mapper.ConfigurationProvider)
+              .ToListAsync();
+
     public async Task<EditarUsuarioViewModel?> GetById(Guid Id)
     {
         var entidad = await _usuarioRepositorio.GetByIdAsync(Id);
         return _mapper.Map<EditarUsuarioViewModel>(entidad);
 
     }
+
     public async Task<MiPerfilViewModel?> GetMyProfileById()
     {
         var entidad = await _usuarioRepositorio.GetByIdAsync(_sessionServicios.ObtenerUserId());
         return _mapper.Map<MiPerfilViewModel>(entidad);
     }
-    public async Task<DtResult<UsuarioQuerys>> GetAllQueryAsync(DtParameters dtParameters)
-    {
-        var query = await _usuarioRepositorio.GetQueryable();
-        var queryFilter = query.ProjectTo<UsuarioQuerys>(_mapper.ConfigurationProvider);
-        return queryFilter.AplicarFiltroGenerico(dtParameters);
-    }
+
+    public async Task<DtResult<UsuarioQuerys>> GetAllQueryAsync(DtParameters dtParameters) =>
+        _usuarioRepositorio.GetQueryable()
+        .ProjectTo<UsuarioQuerys>(_mapper.ConfigurationProvider)
+        .AplicarFiltroGenerico(dtParameters);
+
     public async Task<List<Guid>> GetSucursalesAsignadas(Guid Id)
     {
         var entidad = await _usuarioRepositorio.GetClaimsUserAsync(Id);

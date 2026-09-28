@@ -7,7 +7,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class ProductoRespoitorio : BaseRepositorio, IProductoRepositorio
+public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;

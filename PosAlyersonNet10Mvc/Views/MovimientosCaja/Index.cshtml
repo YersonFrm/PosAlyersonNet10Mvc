@@ -1,0 +1,96 @@
+﻿@{
+    ViewData["Title"] = "Movimientos de Cajas";
+    ViewData["breadcrumb"] = "CAJAS";
+
+    bool tienePermiso = User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ||
+                        User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_sucursales_asignadas");
+}
+
+<div class="card card-angles card-header-actions">
+
+    <div class="card-header d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0 fw-bold">
+            <span class="ms-2">Movimientos de cajas</span>
+        </h4>
+        <div class="d-flex gap-2">
+            <button class="ladda-button btn btn-success btn-sm rounded-pill" data-style="expand-right" id="btnActualizar">
+                <span class="ladda-label">
+                    <i class="ti ti-refresh"></i> Actualizar
+                </span>
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Filtros -->
+        <div class="row mb-3 g-2">
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="ti ti-building-bank"></i>
+                    </span>
+                    <select id="filtroCaja" class="form-select" cs-items="@ViewBag.Cajas">
+                        <option value="">Todas las cajas</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <select id="filtroTipo" class="form-select">
+                    <option value="">Todos los tipos</option>
+                    <option value="Entrada">➕ Entrada</option>
+                    <option value="Salida">➖ Salida</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="row g-3 mb-3" id="resumenMovimientos" style="display:none;">
+            <div class="col-md-4">
+                <div class="card border-0 bg-success bg-opacity-10 mb-0">
+                    <div class="card-body py-2 px-3">
+                        <p class="text-muted small mb-0">Total Entradas</p>
+                        <h5 class="fw-bold text-success mb-0" id="resumenEntradas">RD$ 0.00</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-danger bg-opacity-10 mb-0">
+                    <div class="card-body py-2 px-3">
+                        <p class="text-muted small mb-0">Total Salidas</p>
+                        <h5 class="fw-bold text-danger mb-0" id="resumenSalidas">RD$ 0.00</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 bg-primary bg-opacity-10 mb-0">
+                    <div class="card-body py-2 px-3">
+                        <p class="text-muted small mb-0">Total Movimientos</p>
+                        <h5 class="fw-bold text-primary mb-0" id="resumenTotal">0</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col">
+            <table class="table table-striped table-bordered" id="tbMovimientosCaja">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Caja</th>
+                        <th>Usuario</th>
+                        <th>Tipo</th>
+                        <th class="text-end">Monto</th>
+                        <th>Motivo</th>
+                        @if (tienePermiso)
+                        {
+                            <th>Sucursal</th>
+                        }
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/Views/MovimientosCaja/Index.js" asp-append-version="true"></script>
+}

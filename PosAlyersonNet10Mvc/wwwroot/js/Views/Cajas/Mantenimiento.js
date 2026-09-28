@@ -149,6 +149,7 @@ function renderizarCajasPorSucursal(sucursalIds) {
                             </select>
                         </div>
                         <input type="hidden" name="Cajas[${index}].SucursalId" value="${sucursalId}" />
+                        <input type="hidden" name="Cajas[${index}].Estado" value="${2}" />
                     </div>
                 </div>
             </div>`);
@@ -239,7 +240,7 @@ async function Guardar()
 {
     $.validator.unobtrusive.parse($('#FormMantenimiento-Cajas'));
     var frmValidation = $('#FormMantenimiento-Cajas').valid();
-    var url           = '/Ventas/Cajas/Mantenimiento/';
+    var url           = '/Cajas/Mantenimiento/';
 
     if (frmValidation)
     {
@@ -311,7 +312,7 @@ function CrearUsuarios(nuevoUsuario) {
 function cargarUsuarios(callback) {
     $.ajax({
         type: 'GET',
-        url:  '/Ventas/Cajas/TodosUsuarios',
+        url:  '/Cajas/TodosUsuarios',
         cache: false,
         success: function (data) {
             callback(data.data);

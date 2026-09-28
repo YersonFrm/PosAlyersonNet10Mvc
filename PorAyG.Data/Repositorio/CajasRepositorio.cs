@@ -91,13 +91,12 @@ public class CajasRepositorio : BaseRepositorio, ICajasRepositorio
                 var sucursal = await _context.Sucursales.FirstOrDefaultAsync(x => x.Id == entidad.SucursalId);
                 string nombreSucursal = sucursal != null ? sucursal.Nombre : string.Empty;
 
-
                 //VALIDAR QUE NO EXISTA UNA CAJA ABIERTA PARA EL USUARIO
                 if (await _context.Cajas.AnyAsync(x => x.Nombre.Contains(entidad.Nombre) && x.SucursalId == entidad.SucursalId))
                 {
                     validacion
                     .Errors
-                    .Add(new ValidationFailure("Nombre", $"Ya existe este nombre"));
+                    .Add(new ValidationFailure(entidad.Nombre, $"Ya existe este nombre"));
                 }
 
                 //SI VIENE UN USUARIO ID, VALIDAR QUE ESTE NO ESTE ASIGNADO A OTRA CAJA
@@ -110,8 +109,18 @@ public class CajasRepositorio : BaseRepositorio, ICajasRepositorio
                     {
                         validacion
                         .Errors
-                        .Add(new ValidationFailure("Usuario", $"El usuario: {nombreUser} de la sucursal: {nombreSucursal} ya esta asignado a la caja: {caja.Nombre}"));
+                        .Add(new ValidationFailure(nombreUser, $"Ya es asignado en {nombreSucursal}, Caja : {entidad.Nombre}"));
                     }
+
+                    //Validar que el usuario este asignado a esa sucursal
+                    if (!await _context.UserClaims.AnyAsync(x => x.UserId == entidad.UsuarioId && x.ClaimType == "SucursalId" && x.ClaimValue == entidad.SucursalId.ToString()))
+                    {
+                        validacion
+                        .Errors
+                        .Add(new ValidationFailure(nombreUser, $"No esta asignado a la sucursal {nombreSucursal}, debe primero asignarlo"));
+
+                    }
+
                 }
             }
 

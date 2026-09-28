@@ -17,13 +17,13 @@ namespace PosAyG.Aplicacion.Servicios;
 
 public class ProductosApp : BaseAplicacion, IProductosApp
 {
-    private readonly IProductoRepositorio _productoRepositorio;
+    private readonly IProductosSucursalesRepositorio _productoRepositorio;
     private readonly IProductosSucursalesRepositorio _productosSucursalesRepositorio;
     private readonly IDescuentosApp _descuentosApp;
     private readonly IMapper _mapper;
     private readonly IValidator<ProductosViewModel> _validator;
 
-    public ProductosApp(IProductoRepositorio productoRepositorio,
+    public ProductosApp(IProductosSucursalesRepositorio productoRepositorio,
                         IDescuentosApp descuentosApp,
                         IMapper mapper,
                         IValidator<ProductosViewModel> validator,

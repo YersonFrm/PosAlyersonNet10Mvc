@@ -3,7 +3,7 @@ using PosAyG.Dominio.Entidades;
 
 namespace PosAyG.Dominio.Interfaz;
 
-public interface IProductoRepositorio
+public interface IProductosRepositorio
 {
     Task<ValidationResult> AddAsync(Productos entidad);
     Task<ValidationResult> DeleteAsync(Productos entidad);

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
+using PosAyG.Share.Helpers;
 using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Cotizaciones;
 using PosAyG.Share.Ventas.Movimientos;
@@ -93,6 +94,14 @@ public class ViewModelHaciaModel : Profile
         CreateMap<Usuarios, CrearUsuarioViewModel>()
             .ReverseMap();
 
+        CreateMap<Usuarios, UsuariosViewModel>()
+            .ForMember(dest => dest.Nombre, opt => opt.MapFrom(db => db.NombreCompleto))
+            .ReverseMap();
+
+        CreateMap<Roles, SelectListItem>()
+          .ForMember(dest => dest.Text, opt => opt.MapFrom(db => db.Name))
+          .ForMember(dest => dest.Value, opt => opt.MapFrom(db => db.Id));
+
         CreateMap<Usuarios, EditarUsuarioViewModel>()
               .ForMember(dest => dest.Telefono, opt => opt.MapFrom(db => db.PhoneNumber))
              .ForMember(dest => dest.RolId, opt => opt.MapFrom(db => db.Roles.FirstOrDefault() != null ? db.Roles.FirstOrDefault().Id : Guid.Empty))
@@ -130,6 +139,9 @@ public class ViewModelHaciaModel : Profile
 
         CreateMap<Caja, CajasViewModel>()
             .ReverseMap();
+
+        CreateMap<Caja, CajaSucursalViewModel>()
+           .ReverseMap();
 
         CreateMap<Caja, CajasAbiertasViewModel>()
             .ForMember(dest => dest.NombreCajero,

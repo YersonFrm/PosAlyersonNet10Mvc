@@ -9,23 +9,25 @@ using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys.Admin;
 using PosAyG.Share.ViewsModels.Admin;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Model;
 
 namespace PosAyG.Aplicacion.Servicios;
 
 public class SucursalesApp : BaseAplicacion, ISucursalesApp
 {
     private readonly ISucursalesRepositorio _sucursalesRepositorio;
+    private readonly ISessionServicios _sessionServicios;
     private readonly IMapper _mapper;
     private readonly IValidator<SucursalesViewModel> _validator;
 
     public SucursalesApp(ISucursalesRepositorio sucursalesRepositorio,
                          IMapper mapper,
-                         IValidator<SucursalesViewModel> validator)
+                         IValidator<SucursalesViewModel> validator,
+                         ISessionServicios sessionServicios)
     {
         _sucursalesRepositorio = sucursalesRepositorio;
         _mapper = mapper;
         _validator = validator;
+        _sessionServicios = sessionServicios;
     }
 
     public async Task<IEnumerable<SucursalesViewModel>> GetAllAsync(bool sinFiltro = false)
@@ -41,9 +43,10 @@ public class SucursalesApp : BaseAplicacion, ISucursalesApp
         return queryFilter.AplicarFiltroGenerico(dtParameters);
     }
 
-    public async Task<SucursalesViewModel?> GetByIdAsync(Guid id)
+    public async Task<SucursalesViewModel?> GetByIdAsync(Guid? id = null)
     {
-        var entidad = await _sucursalesRepositorio.GetByIdAsync(id);
+        var sucursalId = id ?? _sessionServicios.ObtenerSucursalId();
+        var entidad = await _sucursalesRepositorio.GetByIdAsync(sucursalId);
         return _mapper.Map<SucursalesViewModel>(entidad);
     }
 

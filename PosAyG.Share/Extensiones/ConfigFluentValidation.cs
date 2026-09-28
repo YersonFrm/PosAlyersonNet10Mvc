@@ -4,6 +4,7 @@ using PosAyG.Dominio.Entidades;
 using PosAyG.Share.Validaciones;
 using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Cotizaciones;
+using PosAyG.Share.Ventas.Movimientos;
 using PosAyG.Share.Ventas.Ventas;
 using PosAyG.Share.ViewsModels;
 using PosAyG.Share.ViewsModels.Admin;
@@ -37,13 +38,12 @@ public static class FluentValidationExtensions
         services.AddScoped<IValidator<CajasViewModel>, CajasValidaciones>();
         services.AddScoped<IValidator<ProveedoresViewModel>, ProveedoresValidaciones>();
         services.AddScoped<IValidator<CategoriasViewModel>, CategoriasValidaciones>();
-        services.AddScoped<IValidator<CajasViewModel>, CajasValidaciones>();
         services.AddScoped<IValidator<ProductoSucursales>, ProductosSucursalesValidaciones>();
         services.AddScoped<IValidator<CotizacionesViewModel>, CotizacionesValidaciones>();
         services.AddScoped<IValidator<MiPerfilViewModel>, MiPerfilValidator>();
 
         services.AddScoped<IValidator<Usuarios>, UsuariosValidaciones>();
-
+        services.AddScoped<IValidator<RegistrarMovimientoRequest>, MovimientosCajasValidaciones>();
 
 
         return services;

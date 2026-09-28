@@ -13,7 +13,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         "ajax": {
-            "url": "/Ventas/Cajas/Todos",
+            "url": "/Cajas/Todos",
             "type": "POST",
             "datatype": "json",
             data: function (d) {
@@ -142,7 +142,7 @@ $(document).on('change', '#filtroSucursalDt', function () {
 var vistaCajas;
 async function Mantenimiento(id) {
     vistaCajas = await abrirMantenimiento(
-        '/Ventas/Cajas/Mantenimiento/',
+        '/Cajas/Mantenimiento/',
         {Id: id},
         dataTableCajas,
         'sm',
@@ -155,7 +155,7 @@ async function Mantenimiento(id) {
 async function Eliminar(id) {
     const confirmado = await MensajeDesactivar();
     if (confirmado) {
-        EliminarEntidad(`/Ventas/Cajas/Desactivar/${id}`, function (data) {
+        EliminarEntidad(`/Cajas/Desactivar/${id}`, function (data) {
             if (data?.success) {
                 mensajeOk(data.mensaje);
                 dataTableCajas.ajax.reload();

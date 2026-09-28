@@ -25,6 +25,7 @@ public static class ConfigServiciosAplicacion
         services.AddScoped<IAlertasApp, AlertasApp>();
         services.AddScoped<IProductoSucursalesApp, ProductoSucursalesApp>();
         services.AddScoped<ICategoriasApp, CategoriasApp>();
+        services.AddScoped<ICotizacionesApp, CotizacionesApp>();
        
 
         return services;

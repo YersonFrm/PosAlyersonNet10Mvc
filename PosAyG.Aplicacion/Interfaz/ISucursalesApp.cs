@@ -12,7 +12,7 @@ public interface ISucursalesApp
     Task<ValidationResult> DeleteAsync(Guid id);
     Task<IEnumerable<SucursalesViewModel>> GetAllAsync(bool sinFiltro = false);
     Task<DtResult<SucursalesQuerys>> GetAllQueryAsync(DtParameters dtParameters);
-    Task<SucursalesViewModel?> GetByIdAsync(Guid id);
+    Task<SucursalesViewModel?> GetByIdAsync(Guid? id = null);
     Task<ValidationResult> InactivateAsync(Guid id);
     Task<ValidationResult> UpdateAsync(SucursalesViewModel viewModel);
 }

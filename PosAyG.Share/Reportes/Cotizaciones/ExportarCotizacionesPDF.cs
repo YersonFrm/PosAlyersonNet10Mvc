@@ -200,8 +200,7 @@ public class ExportarCotizacionesPDF : IDocument
 
             // ── Vigencia (aviso final) ────────────────────────────────────────
             col.Item().PaddingTop(20).Background("#FFF8E1").Padding(10).Text(x =>
-            {
-                x.Span("⚠️ ").FontSize(10);
+            {                
                 x.Span("Esta cotización tiene una validez de ").FontSize(9);
                 x.Span($"{(_cotizacion.FechaVencimiento - _cotizacion.FechaEmision).Days} días").Bold().FontSize(9);
                 x.Span(" a partir de la fecha de emisión. Precios sujetos a disponibilidad de inventario.").FontSize(9);

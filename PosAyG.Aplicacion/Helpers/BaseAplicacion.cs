@@ -78,5 +78,7 @@ public abstract class BaseAplicacion
         }
         return resultado;
     }
+
+
 }
 

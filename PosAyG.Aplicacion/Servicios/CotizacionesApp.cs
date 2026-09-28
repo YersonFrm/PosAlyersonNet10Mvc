@@ -61,6 +61,8 @@ public class CotizacionesApp : BaseAplicacion, ICotizacionesApp
         {
             var entidad = _mapper.Map<Cotizaciones>(viewModel);
 
+            entidad.Detalles = _mapper.Map(viewModel.Detalles, entidad.Detalles);
+
             entidad.Id = Guid.NewGuid();
             entidad.Folio = await GenerarFolioAsync();
             entidad.VendedorId = _sessionServicios.ObtenerUserId();
@@ -118,7 +120,7 @@ public class CotizacionesApp : BaseAplicacion, ICotizacionesApp
             }
 
             entidad.Estado = estadoEnum;
-            var resultado = await _cotizacionesRepositorio.AddAsync(entidad);
+            var resultado = await _cotizacionesRepositorio.UpdateAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });

@@ -19,7 +19,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Ventas/MovimientosCaja/Todos",
+            url: "/MovimientosCaja/Todos",
             type: "POST",
             datatype: "json",
             data: function (d) {
@@ -117,12 +117,12 @@ function inicializarFiltros() {
     // ── Exportar ──────────────────────────────────────────────────────────────
     $(document).on('click', '#btnExportarExcel', function () {
         const params = construirParams();
-        window.location.href = `/Ventas/MovimientosCaja/ExportarExcel?${params}`;
+        window.location.href = `/MovimientosCaja/ExportarExcel?${params}`;
     });
 
     $(document).on('click', '#btnExportarPdf', function () {
         const params = construirParams();
-        window.open(`/Ventas/MovimientosCaja/ExportarPdf?${params}`, '_blank');
+        window.open(`/MovimientosCaja/ExportarPdf?${params}`, '_blank');
     });
 }
 
@@ -195,7 +195,7 @@ function limpiarFechas() {
 
 function cargarResumen() {
     $.ajax({
-        url: '/Ventas/MovimientosCaja/Resumen',
+        url: '/MovimientosCaja/Resumen',
         method: 'GET',
         data: {
             fechaDesde,

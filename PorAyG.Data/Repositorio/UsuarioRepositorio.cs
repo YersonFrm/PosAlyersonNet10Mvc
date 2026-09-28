@@ -27,10 +27,11 @@ public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
         _roleManager = roleManager;
     }
 
-    public async Task<IQueryable<Usuarios>> GetQueryable() => 
+    public IQueryable<Usuarios> GetQueryable() => 
         _userManager.Users
         .Include(x => x.Roles)
         .AsQueryable();
+
     public async Task<Usuarios?> GetByIdAsync(Guid id) => 
         await _userManager.Users
         .Include(x => x.Roles)

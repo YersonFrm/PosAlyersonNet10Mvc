@@ -34,6 +34,8 @@ public class CajasViewModel
 public class CajaSucursalViewModel
 {
     public Guid SucursalId { get; set; }
-    public string Nombre { get; set; }
     public Guid? UsuarioId { get; set; }
+    public string Nombre { get; set; }
+    public CajasEstadoEnum Estado { get; set; } = CajasEstadoEnum.Cerrada;
+
 }

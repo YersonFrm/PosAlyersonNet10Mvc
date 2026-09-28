@@ -6,6 +6,7 @@ namespace PosAyG.Dominio.Interfaz;
 public interface ICajasRepositorio
 {
     Task<ValidationResult> AddAsync(Caja entidad);
+    Task<ValidationResult> AddAsync(List<Caja> entidad);
     Task<ValidationResult> DeleteAsync(Caja entidad);
     Task<Caja?> GetByIdAsync(Guid id);
     Task<Caja?> GetByUsuarioIdAsync(Guid id);

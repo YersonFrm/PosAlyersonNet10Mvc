@@ -15,7 +15,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Ventas/Cotizaciones/Todos",
+            url: "/Cotizaciones/Todos",
             type: "POST",
             datatype: "json",
             data: function (d) {
@@ -169,7 +169,7 @@ $(document).on('click', '#tbCotizaciones .btnEditar', function () {
 
 $(document).on('click', '#tbCotizaciones .btnVerPdf', function () {
     const rowData = dataTableCotizaciones.row($(this).closest('tr').prev()).data();
-    window.open(`/Ventas/Cotizaciones/VerPdf/${rowData.id}`, '_blank');
+    window.open(`/Cotizaciones/VerPdf/${rowData.id}`, '_blank');
 });
 
 $(document).on('click', '#tbCotizaciones .btnAceptar', function () {
@@ -191,13 +191,13 @@ $(document).on('click', '#tbCotizaciones .btnVerVenta', function () {
     debugger
     const ventaId = $(this).data('venta-id');
     if (ventaId) {
-        window.open(`/Ventas/Ventas/VerFacturaVenta/${ventaId}`, '_blank');
+        window.open(`/VerFacturaVenta/${ventaId}`, '_blank');
     }
 });
 
 function CambiarEstado(id, estado) {
     $.ajax({
-        url: '/Ventas/Cotizaciones/CambiarEstado',
+        url: '/Cotizaciones/CambiarEstado',
         method: 'POST',
         data: {
             id: id,
@@ -217,7 +217,7 @@ function CambiarEstado(id, estado) {
 
 async function Mantenimiento(Id) {
     vistaCotizaciones = await abrirMantenimiento(
-        '/Ventas/Cotizaciones/Mantenimiento/',
+        '/Cotizaciones/Mantenimiento/',
         { id: Id },
         dataTableCotizaciones,
         'lg',

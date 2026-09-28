@@ -6,7 +6,7 @@ namespace PosAyG.Aplicacion.Helpers.Filtros;
 public static class FiltroGenerico
 {
     public static DtResult<T> AplicarFiltroGenerico<T>(this IQueryable<T> query,
-                                                       DtParameters? dtParameters)
+                                                       DtParameters? dtParameters = null)
     {
         try
         {

@@ -91,10 +91,11 @@
                                         <div class="form-group row mb-2">
                                             <label class="col-sm-3 col-form-label" asp-for="UsuarioId"></label>
                                             <div class="col-sm-8">
-                                                <select cs-selected="@Model.UsuarioId"
+                                                <select id="UsuarioId"
+                                                        asp-for="UsuarioId"
+                                                        cs-selected="@Model.UsuarioId"
                                                         cs-items="@Model.ListaUsuarios"
-                                                        class="form-select"
-                                                        id="UsuarioId">
+                                                        class="form-select">
                                                     <option value="">-- Sin usuario --</option>
                                                 </select>
                                                 <span asp-validation-for="UsuarioId"
@@ -106,7 +107,9 @@
                                         <div class="form-group row mb-2">
                                             <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
                                             <div class="col-sm-8">
-                                                <select asp-for="SucursalId"
+                                                <select id="SucursalId"
+                                                        asp-for="SucursalId"
+                                                        cs-selected="@Model.SucursalId"
                                                         cs-items="@Model.ListaSucursales"
                                                         class="form-select">
                                                     <option value="">-- Seleccione sucursal --</option>
@@ -120,10 +123,11 @@
                                     <div class="form-group row mb-2">
                                         <label class="col-sm-3 col-form-label" asp-for="UsuarioId"></label>
                                         <div class="col-sm-8">
-                                            <select cs-selected="@Model.UsuarioId"
+                                            <select id="UsuarioId"
+                                                    asp-for="UsuarioId"
+                                                    cs-selected="@Model.UsuarioId"
                                                     cs-items="@Model.ListaUsuarios"
-                                                    class="form-select"
-                                                    id="UsuarioId">
+                                                    class="form-select">
                                                 <option value="">-- Sin usuario --</option>
                                             </select>
                                             <span asp-validation-for="UsuarioId"

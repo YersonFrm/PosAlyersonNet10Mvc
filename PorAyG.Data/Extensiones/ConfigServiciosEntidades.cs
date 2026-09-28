@@ -17,8 +17,9 @@ public static class ConfigServiciosEntidades
         services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
         services.AddScoped<IDescuentosRepositorio, DescuentosRepositorio>();
         services.AddScoped<IEntadaMercanciasRepositorio, EntradaMercanciasRepositorio>();
-        services.AddScoped<IProductoRepositorio, ProductoRespoitorio>();
+        services.AddScoped<IProductosSucursalesRepositorio, ProductoRespoitorio>();
         services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
+        services.AddScoped<IMovimientosCajasRepositorio,  MovimientosCajasRepositorio>();
         services.AddScoped<ICajasRepositorio, CajasRepositorio>();
         services.AddScoped<ISucursalesRepositorio, SucursalesRepositorio>();
         services.AddScoped<IUsuarioRepositorio, UsuarioRepositorio>();
@@ -28,6 +29,7 @@ public static class ConfigServiciosEntidades
         services.AddScoped<IProductosSucursalesRepositorio, ProductosSucursalesRepositorio>();
         services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
         services.AddScoped<IAlertasRepositorio, AlertasRepositorio>();
+        services.AddScoped<ICotizacionesRepositorio, CotizacionesRepositorio>();
 
         return services;
     }
