@@ -1,4 +1,5 @@
-﻿using PosAyG.Dominio.Querys.Ventas;
+﻿using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Querys.Ventas;
 using PosAyG.Share.ViewsModels.Admin;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -49,7 +50,7 @@ public class ExportarVentasPDF : IDocument
 
     void ComposeHeader(IContainer container)
     {
-        var empresa = _esMultiple ? null : SucursalUnica;
+        var sucursal = _esMultiple ? null : SucursalUnica;
 
         container.Column(col =>
         {
@@ -57,22 +58,31 @@ public class ExportarVentasPDF : IDocument
             {
                 row.ConstantItem(90).Column(c =>
                 {
-                    if (empresa?.LogoBase64 != null)
-                        c.Item().Width(80).Image(empresa.LogoBase64);
+                    if(sucursal?.LogoBase64 != null)
+                    {
+                        var base64Limpio = sucursal.LogoBase64.Contains(",")
+                         ? sucursal.LogoBase64.Split(',')[1]
+                         : sucursal.LogoBase64;
+
+                        var logoBytes = Convert.FromBase64String(base64Limpio);
+                        c.Item().Width(45).Image(logoBytes);
+                    }
+                    
+
                 });
 
                 row.RelativeItem().Column(c =>
                 {
-                    c.Item().Text(empresa?.Nombre ?? (_esMultiple ? "Reporte Consolidado" : ""))
+                    c.Item().Text(sucursal?.Nombre ?? (_esMultiple ? "Reporte Consolidado" : ""))
                         .FontSize(16).Bold().FontColor(Colors.Grey.Darken3);
 
                     if (!_esMultiple)
                     {
-                        c.Item().Text($"RNC: {empresa?.RNC ?? ""}")
+                        c.Item().Text($"RNC: {sucursal?.RNC ?? ""}")
                             .FontSize(9).FontColor(Colors.Grey.Darken1);
-                        c.Item().Text(empresa?.Direccion ?? "")
+                        c.Item().Text(sucursal?.Direccion ?? "")
                             .FontSize(9).FontColor(Colors.Grey.Darken1);
-                        c.Item().Text($"Tel: {empresa?.Telefono ?? ""}")
+                        c.Item().Text($"Tel: {sucursal?.Telefono ?? ""}")
                             .FontSize(9).FontColor(Colors.Grey.Darken1);
                     }
                 });
@@ -125,12 +135,19 @@ public class ExportarVentasPDF : IDocument
                         row.ConstantItem(50).Column(c =>
                         {
                             if (sucursal?.LogoBase64 != null)
-                                c.Item().Width(45).Image(sucursal.LogoBase64);
+                            {
+                                var base64Limpio = sucursal.LogoBase64.Contains(",")
+                                 ? sucursal.LogoBase64.Split(',')[1]
+                                 : sucursal.LogoBase64;
+
+                                var logoBytes = Convert.FromBase64String(base64Limpio);
+                                c.Item().Width(45).Image(logoBytes);
+                            }
                         });
 
                         row.RelativeItem().Column(c =>
                         {
-                            c.Item().Text($"🏢 {sucursal?.Nombre ?? grupo.Key}")
+                            c.Item().Text($"{sucursal?.Nombre ?? grupo.Key}")
                                 .FontSize(13).Bold().FontColor("#1F4E79");
                             c.Item().Text($"RNC: {sucursal?.RNC ?? ""}")
                                 .FontSize(8).FontColor(Colors.Grey.Darken1);

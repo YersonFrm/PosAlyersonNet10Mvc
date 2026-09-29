@@ -21,7 +21,7 @@ function cargarDatatable() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "/Ventas/GestionVentas/Todos",
+            url: "GestionVentas/Todos",
             type: "POST",
             datatype: "json",
             data: function (d) {
@@ -188,20 +188,20 @@ $(document).on('click', '#tbHistorialVentas .btnDetalle', function () {
 // ── Ver factura ───────────────────────────────────────────────────────────────
 $(document).on('click', '#tbHistorialVentas .btnVerFactura', function () {
     const rowData = dataTableVentas.row($(this).closest('tr')).data();
-    window.open(`/Ventas/Ventas/VerFacturaVenta/${rowData.id}`, '_blank');
+    window.open(`Ventas/VerFacturaVenta/${rowData.id}`, '_blank');
 });
 
 // ── Ticket ────────────────────────────────────────────────────────────────────
 $(document).on('click', '#tbHistorialVentas .btnTicket', function () {
     const rowData = dataTableVentas.row($(this).closest('tr')).data();
-    const win = window.open(`/Ventas/Ventas/Ticket/${rowData.id}`, '_blank');
+    const win = window.open(`Ventas/Ticket/${rowData.id}`, '_blank');
     win.onload = () => win.print();
 });
 
 // ── Exportar Excel ────────────────────────────────────────────────────────────
 $(document).on('click', '#tbHistorialVentas .btnExcel', function () {
     const rowData = dataTableVentas.row($(this).closest('tr')).data();
-    window.location.href = `/Ventas/GestionVentas/ExportarExcel/${rowData.id}`;
+    window.location.href = `GestionVentas/ExportarExcel/${rowData.id}`;
 });
 
 // ── Anular Ventas ────────────────────────────────────────────────────────────
@@ -232,7 +232,7 @@ $(document).on('click', '#btnExportarPdf', function ()
     if (filtroMetodo) params.append('metodoPago', filtroMetodo);
     if (filtroSucursalId) params.append('sucursalId', filtroSucursalId);
 
-    window.open(`/Ventas/GestionVentas/ExportarPdf?${params.toString()}`, '_blank');
+    window.open(`GestionVentas/ExportarPdf?${params.toString()}`, '_blank');
 });
 
 $(document).on('click', '#btnExportarExcel', function () {
@@ -244,7 +244,7 @@ $(document).on('click', '#btnExportarExcel', function () {
     if (filtroMetodo) params.append('metodoPago', filtroMetodo);
     if (filtroSucursalId) params.append('sucursalId', filtroSucursalId);
 
-    window.location.href = `/Ventas/GestionVentas/ExportarExcelListado?${params.toString()}`;
+    window.location.href = `GestionVentas/ExportarExcelListado?${params.toString()}`;
 });
 
 
@@ -255,7 +255,7 @@ function verDetalle(id) {
     }).format(val ?? 0);
 
     $.ajax({
-        url: `/Ventas/GestionVentas/Detalle/${id}`,
+        url: `GestionVentas/Detalle/${id}`,
         method: 'GET',
         success: function (res) {
             if (!res.exito) {
@@ -467,7 +467,7 @@ $('#btnLimpiarFiltros').on('click', function () {
 
 function cargarResumen() {
     $.ajax({
-        url: '/Ventas/GestionVentas/Resumen',
+        url: 'GestionVentas/Resumen',
         method: 'GET',
         data: {
             fechaDesde: fechaDesde,
@@ -528,7 +528,7 @@ function Anular(id, folio) {
                     }
 
                     $.ajax({
-                        url: '/Ventas/GestionVentas/Anular',
+                        url: 'GestionVentas/Anular',
                         method: 'POST',
                         contentType: 'application/json',
                         headers: {

@@ -7,7 +7,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesRepositorio
+public class ProductoRespoitorio : BaseRepositorio, IProductosRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;
@@ -20,8 +20,10 @@ public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesReposito
 
     public IQueryable<Productos> GetQueryable() =>
         _context.Productos.AsQueryable();
+
     public async Task<Productos?> GetByIdAsync(Guid id) =>
         await _context.Productos.FirstOrDefaultAsync(x => x.Id == id);
+
     public async Task<ValidationResult> AddAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -38,6 +40,7 @@ public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesReposito
             }
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -93,6 +96,7 @@ public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesReposito
             }
         });
     }
+
     public async Task<ValidationResult> InactivateAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -102,6 +106,7 @@ public class ProductoRespoitorio : BaseRepositorio, IProductosSucursalesReposito
             await _context.SaveChangesAsync();
         });
     }
+
     public async Task<ValidationResult> DeleteAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>

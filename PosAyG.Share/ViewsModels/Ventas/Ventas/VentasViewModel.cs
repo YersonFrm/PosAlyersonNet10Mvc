@@ -1,4 +1,5 @@
 ﻿using PosAyG.Dominio.Enums;
+using PosAyG.Dominio.Querys.Ventas;
 
 namespace PosAyG.Share.ViewsModels.Ventas.Ventas;
 
@@ -21,4 +22,7 @@ public class VentasViewModel
     public DateTime Fecha { get; set; }
     public string? Motivo { get; set; }
     public string? NCF { get; set; }
+
+    public ICollection<DetallesVentasQuerys>? DetalleVentas { get; set; }
+
 }

@@ -1,0 +1,238 @@
+﻿@using PosAyG.Dominio.Querys.Ventas
+@model VentasQuerys
+@{
+    Layout = null;
+    var fmt = (decimal v) => v.ToString("C", new System.Globalization.CultureInfo("es-DO"));
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Ticket #@Model.Folio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            width: 80mm;
+            margin: 0 auto;
+            padding: 4mm;
+            color: #000;
+        }
+
+        .center { text-align: center; }
+        .right   { text-align: right; }
+        .left    { text-align: left; }
+        .bold    { font-weight: bold; }
+        .small   { font-size: 10px; }
+        .large   { font-size: 14px; }
+
+        .divider {
+            border-top: 1px dashed #000;
+            margin: 4px 0;
+        }
+        .divider-solid {
+            border-top: 1px solid #000;
+            margin: 4px 0;
+        }
+
+        /* Encabezado */
+        .empresa-nombre { font-size: 15px; font-weight: bold; }
+        .ncf-box {
+            border: 1px solid #000;
+            padding: 3px;
+            margin: 4px 0;
+            font-size: 10px;
+        }
+
+        /* Tabla productos */
+        table { width: 100%; border-collapse: collapse; }
+        table th {
+            border-top: 1px solid #000;
+            border-bottom: 1px solid #000;
+            padding: 2px 0;
+            font-size: 10px;
+        }
+        table td { padding: 2px 0; font-size: 11px; }
+        .col-qty   { width: 10%; text-align: center; }
+        .col-desc  { width: 50%; }
+        .col-price { width: 20%; text-align: right; }
+        .col-sub   { width: 20%; text-align: right; }
+
+        /* Totales */
+        .totales { margin-top: 4px; }
+        .totales tr td:first-child { text-align: left; }
+        .totales tr td:last-child  { text-align: right; }
+        .total-final td { font-weight: bold; font-size: 14px; }
+
+        /* Pago */
+        .pago-box {
+            border: 1px dashed #000;
+            padding: 4px;
+            margin: 4px 0;
+        }
+
+        /* Footer */
+        .footer { margin-top: 6px; font-size: 10px; }
+        .legal  { font-size: 9px; margin-top: 4px; }
+
+        @@media print {
+            body { width: 80mm; }
+            @@page {
+                size: 80mm auto;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado empresa -->
+    <div class="center">
+        <div class="empresa-nombre">@ViewBag.Empresa.Nombre</div>
+        <div class="small">RNC: @ViewBag.Empresa.RNC</div>
+        <div class="small">@ViewBag.Empresa.Direccion</div>
+        <div class="small">Tel: @ViewBag.Empresa.Telefono</div>
+        @if (!string.IsNullOrEmpty(ViewBag.Empresa.Slogan))
+        {
+            <div class="small">@ViewBag.Empresa.Slogan</div>
+        }
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- NCF y datos -->
+    <div class="ncf-box center">
+        <div class="bold">FACTURA DE CONSUMO</div>
+        <div>Tipo: B02</div>
+        <div>NCF: @(Model.NCF ?? "N/A")</div>
+    </div>
+
+    <div class="small">
+        <div>Folio: <span class="bold">#@Model.Folio</span></div>
+        <div>Fecha: @Model.Fecha.ToString("dd/MM/yyyy hh:mm tt")</div>
+        <div>Cajero: @Model.NombreUsuario</div>
+        <div>Caja: @Model.NombreCaja</div>
+        @if (!string.IsNullOrEmpty(Model.NombreCliente))
+        {
+            <div>Cliente: <span class="bold">@Model.NombreCliente</span></div>
+        }
+        else
+        {
+            <div>Cliente: <span class="bold">Consumidor Final</span></div>
+        }
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Productos -->
+    <table>
+        <thead>
+            <tr>
+                <th class="col-qty">Cant</th>
+                <th class="col-desc">Descripción</th>
+                <th class="col-price">Precio</th>
+                <th style="width:15%;text-align:right;">ITBIS</th>
+                <th class="col-sub">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var d in Model.DetalleVentas)
+            {
+                <tr>
+                    <td class="col-qty">@d.Cantidad.ToString("N0")</td>
+                    <td class="col-desc">@d.Nombre</td>
+                    <td class="col-price">@fmt(d.PrecioUnitario)</td>
+                    <td style="text-align:right;">
+                        @(d.MontoItbis > 0 ? fmt(d.MontoItbis) : "-")
+                    </td>
+                    <td class="col-sub">@fmt(d.Subtotal)</td>
+                </tr>
+                @if (d.DescuentoLinea > 0)
+                {
+                    <tr>
+                        <td></td>
+                        <td colspan="4" class="small right">
+                            Desc: -@fmt(d.DescuentoLinea)
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <div class="divider-solid"></div>
+
+    <!-- Totales -->
+    <table class="totales">
+        <tr>
+            <td>Subtotal:</td>
+            <td>@fmt(Model.SubTotal)</td>
+        </tr>
+        @if (Model.Descuento > 0)
+        {
+            <tr>
+                <td>Descuento:</td>
+                <td>-@fmt(Model.Descuento)</td>
+            </tr>
+        }
+        @{
+            var totalItbis = Model.DetalleVentas.Sum(x => x.MontoItbis);
+        }
+        @if (totalItbis > 0)
+        {
+            <tr>
+                <td>ITBIS (18%):</td>
+                <td>@fmt(totalItbis)</td>
+            </tr>
+        }
+        <tr class="total-final">
+            <td>TOTAL:</td>
+            <td>@fmt(Model.Total)</td>
+        </tr>
+    </table>
+
+    <div class="divider"></div>
+
+    <!-- Método de pago -->
+    <div class="pago-box small">
+        <div><span class="bold">Forma de pago:</span> @Model.MetodoPago</div>
+        @if (Model.MetodoPago == "Efectivo" || Model.MetodoPago == "Mixto")
+        {
+            <div>Efectivo: @fmt(Model.MontoEfectivo)</div>
+            @if (Model.Cambio > 0)
+            {
+                <div class="bold">Cambio: @fmt(Model.Cambio)</div>
+            }
+        }
+        @if (Model.MetodoPago == "Tarjeta" || Model.MetodoPago == "Mixto")
+        {
+            <div>Tarjeta: @fmt(Model.MontoTarjeta)</div>
+        }
+        @if (Model.MetodoPago == "Transferencia")
+        {
+            <div>Transferencia: @fmt(Model.Total)</div>
+        }
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Footer -->
+    <div class="footer center">
+        <div class="bold">¡Gracias por su compra!</div>
+        @if (totalItbis > 0)
+        {
+            <div class="small">ITBIS incluido: @fmt(totalItbis)</div>
+        }
+        <div class="legal">
+            Este documento es una Factura de Consumo (B02) emitida de acuerdo
+            con las disposiciones de la DGII de la República Dominicana.
+        </div>
+        <div class="small" style="margin-top:4px;">
+            @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+        </div>
+    </div>
+
+</body>
+</html>

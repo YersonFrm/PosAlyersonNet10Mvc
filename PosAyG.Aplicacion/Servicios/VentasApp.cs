@@ -18,6 +18,7 @@ namespace PosAyG.Aplicacion.Servicios;
 
 public class VentasApp : BaseAplicacion, IVentasApp
 {
+
     private readonly IVentasRepositorio _ventasRepositorio;
     private readonly ICajasRepositorio _cajasRepositorio;
     private readonly ISessionServicios _sessionServicios;
@@ -41,12 +42,12 @@ public class VentasApp : BaseAplicacion, IVentasApp
     }
 
     public async Task<DtResult<VentasQuerys>> GetAllQueryAsync(DtParameters? dtParameters = null,
-                                                    string? fechaDesde = null,
-                                                    string? fechaHasta = null,
-                                                    string? estado = null,
-                                                    string? metodoPago = null,
-                                                    Guid? sucursalId = null,
-                                                    Guid? cajaId = null)
+                                                               string? fechaDesde = null,
+                                                               string? fechaHasta = null,
+                                                               string? estado = null,
+                                                               string? metodoPago = null,
+                                                               Guid? sucursalId = null,
+                                                               Guid? cajaId = null)
     {
         var query = _ventasRepositorio.GetQueryable(sucursalId);
 
@@ -73,13 +74,12 @@ public class VentasApp : BaseAplicacion, IVentasApp
 
     }
 
-    public async Task<IEnumerable<VentasViewModel>> GetAllAsync(
-                                                    string? fechaDesde = null,
-                                                    string? fechaHasta = null,
-                                                    string? estado = null,
-                                                    string? metodoPago = null,
-                                                    Guid? sucursalId = null,
-                                                    Guid? cajaId = null)
+    public async Task<IEnumerable<VentasViewModel>> GetAllAsync(string? fechaDesde = null,
+                                                                string? fechaHasta = null,
+                                                                string? estado = null,
+                                                                string? metodoPago = null,
+                                                                Guid? sucursalId = null,
+                                                                Guid? cajaId = null)
     {
         var query =  _ventasRepositorio.GetQueryable(sucursalId);
 
@@ -149,15 +149,12 @@ public class VentasApp : BaseAplicacion, IVentasApp
         };
     }
 
-    public async Task<IEnumerable<VentasQuerys>> GetAllAsync(Guid? sucursalId = null)
-        => await _ventasRepositorio.GetQueryable()
-                                   .ProjectTo<VentasQuerys>(_mapper.ConfigurationProvider)
-                                   .ToListAsync();
-
     public async Task<VentasQuerys> GetByIdAsync(Guid Id)
     {
         var entidad = await _ventasRepositorio.GetByIdAsync(Id);
-        return _mapper.Map<VentasQuerys>(entidad);
+        var entidadMapper = _mapper.Map<VentasQuerys>(entidad);
+        entidadMapper.DetalleVentas = _mapper.Map<ICollection<DetallesVentasQuerys>>(entidad?.DetalleVentas);
+        return entidadMapper;
     }
 
     public async Task<IEnumerable<VentasViewModel>> GetVentasByClienteId(Guid Id)
@@ -165,9 +162,9 @@ public class VentasApp : BaseAplicacion, IVentasApp
                                     .ProjectTo<VentasViewModel>(_mapper.ConfigurationProvider)
                                     .ToListAsync();
 
-    public async Task<IEnumerable<VentasQuerys>> GetVentasByCajaId(Guid Id)
+    public async Task<IEnumerable<VentasViewModel>> GetVentasByCajaId(Guid Id)
         => await _ventasRepositorio.GetByIdFunc(x => x.CajaId == Id)
-                                   .ProjectTo<VentasQuerys>(_mapper.ConfigurationProvider)
+                                   .ProjectTo<VentasViewModel>(_mapper.ConfigurationProvider)
                                    .ToListAsync();
 
     public async Task<ValidationResult<ProcesarVentaResponse>> AddAsync(ProcesarVentaRequest request)
@@ -331,4 +328,6 @@ public class VentasApp : BaseAplicacion, IVentasApp
             }
         });
     }
+
+       
 }

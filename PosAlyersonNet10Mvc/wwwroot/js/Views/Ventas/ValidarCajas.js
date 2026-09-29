@@ -8,7 +8,7 @@ $(document).ready(function () {
 // ✅ Equivalente con $.ajax explícito
 function verificarCaja() {
     $.ajax({
-        url: '/Ventas/Ventas/VerificarEstadoCaja',
+        url: 'Ventas/VerificarEstadoCaja',
         method: 'GET',
         dataType: 'json',
         success: function (data) {
@@ -211,7 +211,7 @@ function abrirCaja(fondo, cajaId) {
         .text('Abriendo...');
 
     $.ajax({
-        url: '/Ventas/Ventas/AbrirCaja',
+        url: 'Ventas/AbrirCaja',
         method: 'POST',        
         data:
         {

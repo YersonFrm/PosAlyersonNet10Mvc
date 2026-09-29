@@ -1,0 +1,355 @@
+﻿@using PosAyG.Share.ViewsModels.Inventario
+
+@{
+    ViewData["Title"] = "NUEVA VENTA";
+    ViewData["breadcrumb"] = "VENTAS";
+    var categorias = ViewBag.Categorias as List<CategoriasViewModel> ?? new();
+}
+
+<div x-data="carrito()" x-init="init()" class="h-100">
+
+    <!-- ── BARRA SUPERIOR ──────────────────────────────────────────────────── -->
+    <div class="row mb-3">
+
+        <!-- Búsqueda por nombre o código de barras -->
+        <div class="col-12 col-lg-7  position-relative busqueda-productos">
+            <input type="text"
+                   x-model="busqueda"
+                   @@input.debounce.400ms="buscarProducto()"
+                   @@keydown.enter="buscarProductoPorCodigo()"
+                   class="form-control form-control-lg"
+                   placeholder="🔍 Buscar por nombre o escanear código de barras..." />
+
+            <!-- Overlay invisible para cerrar al hacer clic fuera -->
+            <div x-show="resultados.length > 0"
+                @@click="resultados = []; busqueda = ''"
+                 style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:999;">
+            </div>
+
+            <!-- Dropdown resultados -->
+            <div x-show="resultados.length > 0"
+                 x-transition
+                 class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
+                 style="z-index:9999; max-height:300px; overflow-y:auto;">
+                <template x-for="p in resultados" :key="p.id">
+                    <div @@click="agregarProducto(p)"
+                        class="p-2 border-bottom d-flex justify-content-between align-items-center"
+                        style="cursor:pointer; position:relative; z-index:1001;"
+                        @@mouseenter="$el.classList.add('bg-light')"
+                        @@mouseleave="$el.classList.remove('bg-light')">
+                        <div>
+                            <span class="fw-semibold" x-text="p.nombre"></span>
+                            <small class="text-muted ms-2" x-text="p.codigoBarras"></small>
+                        </div>
+                        <div class="text-end">
+                            <span class="text-success fw-bold" x-text="formatear(p.precioVenta)"></span>
+                            <small class="text-muted d-block" x-text="'Stock: ' + p.stockActual"></small>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+        
+        <!-- Buscar cliente -->
+        <div class="col-12 col-lg-5 position-relative busqueda-clientes">
+            <input type="text"
+                   x-model="busquedaCliente"
+                   @@input.debounce.400ms="buscarCliente()"
+                   class="form-control form-control-lg"
+                   placeholder="👤 Cliente (opcional)" />
+
+            <div x-show="resultadosCliente.length > 0 || (resultadosCliente.length === 0 && busquedaCliente.length >= 2 && clienteBuscado)"
+                 x-transition
+                 class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
+                 style="z-index:1000;">
+                <template x-for="c in resultadosCliente" :key="c.id">
+                    <div @@click="seleccionarCliente(c)"
+                        class="p-2 border-bottom"
+                        style="cursor:pointer;"
+                        @@mouseenter="$el.classList.add('bg-light')"
+                        @@mouseleave="$el.classList.remove('bg-light')">
+                        <span class="fw-semibold" x-text="c.nombre"></span>
+                        <small class="text-muted d-block" x-text="c.rncCedula ?? c.telefono"></small>
+                    </div>
+                </template>
+
+                <div x-show="resultadosCliente.length === 0 && busquedaCliente.length >= 2 && clienteBuscado"
+                    @@click="abrirFormularioCliente(busquedaCliente)"
+                     class="p-2 d-flex align-items-center gap-2 text-primary"
+                     style="cursor:pointer;"
+                    @@mouseenter="$el.classList.add('bg-light')"
+                    @@mouseleave="$el.classList.remove('bg-light')">
+                    <i class="bi bi-person-plus-fill"></i>
+                    <span>Agregar "<strong x-text="busquedaCliente"></strong>"</span>
+                </div>
+            </div>
+
+
+        </div>
+
+    </div>
+
+    <!-- ── CATEGORÍAS ──────────────────────────────────────────────────────── -->
+    <div class="d-flex gap-2 mb-3 flex-wrap">
+        <button @@click="categoriaActiva = null; buscarProducto()"
+            :class="categoriaActiva === null ? 'btn-dark' : 'btn-outline-dark'"
+            class="btn btn-sm">
+            Todos
+        </button>
+        @foreach (var cat in categorias)
+        {
+            <button @@click="filtrarCategoria('@cat.Id')"
+                :class="categoriaActiva === '@cat.Id' ? 'btn-dark' : 'btn-outline-secondary'"
+                class="btn btn-sm">
+                @(!string.IsNullOrEmpty(cat.Icono) ? cat.Icono + " " : "")@cat.Nombre
+            </button>
+        }
+    </div>
+
+    <!-- ── CUERPO PRINCIPAL ────────────────────────────────────────────────── -->
+    <div class="row g-3" style="min-height:500px;">
+
+        <!-- ── CARRITO ─────────────────────────────────────────────────────── -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold">🛒 Carrito</span>
+                    <button @@click="limpiarCarrito()"
+                        x-show="items.length > 0"
+                        class="btn btn-sm btn-outline-danger">
+                        Limpiar
+                    </button>
+                </div>
+                <div class="card-body p-0" style="overflow-y:auto; max-height:420px;">
+
+                    <div x-show="items.length === 0"
+                         class="text-center text-muted py-5">
+                        <div style="font-size:3rem;">🛒</div>
+                        <p>Agrega productos al carrito</p>
+                    </div>
+
+                    <table x-show="items.length > 0" class="table table-hover mb-0">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-center" style="width:160px;">Cantidad</th>
+                                <th class="text-end" style="width:100px;">Precio</th>
+                                <th class="text-end" style="width:100px;">Desc.</th>
+                                <th>ITBIS</th>
+                                <th class="text-end" style="width:100px;">Subtotal</th>
+                                <th style="width:40px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template x-for="(item, index) in items" :key="item.productoId">
+                                <tr :data-producto="item.productoId">
+                                    <td>
+                                        <span class="fw-semibold" x-text="item.nombre"></span>
+                                        <small class="text-muted d-block"
+                                               x-text="'Stock: ' + item.stockActual"></small>
+                                        <template x-if="item.tieneDescuento">
+                                            <small class="text-success d-block">
+                                                🏷️ Descuento aplicado
+                                                <span x-show="item.porcentajeDescuento"
+                                                      x-text="'(' + item.porcentajeDescuento + '%)'"></span>
+                                            </small>
+                                        </template>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="input-group input-group-sm justify-content-center">
+                                            <button @@click="decrementar(index)"
+                                                class="btn btn-outline-secondary">
+                                                −
+                                            </button>
+                                            <input type="number"
+                                                   x-model.number="item.cantidad"
+                                            @@change="recalcularItem(index)"
+                                                   min="1"
+                                                   :max="item.stockActual"
+                                                   class="form-control text-center"
+                                                   style="width:50px;" />
+                                            <button @@click="incrementar(index)"
+                                                class="btn btn-outline-secondary">
+                                                +
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td class="text-end" x-text="formatear(item.precioOriginal)"></td>
+                                    <td class="text-end">
+                                        <template x-if="item.tieneDescuento">
+                                            <small class="text-success d-block">
+                                                🏷️ Descuento aplicado
+                                                <span x-show="item.porcentajeDescuento"
+                                                      x-text="'(' + item.porcentajeDescuento + '%)'"></span>
+                                            </small>
+                                        </template>
+                                    </td>
+                                    <td x-text="formatear(item.montoItbis)"></td>
+                                    <td class="text-end fw-semibold"
+                                        x-text="formatear(item.precioUnitario * item.cantidad)"></td>
+                                    <td>
+                                        <button @@click="eliminarItem(index)"
+                                            class="btn btn-sm btn-outline-danger">
+                                            ✕
+                                        </button>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── COBRO ───────────────────────────────────────────────────────── -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">💳 Cobro</div>
+                <div class="card-body">
+
+                    <!-- Cliente seleccionado -->
+                    <div x-show="cliente" class="mb-3">
+                        <div class="d-flex align-items-center justify-content-between
+                                    p-2 bg-primary bg-opacity-10 rounded border border-primary-subtle">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="ti ti-user-check text-primary"></i>
+                                <div>
+                                    <span class="fw-semibold text-primary d-block"
+                                          x-text="cliente?.nombre"></span>
+                                    <small class="text-muted"
+                                           x-text="cliente?.rncCedula ?? cliente?.telefono"></small>
+                                </div>
+                            </div>
+                            <button @@click="quitarCliente()"
+                                    class="btn btn-sm btn-link text-danger p-0">
+                                <i class="ti ti-x"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="table table-sm mb-3">
+                        <tr>
+                            <td class="text-muted">Subtotal:</td>
+                            <td class="text-end fw-semibold" x-text="formatear(subtotal)"></td>
+                        </tr>
+                        <tr x-show="totalDescuentoProductos > 0">
+                            <td class="text-muted">🏷️ Desc. productos:</td>
+                            <td class="text-end text-success"
+                                x-text="'- ' + formatear(totalDescuentoProductos)"></td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">
+                                Descuento global:
+                                <input type="number"
+                                       x-model.number="descuentoGlobal"
+                                @@change="calcularTotales()"
+                                       min="0"
+                                       class="form-control form-control-sm d-inline-block ms-1"
+                                       style="width:80px;" />
+                            </td>
+                            <td class="text-end text-danger"
+                                x-text="'- ' + formatear(descuentoGlobal)"></td>
+                        </tr>
+                        <tr x-show="totalItbis > 0">
+                            <td class="text-muted">ITBIS (18%):</td>
+                            <td class="text-end text-info fw-semibold"
+                                x-text="formatear(totalItbis)"></td>
+                        </tr>
+                        <tr class="fw-bold fs-5">
+                            <td>Total:</td>
+                            <td class="text-end text-success" x-text="formatear(total)"></td>
+                        </tr>
+                    </table>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Método de pago</label>
+                        <div class="d-flex gap-2">
+                            <template x-for="metodo in metodos" :key="metodo.valor">
+                                <button @@click="metodoPago = metodo.valor; calcularCambio()"
+                                    :class="metodoPago === metodo.valor ? 'btn-dark' : 'btn-outline-secondary'"
+                                    class="btn btn-sm flex-fill"
+                                    x-text="metodo.label">
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div x-show="metodoPago === 'Efectivo' || metodoPago === 'Mixto'" class="mb-2">
+                        <label class="form-label">Monto en efectivo</label>
+                        <input type="number"
+                               x-model.number="montoEfectivo"
+                        @@input="calcularCambio()"
+                               min="0"
+                               class="form-control" />
+                    </div>
+
+                    <div x-show="metodoPago === 'Tarjeta' || metodoPago === 'Mixto'" class="mb-2">
+                        <label class="form-label small">Monto en tarjeta</label>
+                        <input type="number"
+                               x-model.number="montoTarjeta"
+                        @@input="calcularCambio()"
+                               min="0"
+                               :readonly="metodoPago === 'Tarjeta'"
+                               :class="metodoPago === 'Tarjeta' ? 'form-control bg-light text-muted' : 'form-control'" />
+                    </div>
+
+                    <div x-show="metodoPago === 'Transferencia'" class="mb-2">
+                        <label class="form-label small">Número de referencia</label>
+                        <input type="text"
+                               x-model="referenciaTransferencia"
+                               class="form-control"
+                               placeholder="Ej: REF-123456" />
+                    </div>
+
+                    <div x-show="metodoPago === 'Credito'" class="mb-2">
+                        <div x-show="!cliente" class="alert alert-warning py-2">
+                            ⚠️ Selecciona un cliente para venta a crédito.
+                        </div>
+                        <div x-show="cliente" class="alert alert-info py-2">
+                            Crédito disponible:
+                            <strong x-text="formatear(cliente?.creditoDisponible ?? 0)"></strong>
+                        </div>
+                    </div>
+
+                    <div x-show="cambio > 0" class="alert alert-success py-2 mb-3">
+                        💵 Cambio: <strong x-text="formatear(cambio)"></strong>
+                    </div>
+
+                    <div x-show="errorMensaje" class="alert alert-danger py-2 mb-3"
+                         x-text="errorMensaje"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">NCF <span class="text-muted">(opcional)</span></label>
+                        <input type="text"
+                               x-model="ncf"
+                               class="form-control"
+                               maxlength="19"
+                               placeholder="B0200000000" />
+                    </div>
+
+                    <button @@click="procesarVenta()"
+                        :disabled="!puedecobrar() || procesando"
+                        class="btn btn-success btn-lg w-100 fw-bold">
+                        <template x-if="!procesando">
+                            <span>✅ COBRAR <span x-text="formatear(total)"></span></span>
+                        </template>
+                        <template x-if="procesando">
+                            <span>
+                                <span class="spinner-border spinner-border-sm me-1"></span>
+                                Procesando...
+                            </span>
+                        </template>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/plugins/inputmask/inputmask.min.js"></script>
+    <script src="~/js/Views/Ventas/ValidarCajas.js" asp-append-version="true"></script>
+    <script src="~/js/Views/Ventas/GestionVentas.js" asp-append-version="true"></script>
+    <script src="~/js/Views/Ventas/MovimientosVentas.js" asp-append-version="true"></script>
+}

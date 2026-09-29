@@ -54,7 +54,7 @@ function carrito() {
             this.categoriaActiva = null;
             if (this.busqueda.length < 2) { this.resultados = []; return; }
 
-            const res = await fetch(`/Ventas/Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
+            const res = await fetch(`Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
             const productos = await res.json();
             //this.resultados = await res.json();
 
@@ -69,7 +69,7 @@ function carrito() {
 
         async buscarProductoPorCodigo() {
             if (!this.busqueda) return;
-            const res = await fetch(`/Ventas/Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
+            const res = await fetch(`Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
             const productos = await res.json();
             if (productos.length === 1 && productos[0].codigoBarras?.toLowerCase() === this.busqueda.toLowerCase()) {
                 this.agregarProducto(productos[0]);
@@ -83,7 +83,7 @@ function carrito() {
         async filtrarCategoria(categoriaId) {
             this.categoriaActiva = categoriaId;
             this.busqueda = '';
-            const res = await fetch(`/Ventas/Ventas/BuscarProductosVentas?categoriaId=${categoriaId}`);
+            const res = await fetch(`Ventas/BuscarProductosVentas?categoriaId=${categoriaId}`);
             this.resultados = await res.json();
         },
 
@@ -91,7 +91,7 @@ function carrito() {
         async buscarCliente() {
             this.clienteBuscado = false;
             if (this.busquedaCliente.length < 2) { this.resultadosCliente = []; return; }
-            const res = await fetch(`/Ventas/Ventas/BuscarCliente?param=${encodeURIComponent(this.busquedaCliente)}`);
+            const res = await fetch(`Ventas/BuscarCliente?param=${encodeURIComponent(this.busquedaCliente)}`);
             this.resultadosCliente = await res.json();
             this.clienteBuscado = true;
         },
@@ -162,7 +162,7 @@ function carrito() {
                 if (!confirmado) return;
             }
 
-            const data = await $.get(`/Ventas/Cotizaciones/ObtenerItemsParaVenta/${cotizacionId}`);
+            const data = await $.get(`Cotizaciones/ObtenerItemsParaVenta/${cotizacionId}`);
 
             if (!data.items.length) {
                 MensajeVentanaAdvertencia('Esta cotización no tiene productos.');
@@ -358,7 +358,7 @@ function carrito() {
             };
 
             try {
-                const res = await fetch('/Ventas/Ventas/ProcesarVenta', {
+                const res = await fetch('Ventas/ProcesarVenta', {
                     method: 'POST',
                     headers:
                     {
@@ -416,7 +416,7 @@ function carrito() {
                                 text: '📄 Ver Factura',
                                 btnClass: 'btn-outline-primary',
                                 action: function () {
-                                    window.open(`/Ventas/Ventas/VerFacturaVenta/${data.data.id}`, '_blank');
+                                    window.open(`Ventas/VerFacturaVenta/${data.data.id}`, '_blank');
                                     return false;
                                 }
                             },
@@ -424,7 +424,7 @@ function carrito() {
                                 text: '🖨️ Ticket',
                                 btnClass: 'btn-outline-secondary',
                                 action: function () {
-                                    const win = window.open(`/Ventas/Ventas/Ticket/${data.data.id}`, '_blank');
+                                    const win = window.open(`Ventas/Ticket/${data.data.id}`, '_blank');
                                     win.onload = () => {
                                         win.print();
                                     };
@@ -528,7 +528,7 @@ function obtenerResumen() {
         .html('<span class="spinner-border spinner-border-sm"></span>');
 
     $.ajax({
-        url: '/Ventas/Ventas/ObtenerResumen',
+        url: 'Ventas/ObtenerResumen',
         method: 'GET',
         dataType: 'json',
         success: function (res) {
@@ -823,7 +823,7 @@ function cerrarCaja(efectivoContado, efectivoEsperado, observaciones = null) {
         .text('Cerrando...');
 
     $.ajax({
-        url: '/Ventas/Ventas/CerrarCaja',
+        url: 'Ventas/CerrarCaja',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify({
@@ -939,7 +939,7 @@ async function abrirModalCotizaciones() {
         ...CONFIG_VENTAJQUERYCONFIRM_MD,
         content: function () {
             var self = this;
-            return $.get('/Ventas/Cotizaciones/AceptadasPorSucursal')
+            return $.get('Cotizaciones/AceptadasPorSucursal')
                 .done(function (data) {
                     todasLasCotizaciones = data;
                     self.setContent(renderizarContenidoCotizaciones(data));

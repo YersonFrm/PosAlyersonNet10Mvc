@@ -29,6 +29,7 @@ public class VentasRepositorio : BaseRepositorio, IVentasRepositorio
 
     public IQueryable<Venta> GetQueryable(Guid? sucursalId = null) =>
         _context.Ventas
+                .Include(x => x.DetalleVentas)
                 .Include(x => x.Cliente)
                 .Include(x => x.Caja)
                 .Include(x => x.Cajero)
@@ -50,6 +51,8 @@ public class VentasRepositorio : BaseRepositorio, IVentasRepositorio
 
     public async Task<Venta?> GetByIdAsync(Guid id) =>
         await _context.Ventas
+                      .Include(x => x.DetalleVentas)
+                            .ThenInclude(x => x.Producto)
                       .Include(x => x.Cliente)
                       .Include(x => x.Caja)
                       .Include(x => x.Cajero)

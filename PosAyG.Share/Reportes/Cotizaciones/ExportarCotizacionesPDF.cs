@@ -1,4 +1,5 @@
-﻿using PosAyG.Share.Ventas.Cotizaciones;
+﻿using PosAyG.Dominio.Entidades;
+using PosAyG.Share.Ventas.Cotizaciones;
 using PosAyG.Share.ViewsModels.Admin;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -40,8 +41,12 @@ public class ExportarCotizacionesPDF : IDocument
             {
                 row.ConstantItem(90).Column(c =>
                 {
-                    if (_sucursal?.LogoBase64 != null)
-                        c.Item().Width(80).Image(_sucursal.LogoBase64);
+                    var base64Limpio = _sucursal.LogoBase64.Contains(",")
+                        ? _sucursal.LogoBase64.Split(',')[1]
+                        : _sucursal.LogoBase64;
+
+                    var logoBytes = Convert.FromBase64String(base64Limpio);
+                    c.Item().Width(45).Image(logoBytes);
                 });
 
                 row.RelativeItem().Column(c =>

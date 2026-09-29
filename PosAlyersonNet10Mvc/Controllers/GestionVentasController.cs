@@ -44,6 +44,7 @@ public class GestionVentasController : BaseController
 
         return View();
     }
+    
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters,
                                            string? fechaDesde = null,
@@ -121,7 +122,10 @@ public class GestionVentasController : BaseController
             sucursalesIds = propia != null ? new List<Guid> { propia.Id } : new List<Guid>();
         }
 
-        var ventas = await _ventasServicio.GetAllQueryAsync(null, fechaDesde, fechaHasta, estado, metodoPago, sucursalesIds.First());
+        var ventas = await _ventasServicio.GetAllQueryAsync(null, fechaDesde, fechaHasta, estado, metodoPago,
+            esReporteMultiple 
+                ? null
+                : sucursalesIds.First());
 
         QuestPDF.Settings.License = LicenseType.Community;
         var pdf = new ExportarVentasPDF(ventas.Data, sucursales, fechaDesde, fechaHasta, esReporteMultiple).GeneratePdf();
@@ -132,7 +136,6 @@ public class GestionVentasController : BaseController
 
         return File(pdf, "application/pdf", nombreArchivo);
     }
-
 
     [HttpGet]
     public async Task<IActionResult> ExportarExcel(Guid id)
@@ -178,7 +181,10 @@ public class GestionVentasController : BaseController
             sucursalesIds = propia != null ? new List<Guid> { propia.Id } : new List<Guid>();
         }
 
-        var ventas = await _ventasServicio.GetAllQueryAsync(null, fechaDesde, fechaHasta, estado, metodoPago, sucursalesIds.First());
+        var ventas = await _ventasServicio.GetAllQueryAsync(null, fechaDesde, fechaHasta, estado, metodoPago, 
+            esReporteMultiple 
+            ? null
+            : sucursalesIds.First());
 
         // ── Nombre del archivo con filtros aplicados ───────────────────────────────
         var nombre = esReporteMultiple ? "Ventas-Todas-Sucursales" : $"Ventas";

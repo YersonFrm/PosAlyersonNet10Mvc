@@ -4,6 +4,7 @@ using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Request.Ventas;
+using PosAyG.Share.Reportes.Ventas;
 using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Movimientos;
 using PosAyG.Share.Ventas.Ventas;
@@ -127,7 +128,7 @@ public class VentasController : BaseController
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AbrirCaja(AbrirCajaViewModel viewmodel)
     {
-        return CustomResponse(await _ventas.OpenAsync(viewmodel));
+        return CustomResponse(await _ventas.OpenAsync(viewmodel.CajaId, viewmodel.FondoApertura));
     }
 
 
@@ -211,7 +212,7 @@ public class VentasController : BaseController
         ventas = ventas.Where(x => x.Fecha >= desde && x.Estado == VentasEstadoEnum.Completada);
 
         // Movimientos de caja del turno
-        var movimientos = await _cajas.MovimientosdeCajasPorId(caja.Id);
+        var movimientos = await _cajas.GetAllMovimientosAsync(cajaId: caja.Id);
         movimientos = movimientos.Where(x => x.Fecha >= desde);
 
         // Totales por método de pago
@@ -227,9 +228,9 @@ public class VentasController : BaseController
 
         var efectivoMixto = ventas.Where(x => x.MetodoPago == VentasMetodoPagoEnum.Mixto).Sum(x => x.MontoEfectivo);
 
-        var totalEntradas = movimientos.Where(x => x.Tipo == MovimientoCajaTipoEnum.Entrada).Sum(x => x.Monto);
+        var totalEntradas = movimientos.Where(x => x.Tipo == MovimientoCajaTipoEnum.Entrada.ToString()).Sum(x => x.Monto);
 
-        var totalSalidas = movimientos.Where(x => x.Tipo == MovimientoCajaTipoEnum.Salida).Sum(x => x.Monto);
+        var totalSalidas = movimientos.Where(x => x.Tipo == MovimientoCajaTipoEnum.Salida.ToString()).Sum(x => x.Monto);
 
         // Efectivo esperado = fondo + ventas efectivo + parte efectivo del mixto + entradas - salidas
         var efectivoEsperado = caja.FondoApertura + totalEfectivo + efectivoMixto + totalEntradas - totalSalidas;
@@ -266,7 +267,7 @@ public class VentasController : BaseController
         if (empresa == null) return NotFound();
 
         QuestPDF.Settings.License = LicenseType.Community;
-        var pdf = new FacturaVentaDocumento(venta, empresa!).GeneratePdf();
+        var pdf = new FacturaVenta(venta, empresa!).GeneratePdf();
         return File(pdf, "application/pdf");
     }
 
@@ -280,7 +281,7 @@ public class VentasController : BaseController
         if (empresa == null) return NotFound();
 
         QuestPDF.Settings.License = LicenseType.Community;
-        var pdf = new FacturaVentaDocumento(venta, empresa!).GeneratePdf();
+        var pdf = new FacturaVenta(venta, empresa!).GeneratePdf();
         return File(pdf, "application/pdf", $"Factura-{venta.Folio}.pdf");
     }
 

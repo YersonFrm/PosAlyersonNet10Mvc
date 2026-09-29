@@ -188,7 +188,7 @@ function mostrarModalMovimiento() {
 // ─── AJAX REGISTRAR ───────────────────────────────────────────────────────────
 function registrarMovimiento(tipo, monto, concepto) {
     $.ajax({
-        url: '/Ventas/Ventas/RegistrarMovimiento',
+        url: 'Ventas/RegistrarMovimiento',
         method: 'POST',
         contentType: 'application/json',
         data: JSON.stringify (
