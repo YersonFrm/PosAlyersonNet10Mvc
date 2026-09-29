@@ -12,6 +12,7 @@ using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys.Ventas;
 using PosAyG.Dominio.Request.Ventas;
 using PosAyG.Share.Ventas.Ventas;
+using PosAyG.Share.ViewsModels.Ventas.Ventas;
 
 namespace PosAyG.Aplicacion.Servicios;
 
@@ -72,6 +73,45 @@ public class VentasApp : BaseAplicacion, IVentasApp
 
     }
 
+    public async Task<IEnumerable<VentasViewModel>> GetAllAsync(
+                                                    string? fechaDesde = null,
+                                                    string? fechaHasta = null,
+                                                    string? estado = null,
+                                                    string? metodoPago = null,
+                                                    Guid? sucursalId = null,
+                                                    Guid? cajaId = null)
+    {
+        var query =  _ventasRepositorio.GetQueryable(sucursalId);
+
+        if (!string.IsNullOrEmpty(fechaDesde) && DateTime.TryParse(fechaDesde, out var desde))
+            query = query.Where(x => x.Fecha >= desde);
+
+        if (!string.IsNullOrEmpty(fechaHasta) && DateTime.TryParse(fechaHasta, out var hasta))
+            query = query.Where(x => x.Fecha <= hasta.AddDays(1).AddSeconds(-1));
+
+        if (!string.IsNullOrEmpty(estado) && Enum.TryParse<VentasEstadoEnum>(estado, out var estadoEnum))
+            query = query.Where(x => x.Estado == estadoEnum);
+
+        if (!string.IsNullOrEmpty(metodoPago) && Enum.TryParse<VentasMetodoPagoEnum>(metodoPago, out var metodoEnum))
+            query = query.Where(x => x.MetodoPago == metodoEnum);
+
+        if (sucursalId.HasValue)
+            query = query.Where(x => x.SucursalId == sucursalId.Value);
+
+        if (cajaId.HasValue)
+            query = query.Where(x => x.CajaId == cajaId.Value);
+
+        return await query.ProjectTo<VentasViewModel>(_mapper.ConfigurationProvider)
+                          .ToListAsync();
+
+    }
+
+    public async Task<VentasViewModel> GetById(Guid Id)
+    {
+        var entidad = await _ventasRepositorio.GetByIdAsync(Id);
+        return _mapper.Map<VentasViewModel>(entidad);
+    }
+
     public async Task<ResumenVentasViewModel> GetResumenAsync(string? fechaDesde = null,
                                                              string? fechaHasta = null,
                                                              string? estado = null,
@@ -109,7 +149,6 @@ public class VentasApp : BaseAplicacion, IVentasApp
         };
     }
 
-
     public async Task<IEnumerable<VentasQuerys>> GetAllAsync(Guid? sucursalId = null)
         => await _ventasRepositorio.GetQueryable()
                                    .ProjectTo<VentasQuerys>(_mapper.ConfigurationProvider)
@@ -121,9 +160,9 @@ public class VentasApp : BaseAplicacion, IVentasApp
         return _mapper.Map<VentasQuerys>(entidad);
     }
 
-    public async Task<IEnumerable<VentasQuerys>> GetVentasByClienteId(Guid Id)
+    public async Task<IEnumerable<VentasViewModel>> GetVentasByClienteId(Guid Id)
         => await _ventasRepositorio.GetByIdFunc(x => x.ClienteId == Id)
-                                    .ProjectTo<VentasQuerys>(_mapper.ConfigurationProvider)
+                                    .ProjectTo<VentasViewModel>(_mapper.ConfigurationProvider)
                                     .ToListAsync();
 
     public async Task<IEnumerable<VentasQuerys>> GetVentasByCajaId(Guid Id)

@@ -12,6 +12,7 @@ using PosAyG.Share.ViewsModels.Admin;
 using PosAyG.Share.ViewsModels.Admin.RolesViewModels;
 using PosAyG.Share.ViewsModels.Admin.UsuariosViewModels;
 using PosAyG.Share.ViewsModels.Inventario;
+using PosAyG.Share.ViewsModels.Ventas.Ventas;
 using PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._4.__ViewsModels;
 
 namespace PosAyG.Share.Extensiones;
@@ -142,6 +143,9 @@ public class ViewModelHaciaModel : Profile
 
         CreateMap<Caja, CajaSucursalViewModel>()
            .ReverseMap();
+
+        CreateMap<Venta, VentasViewModel>()
+         .ReverseMap();
 
         CreateMap<Caja, CajasAbiertasViewModel>()
             .ForMember(dest => dest.NombreCajero,

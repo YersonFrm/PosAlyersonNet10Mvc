@@ -49,7 +49,13 @@ public class VentasRepositorio : BaseRepositorio, IVentasRepositorio
                 .AsQueryable();
 
     public async Task<Venta?> GetByIdAsync(Guid id) =>
-        await _context.Ventas.FirstOrDefaultAsync(x => x.Id == id);
+        await _context.Ventas
+                      .Include(x => x.Cliente)
+                      .Include(x => x.Caja)
+                      .Include(x => x.Cajero)
+                      .Include(x => x.Sucursal)
+                      .AsSplitQuery()
+                      .FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<ValidationResult<ProcesarVentaResponse>> AddAsync(ProcesarVentaRequest request, Cotizaciones? cotizaciones = null)
     {
