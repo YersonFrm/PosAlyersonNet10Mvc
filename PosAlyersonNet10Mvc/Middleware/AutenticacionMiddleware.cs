@@ -28,8 +28,7 @@ public class AutenticacionMiddleware
         "/Usuarios/CerrarSession",
         "/Usuarios/MiPerfil",
         
-        //"/Ventas/Ventas",
-        
+        //"/Ventas/Ventas",       
 
         "/Home/SinSucursal",
         "/Home/Error",

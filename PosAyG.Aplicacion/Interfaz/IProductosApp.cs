@@ -9,7 +9,7 @@ namespace PosAyG.Aplicacion.Interfaz;
 public interface IProductosApp
 {
     Task<ValidationResult> AddAsync(ProductosViewModel viewModel);
-    Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentas(string param, Guid? categoriaId = null);
+    Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentasAsync(string param, Guid? categoriaId = null);
     Task<ValidationResult> DeleteProductoAsync(Guid id);
     Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleActiveAsync();
     Task<IEnumerable<ProductosViewModel>> GetAllProductoAsync();

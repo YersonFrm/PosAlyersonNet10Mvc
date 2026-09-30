@@ -48,7 +48,7 @@ function cargarDatos(callback) {
             renderizarGraficaDia(d.ventasPorDia, mes, anio);
             renderizarGraficaMetodos(d.ventasPorMetodo);
             renderizarUltimasVentas(d.ultimasVentas);
-            renderizarStockBajo(d.produc9tosBajoStock);
+            renderizarStockBajo(d.productosBajoStock);
             renderizarCajasAbiertas(d.cajasAbiertas);
         },
         complete: function () {

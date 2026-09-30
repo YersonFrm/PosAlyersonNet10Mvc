@@ -39,6 +39,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
         await _descuentosRepositorio.GetQueryable()
               .ProjectTo<DescuentosViewModel>(_mapper.ConfigurationProvider)
               .ToListAsync();
+
     public async Task<DtResult<DescuentosQuerys>> GetAllQueryAsync(DtParameters? dtParameters = null,
                                                                    string? fechaDesde = null,
                                                                    string? fechaHasta = null,
@@ -56,16 +57,19 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
 
         return queryFilter.AplicarFiltroGenerico(dtParameters);
     }
+
     public async Task<DescuentosViewModel?> GetByIdAsync(Guid id)
     {
         var entidad = await _descuentosRepositorio.GetByIdAsync(id);
         return _mapper.Map<DescuentosViewModel>(entidad);
     }
+
     public async Task<IEnumerable<DescuentosViewModel>> GetDescuentosActivos() =>
         await _descuentosRepositorio.GetQueryable()
-             .Where(x => x.Estado)
+             .Where(x => x.Estado && x.FechaExpiracion < DateTime.Today)
              .ProjectTo<DescuentosViewModel>(_mapper.ConfigurationProvider)
              .ToListAsync();    
+
     public async Task<ValidationResult> AddAsync(DescuentosViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
@@ -76,6 +80,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> AddMasivosAsync(DescuentoMasivoViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validatorMasivos, async (validar) =>
@@ -118,6 +123,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(DescuentosViewModel viewModel)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
@@ -137,6 +143,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> InactivateAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
@@ -157,6 +164,7 @@ public class DescuentosApp : BaseAplicacion, IDescuentosApp
                 validar.Errors.Add(error);
         });
     }
+
     public async Task<ValidationResult> DeleteAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>

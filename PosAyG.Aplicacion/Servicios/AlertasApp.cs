@@ -28,4 +28,10 @@ public class AlertasApp : BaseAplicacion, IAlertasApp
                                 string? url = null) =>
         await _alertasRepositorio.AddAlerta(tipo, mensaje, icono, color, url);
 
+    public async Task MarcarAlertaLeida(Guid Id) =>
+        await _alertasRepositorio.MarcarLeida(Id);
+
+    public async Task MarcarTodasAlertasLeidas() =>
+        await _alertasRepositorio.MarcarTodasLeidas();
+
 }

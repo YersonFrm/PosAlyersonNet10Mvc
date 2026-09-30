@@ -41,12 +41,15 @@ public class ExportarCotizacionesPDF : IDocument
             {
                 row.ConstantItem(90).Column(c =>
                 {
-                    var base64Limpio = _sucursal.LogoBase64.Contains(",")
+                    if (!string.IsNullOrEmpty(_sucursal?.LogoBase64))
+                    {
+                        var base64Limpio = _sucursal.LogoBase64.Contains(",")
                         ? _sucursal.LogoBase64.Split(',')[1]
                         : _sucursal.LogoBase64;
 
-                    var logoBytes = Convert.FromBase64String(base64Limpio);
-                    c.Item().Width(45).Image(logoBytes);
+                        var logoBytes = Convert.FromBase64String(base64Limpio);
+                        c.Item().Width(45).Image(logoBytes);
+                    }                                       
                 });
 
                 row.RelativeItem().Column(c =>

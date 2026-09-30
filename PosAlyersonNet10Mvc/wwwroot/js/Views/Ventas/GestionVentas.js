@@ -369,7 +369,6 @@ function carrito() {
                 });
 
                 const data = await res.json();
-
                 if (data.success)
                 {    
                     const cambio = data.cambio > 0
@@ -416,7 +415,7 @@ function carrito() {
                                 text: '📄 Ver Factura',
                                 btnClass: 'btn-outline-primary',
                                 action: function () {
-                                    window.open(`Ventas/VerFacturaVenta/${data.data.id}`, '_blank');
+                                    window.open(`/Ventas/VerFacturaVenta/${data.data.id}`, '_blank');
                                     return false;
                                 }
                             },
@@ -424,14 +423,15 @@ function carrito() {
                                 text: '🖨️ Ticket',
                                 btnClass: 'btn-outline-secondary',
                                 action: function () {
-                                    const win = window.open(`Ventas/Ticket/${data.data.id}`, '_blank');
+                                    const win = window.open(`/Ventas/Ticket/${data.data.id}`, '_blank');
                                     win.onload = () => {
                                         win.print();
                                     };
                                     return false;
                                 }
                             }
-                        }                    });
+                        }
+                    });
 
                 }
                 else

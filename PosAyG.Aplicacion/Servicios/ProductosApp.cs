@@ -101,7 +101,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
 
     #region PRODUCTOS_VENTAS
 
-    public async Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentas(string param, Guid? categoriaId = null)
+    public async Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentasAsync(string param, Guid? categoriaId = null)
     {
         var query = _productosSucursalesRepositorio.GetQueryable();
 

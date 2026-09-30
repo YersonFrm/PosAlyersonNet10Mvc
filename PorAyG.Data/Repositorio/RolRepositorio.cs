@@ -23,13 +23,18 @@ public class RolRepositorio : BaseRepositorio, IRolRepositorio
 
     public async Task<IQueryable<Roles>> GetQueryable() =>
         _roleManager.Roles.AsQueryable();
+
     public async Task<Roles?> GetByIdAsync(Guid id)
     {
         var entidad = await _roleManager.Roles.FirstOrDefaultAsync(x => x.Id == id);
         return entidad;
     }
+
     public async Task<IEnumerable<IdentityRoleClaim<Guid>>> GetRolesClaims(Guid rolId) =>
-        await _context.RoleClaims.ToListAsync();
+        await _context.RoleClaims
+        .Where(x => x.RoleId == rolId)
+        .ToListAsync();
+
     public async Task<ValidationResult> AddAsync(Roles entidad, List<ControllerAccionesRequest> modulos)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -78,6 +83,7 @@ public class RolRepositorio : BaseRepositorio, IRolRepositorio
             }
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(Roles entidad, List<ControllerAccionesRequest> modulos)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -132,6 +138,7 @@ public class RolRepositorio : BaseRepositorio, IRolRepositorio
         });
 
     }
+
     public async Task<ValidationResult> DesactivateAsync(Roles entidad)
     {
         return await EjecutarAsync(async (validacion) =>

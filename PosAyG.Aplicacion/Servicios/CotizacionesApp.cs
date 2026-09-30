@@ -45,7 +45,7 @@ public class CotizacionesApp : BaseAplicacion, ICotizacionesApp
 
     public async Task<IEnumerable<CotizacionesViewModel>> GetAllAceptadaBySucursalIdAsync(Guid sucursalId) =>
         await _cotizacionesRepositorio.GetQueryable()
-              .Where(x => x.SucursalId == sucursalId)
+              .Where(x => x.Estado == CotizacionesEstadoEnum.Aceptada)
               .ProjectTo<CotizacionesViewModel>(_mapper.ConfigurationProvider)
               .ToListAsync();
 

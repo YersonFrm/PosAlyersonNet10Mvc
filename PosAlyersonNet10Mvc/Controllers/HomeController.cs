@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using MySqlX.XDevAPI;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.Helpers;
 using PosAyG.Share.ViewsModels;
 using System.Diagnostics;
 
@@ -31,8 +34,25 @@ public class HomeController : BaseController
         _cajasApp = cajasApp;
     }
 
-    public IActionResult Index() => View();
+    public async Task<IActionResult> Index()
+    {
+        var esSuperAdmin = _sessionServicios.IsSuperAdmin;
+        var tienePermiso = _sessionServicios.PuedeGestionarSucursales;
 
+        // ← Select de sucursales solo si tiene permiso
+        if (esSuperAdmin || tienePermiso)
+        {
+            var sucursales = await _sucursalesApp.GetAllAsync(false);
+            ViewBag.Sucursales = sucursales.Select(s => new SelectListItem
+            {
+                Value = s.Id.ToString(),
+                Text = s.Nombre + (s.EsPrincipal ? " ⭐" : "")
+            });
+        }
+
+        ViewBag.MostrarSelectorSucursal = esSuperAdmin || tienePermiso;
+        return View();
+    }
     public IActionResult Privacy() => View();
 
     [HttpGet]

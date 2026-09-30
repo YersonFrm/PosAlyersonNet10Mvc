@@ -95,7 +95,7 @@ public class VentasController : BaseController
     public async Task<IActionResult> BuscarProductosVentas(string param, Guid? categoriaId = null)
     {
         if (string.IsNullOrWhiteSpace(param) && !categoriaId.HasValue) return Json(new List<object>());
-        var productos = await _productosServicios.BuscarProductosVentas(param, categoriaId);
+        var productos = await _productosServicios.BuscarProductosVentasAsync(param, categoriaId);
         return Json(productos);
     }
 

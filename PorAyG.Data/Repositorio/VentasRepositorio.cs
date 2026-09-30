@@ -63,6 +63,7 @@ public class VentasRepositorio : BaseRepositorio, IVentasRepositorio
     public async Task<ValidationResult<ProcesarVentaResponse>> AddAsync(ProcesarVentaRequest request, Cotizaciones? cotizaciones = null)
     {
         var response = new ProcesarVentaResponse();
+
         var resultado = await EjecutarAsync(async (validacion) =>
         {           
             using var transaction = await _context.Database.BeginTransactionAsync();

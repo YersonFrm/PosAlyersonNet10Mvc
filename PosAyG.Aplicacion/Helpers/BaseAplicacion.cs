@@ -63,6 +63,7 @@ public abstract class BaseAplicacion
     protected async Task<ValidationResult<T>> EjecutarAsync<T>(Func<ValidationResult<T>, Task> accion)
     {
         var resultado = new ValidationResult<T>();
+
         try
         {
             await accion(resultado);
@@ -76,6 +77,7 @@ public abstract class BaseAplicacion
             resultado.Errors.Add(new ValidationFailure("Error",
                 $"Ocurrió un error inesperado: {ex.Message}"));
         }
+
         return resultado;
     }
 

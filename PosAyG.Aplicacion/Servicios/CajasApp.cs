@@ -70,8 +70,9 @@ public class CajasApp : BaseAplicacion, ICajasApp
     {
         var query = _cajasRepositorio.GetQueryable(sucursalId);
         return await query
-              .ProjectTo<CajasAbiertasViewModel>(_mapper.ConfigurationProvider)
-              .ToListAsync();
+                .Where(x => x.Estado == CajasEstadoEnum.Abierta)
+                .ProjectTo<CajasAbiertasViewModel>(_mapper.ConfigurationProvider)              
+                .ToListAsync();
     }
 
     public async Task<IEnumerable<CortesCajas>> GetCortesCajasByCajaIdAsync(Guid cajaId)

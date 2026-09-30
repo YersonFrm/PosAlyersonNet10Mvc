@@ -11,4 +11,6 @@ public interface IAlertasRepositorio
                    string color = "warning",
                    string? url = null);
     Task<IEnumerable<Alerta>> GetAlertasNoLeidas();
+    Task MarcarLeida(Guid id);
+    Task MarcarTodasLeidas();
 }

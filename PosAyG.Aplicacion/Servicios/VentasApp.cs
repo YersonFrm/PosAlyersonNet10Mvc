@@ -257,8 +257,11 @@ public class VentasApp : BaseAplicacion, IVentasApp
                 if (validacion.IsValid)
                 {
                     var resultado = await _ventasRepositorio.AddAsync(request, cotizacion);
+
                     foreach (var error in resultado.Errors)
                         validacion.Errors.Add(error);
+
+                    validacion.Data = resultado.Data;
                 }
             }
         });

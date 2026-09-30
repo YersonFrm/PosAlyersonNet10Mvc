@@ -20,8 +20,6 @@ public class AlertasController : BaseController
     public async Task<IActionResult> ObtenerNoLeidas()
     {
         var alertas = await _alertas.GetAlertasNoLeidas();
-        var total = alertas.Count();
-
         var data = alertas.Select(a => new
         {
             a.Id,
@@ -31,22 +29,26 @@ public class AlertasController : BaseController
             a.Color,
             a.Url,
             fecha = a.FechaCreacion.ToString("dd/MM/yyyy HH:mm")
-        });
+        }).ToList();
 
-        return Json(new { exito = true, total, data });
+        return CustomResponse(new
+        {
+            total = data.Count,
+            alertas = data
+        });
     }
 
-    //[HttpPost, ValidateAntiForgeryToken]
-    //public async Task<IActionResult> MarcarLeida(Guid id)
-    //{
-    //    await _alertas.MarcarLeida(id);
-    //    return Json(new { exito = true });
-    //}
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarcarLeida(Guid id)
+    {
+        await _alertas.MarcarAlertaLeida(id);
+        return CustomResponse<object?>(null, "Alerta marcada como leída.");
+    }
 
-    //[HttpPost, ValidateAntiForgeryToken]
-    //public async Task<IActionResult> MarcarTodasLeidas()
-    //{
-    //    await _alertas.MarcarTodasLeidas();
-    //    return Json(new { exito = true });
-    //}
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarcarTodasLeidas()
+    {
+        await _alertas.MarcarTodasAlertasLeidas();
+        return CustomResponse<object?>(null, "Todas las alertas marcadas como leídas.");
+    }
 }
