@@ -1,8 +1,238 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Dashboard";
+    ViewData["breadcrumb"] = "DASHBOARD";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row mb-3 align-items-center">
+    <div class="col">
+        <h4 class="fw-bold mb-0">
+            <i class="ti ti-layout-dashboard me-2"></i>Panel Principal
+        </h4>
+    </div>
+    <div class="col-auto d-flex gap-2 align-items-center">
+
+        <input type="hidden" id="mostrarSucursal" value="@(ViewBag.MostrarSelectorSucursal == true ? "true" : "false")" />
+
+        <!-- ← Selector de sucursal solo si tiene permiso -->
+        @if (ViewBag.MostrarSelectorSucursal == true)
+        {
+            <select id="selectSucursal" class="form-select form-select-sm" style="width:200px;">
+                <option value="">🏢 Todas las sucursales</option>
+                @foreach (var s in ViewBag.Sucursales as IEnumerable<SelectListItem>
+                          ?? new List<SelectListItem>())
+                {
+                    <option value="@s.Value">@s.Text</option>
+                }
+            </select>
+        }
+
+        <select id="selectMes" class="form-select form-select-sm">
+            <option value="1">Enero</option>
+            <option value="2">Febrero</option>
+            <option value="3">Marzo</option>
+            <option value="4">Abril</option>
+            <option value="5">Mayo</option>
+            <option value="6">Junio</option>
+            <option value="7">Julio</option>
+            <option value="8">Agosto</option>
+            <option value="9">Septiembre</option>
+            <option value="10">Octubre</option>
+            <option value="11">Noviembre</option>
+            <option value="12">Diciembre</option>
+        </select>
+
+        <select id="selectAnio" class="form-select form-select-sm" style="width:90px;"></select>
+
+        <button id="btnActualizar"
+                class="btn btn-sm btn-primary ladda-button"
+                data-style="expand-right">
+            <span class="ladda-label">
+                <i class="ti ti-refresh"></i>
+            </span>
+        </button>
+    </div>
 </div>
+
+<!-- KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 bg-success bg-opacity-10 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Total Ventas</p>
+                        <h4 class="fw-bold text-success mb-0" id="kpiTotalVentas">—</h4>
+                    </div>
+                    <i class="ti ti-cash text-success" style="font-size:2rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-primary bg-opacity-10 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">N° de Ventas</p>
+                        <h4 class="fw-bold text-primary mb-0" id="kpiCantidadVentas">—</h4>
+                    </div>
+                    <i class="ti ti-shopping-cart text-primary" style="font-size:2rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-warning bg-opacity-10 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Total Descuentos</p>
+                        <h4 class="fw-bold text-warning mb-0" id="kpiTotalDescuentos">—</h4>
+                    </div>
+                    <i class="ti ti-discount text-warning" style="font-size:2rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 bg-danger bg-opacity-10 h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted small mb-1">Ventas Anuladas</p>
+                        <h4 class="fw-bold text-danger mb-0" id="kpiVentasAnuladas">—</h4>
+                    </div>
+                    <i class="ti ti-ban text-danger" style="font-size:2rem;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficas -->
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">
+                <i class="ti ti-chart-line me-1"></i>Ventas por día
+            </div>
+            <div class="card-body">
+                <canvas id="graficaVentasDia" height="100"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header fw-semibold">
+                <i class="ti ti-chart-donut me-1"></i>Métodos de pago
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="graficaMetodos"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tablas -->
+<div class="row g-3">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header fw-semibold">
+                <i class="ti ti-receipt me-1"></i>Últimas ventas
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Folio</th>
+                            <th>Cliente</th>
+                            <th>Método</th>
+                            <th class="text-end">Total</th>
+                            <th>Fecha</th>
+                            @if (ViewBag.MostrarSelectorSucursal == true)
+                            {
+                                <th>Sucursal</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody id="bodyUltimasVentas">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">
+                                Cargando...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="ti ti-alert-triangle me-1 text-warning"></i>Stock bajo
+                </span>
+                <span class="badge bg-danger" id="badgeStockBajo">0</span>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Producto</th>
+                            <th class="text-center">Stock</th>
+                            <th class="text-center">Mínimo</th>
+                            @if (ViewBag.MostrarSelectorSucursal == true)
+                            {
+                                <th>Sucursal</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody id="bodyStockBajo">
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-3">
+                                Cargando...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header fw-semibold">
+                <i class="ti ti-building-bank me-1"></i>Cajas abiertas
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Caja</th>
+                            <th>Cajero</th>
+                            <th>Fondo apertura</th>
+                            <th>Apertura</th>
+                            @if (ViewBag.MostrarSelectorSucursal == true)
+                            {
+                                <th>Sucursal</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody id="bodyCajasAbiertas">
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">
+                                Cargando...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/Views/Home/Index.js" asp-append-version="true"></script>
+}

@@ -41,14 +41,14 @@ function cargarDatos(callback) {
         method: 'GET',
         data: { mes, anio, sucursalId },
         success: function (res) {
-            if (!res.exito) return;
+            if (!res.success) return;
             const d = res.data;
 
             renderizarKpis(d);
             renderizarGraficaDia(d.ventasPorDia, mes, anio);
             renderizarGraficaMetodos(d.ventasPorMetodo);
             renderizarUltimasVentas(d.ultimasVentas);
-            renderizarStockBajo(d.productosBajoStock);
+            renderizarStockBajo(d.produc9tosBajoStock);
             renderizarCajasAbiertas(d.cajasAbiertas);
         },
         complete: function () {

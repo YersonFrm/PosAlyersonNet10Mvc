@@ -11,6 +11,8 @@ public class VentasViewModel
     public Guid CajeroId { get; set; } //USUARIOID
     public Guid? ClienteId { get; set; }
     public Guid SucursalId { get; set; }
+    public string? NombreCliente { get; set; }
+    public string? NombreSucursal { get; set; }
     public decimal SubTotal { get; set; }
     public decimal Descuento { get; set; }
     public decimal Impuesto { get; set; }
@@ -22,7 +24,5 @@ public class VentasViewModel
     public DateTime Fecha { get; set; }
     public string? Motivo { get; set; }
     public string? NCF { get; set; }
-
     public ICollection<DetallesVentasQuerys>? DetalleVentas { get; set; }
-
 }

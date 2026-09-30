@@ -104,11 +104,11 @@ public class VentasController : BaseController
     public async Task<IActionResult> BuscarCliente(string param)
     {
         if (string.IsNullOrWhiteSpace(param))
-            return Json(new List<ClientesViewModel>());
+            return CustomResponse(new List<ClientesViewModel>());
 
         var clientes = await _clientes.GetAllAsync();
 
-        clientes = clientes.Where(x => x.Nombre.ToLower().Contains(param.ToLower())
+        var resultado = clientes.Where(x => x.Nombre.ToLower().Contains(param.ToLower())
                      || x.RncCedula.Contains(param)
                      || x.Telefono.Contains(param))
             .Select(x => new ClientesViewModel
@@ -121,7 +121,7 @@ public class VentasController : BaseController
                 SaldoDeuda = x.SaldoDeuda
             }).Take(5);
 
-        return Json(clientes);
+        return CustomResponse(resultado);
     }
 
     [HttpPost]
@@ -138,29 +138,20 @@ public class VentasController : BaseController
         var cajaId = _session.ObtenerCajaId();
 
         if (cajaId == Guid.Empty)
-            return Json(
-                new
-                {
-                    estado = "sin_caja"
-                });
+            return CustomResponse(new { estado = "sin_caja" });
 
         var caja = await _cajas.GetByIdAsync(cajaId);
 
         if (caja == null)
-            return Json(
-                new
-                {
-                    estado = "sin_caja"
-                });
+            return CustomResponse(new { estado = "sin_caja" });
 
-        return Json(new
+        return CustomResponse(new
         {
-            estado = caja.Estado.ToString().ToLower(),  // "abierta" | "cerrada" | "suspendida"
+            estado = caja.Estado.ToString().ToLower(),
             cajaId = caja.Id,
             nombreCaja = caja.Nombre
         });
     }
-
 
     // ─── VISTA CIERRE DE CAJA ─────────────────────────────────────────────────────
     [HttpGet]
@@ -187,15 +178,15 @@ public class VentasController : BaseController
         var cajaIdClaim = _session.ObtenerCajaId();
 
         if (cajaIdClaim == Guid.Empty)
-            return Json(new { exito = false, mensaje = "No tienes caja asignada." });
+            return CustomResponseError("No tienes caja asignada.");
 
         var caja = await _cajas.GetByIdAsync(cajaIdClaim);
 
         if (caja == null)
-            return Json(new { exito = false, mensaje = "Caja no encontrada." });
+            return CustomResponseError("Caja no encontrada.");
 
         if (caja.Estado != CajasEstadoEnum.Abierta)
-            return Json(new { exito = false, mensaje = "La caja no está abierta." });
+            return CustomResponseError("La caja no está abierta.");
 
         // Obtener fecha del último corte de esta caja
         var CortesPorId = await _cajas.GetCortesCajasByCajaIdAsync(cajaIdClaim);
@@ -253,9 +244,8 @@ public class VentasController : BaseController
             EfectivoEsperado = efectivoEsperado
         };
 
-        return Json(new { exito = true, data = resumen });
+        return CustomResponse(resumen);
     }
-
     // ── Factura carta PDF ─────────────────────────────────────────────────────────
     [HttpGet]
     public async Task<IActionResult> VerFacturaVenta(Guid id)

@@ -145,6 +145,27 @@ public class ViewModelHaciaModel : Profile
            .ReverseMap();
 
         CreateMap<Venta, VentasViewModel>()
+             .ForMember(dest => dest.CajaId,
+                opt => opt.MapFrom(db => db.Caja.Id))
+            //.ForMember(dest => dest.NombreCaja,
+            //    opt => opt.MapFrom(db => db.Caja.Nombre))
+            .ForMember(dest => dest.NombreSucursal,
+                opt => opt.MapFrom(db => db.Sucursal.Nombre ?? "SIN SUCURSAL"))
+            //.ForMember(dest => dest.NombreUsuario,
+            //    opt => opt.MapFrom(db => db.Cajero.NombreCompleto))
+            .ForMember(dest => dest.NombreCliente,
+                opt => opt.MapFrom(db => db.Cliente != null ? db.Cliente.Nombre : null))
+            //.ForMember(dest => dest.Cantidad,
+            //    opt => opt.MapFrom(db => db.DetalleVentas.Count()))
+            //.ForMember(dest => dest.RncCedulaCliente,
+            //    opt => opt.MapFrom(db => db.Cliente != null ? db.Cliente.RncCedula : null))
+            .ForMember(dest => dest.MetodoPago,
+                opt => opt.MapFrom(db => db.MetodoPago))
+            //.ForMember(dest => dest.Estado,
+            //    opt => opt.MapFrom(db => db.Estado.ToString()))
+            //.ForMember(dest => dest.Cambio,
+            //    opt => opt.MapFrom(db => db.MontoEfectivo > 0
+            //        ? Math.Max(0, db.MontoEfectivo - db.Total) : 0))
          .ReverseMap();
 
         CreateMap<Caja, CajasAbiertasViewModel>()
