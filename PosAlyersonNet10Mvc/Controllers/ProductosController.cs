@@ -112,7 +112,15 @@ public class ProductosController : BaseController
             if (viewmodel == null)
             {
                 return NotFound(new { mensaje = "El producto no existe o fue eliminado." });
-            }           
+            }
+
+            if (viewmodel.Imagenes.Any())
+            {
+                viewmodel.Imagenes.ForEach(url =>
+                {
+                    url.UrlCompleta = $"/Imagen/{url.RutaRelativa}";
+                });
+            }
         }
 
         viewmodel.ListaSucursales = misSucursales.ToList();
@@ -215,8 +223,12 @@ public class ProductosController : BaseController
 
 
     [HttpDelete, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(Guid Id)
-        => CustomResponse(await _productosServicio.DeleteProductoAsync(Id));
+    public async Task<IActionResult> Eliminar(Guid Id) => 
+        CustomResponse(await _productosServicio.DeleteProductoAsync(Id));
+
+    [HttpDelete, ValidateAntiForgeryToken]
+    public async Task<IActionResult> EliminarImagen(Guid Id) => 
+        CustomResponse(await _productosServicio.DeleteProductoImagenesAsync(Id));
 
 
     [HttpGet]

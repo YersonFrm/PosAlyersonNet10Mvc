@@ -210,9 +210,6 @@ $(document).on("click", "#btnGuardar_productos", async function (e) {
     }
 });
 
-
-
-
 $(document).on("click", "#btnCancelar_productos", function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -546,6 +543,22 @@ function actualizarBadgeSucursales() {
 // FILEPOND — Imágenes del producto
 // ══════════════════════════════════════════════════════════════════════════
 
+$(document).on('click', '.btnEliminarImagen', async function () {
+    const imagenId = $(this).data('imagen-id');
+    const confirmado = await MensajeEliminar();
+    if (!confirmado) return;
+
+    $.post('/Productos/EliminarImagen', { id: imagenId }, function (data) {
+        if (data.success) {
+            mensajeOk(data.mensaje);
+            $(`[data-imagen-id="${imagenId}"]`).remove();
+            // ← recalcular maxFiles disponible de FilePond si quieres que se actualice en vivo
+        } else
+        {
+            MensajeVentanaAdvertencia(data.mensaje);
+        }
+    });
+});
 
 FilePond.registerPlugin(
     FilePondPluginFileValidateType,

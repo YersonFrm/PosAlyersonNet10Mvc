@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.FileProviders;
 using PorAyG.Data.Extensiones;
 using PosAlyersonNet10Mvc.Extensiones;
 using PosAlyersonNet10Mvc.Helpers;
@@ -59,6 +60,7 @@ app.UseMigrationsEndPoint();
 app.MapHub<NotificacionHub>("/hubs/notificacion");
 
 
+
 // ── Pipeline DESPUÉS de builder.Build() ───────────────────────────────────
 if (app.Environment.IsDevelopment())
 {
@@ -71,6 +73,12 @@ else
 }
 
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(builder.Configuration["ArchivosConfig:RutaBase"]!),
+    RequestPath = "/Imagen"
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();

@@ -20,7 +20,7 @@ public class ProductosImagenesRepositorio : BaseValidationRepositorio, IProducto
                     .OrderBy(x => x.Orden)
                     .AsQueryable();
 
-    public async Task<ProductoImagenes?> GetById(Guid Id) =>
+    public async Task<ProductoImagenes?> GetByIdAsync(Guid Id) =>
         await _context.ProductoImagenes
                       .FindAsync(Id);
 

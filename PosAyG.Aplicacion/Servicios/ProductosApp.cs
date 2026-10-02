@@ -195,7 +195,28 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
          await _productoImagenesRepositorio.GetAllAsync()
                                            .Where(x => x.ProductoId == productoId)
                                            .CountAsync();
-    
+
+    public async Task<ValidationResult> DeleteProductoImagenesAsync(Guid id)
+    {
+        return await EjecutarAsync(async (validar) =>
+        {
+            if (id == Guid.Empty)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
+                return;
+            }
+            var entidad = await _productoImagenesRepositorio.GetByIdAsync(id);
+            if (entidad == null)
+            {
+                validar.Errors.Add(new ValidationFailure("Producto", "El registro no existe."));
+                return;
+            }
+            var resultado = await _productoImagenesRepositorio.DeleteAsync(entidad);
+            foreach (var error in resultado.Errors)
+                validar.Errors.Add(error);
+        });
+    }
+
 
     #endregion
 

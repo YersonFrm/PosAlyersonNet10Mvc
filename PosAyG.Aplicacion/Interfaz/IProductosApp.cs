@@ -24,4 +24,5 @@ public interface IProductosApp
     Task<ProductoSucursalesViewModel?> GetProductoSucursaleByProductoSucursalId(Guid Id);
     Task<ProductoSucursalesViewModel?> GetProductoSucursaleById(Guid Id);
     Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosSucursaleBySucursalId(Guid? Id = null);
+    Task<ValidationResult> DeleteProductoImagenesAsync(Guid id);
 }
