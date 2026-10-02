@@ -29,6 +29,10 @@ public class ViewModelHaciaModel : Profile
             .ForMember(dest => dest.NombreProveedor, opt => opt.MapFrom(db => db.Proveedor.RazonSocial))
             .ForMember(dest => dest.CategoriaPadreId, opt => opt.MapFrom(db => db.Categoria.PadreId));
 
+        CreateMap<ProductoImagenes, ProductoImagenViewModel>()
+            .ReverseMap();
+
+
         CreateMap<ProductosViewModel, Productos>()
             .ForMember(dest => dest.ProductoSucursales, opt => opt.Ignore());
 

@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace PorAyG.Data.Repositorio;
 
-public class ProveedorRepositorio : BaseRepositorio, IProveedorRepositorio
+public class ProveedorRepositorio : BaseValidationRepositorio, IProveedorRepositorio
 {
     private readonly ApplicationDbContext _context;
 

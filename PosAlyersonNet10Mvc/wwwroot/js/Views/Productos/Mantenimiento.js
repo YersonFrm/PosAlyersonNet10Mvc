@@ -164,15 +164,54 @@ $(document).ready(function () {
 // ══════════════════════════════════════════════════════════════════════════
 // GUARDAR / CANCELAR
 // ══════════════════════════════════════════════════════════════════════════
-$(document).on("click", "#btnGuardar_productos", function (e) {
+$(document).on("click", "#btnGuardar_productos", async function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    window['btnGuardar_productos'].start();
-    GuardarProductos()
-        .then(() => window['btnGuardar_productos'].stop())
-        .catch(() => window['btnGuardar_productos'].stop());
+    const imagenesNuevas = pondImagenes.getFiles().map(f => f.file);
+
+    if (imagenesNuevas.length > 5) {
+        MensajeVentanaAdvertencia('Máximo 5 imágenes permitidas.');
+        return;
+    }
+
+    btnGuardar_productos.start();
+    try {
+
+        const sucursales = [];
+        $('input[name$=".SucursalId"]').each(function () {
+            const sucursalId = $(this).val();
+            if (!sucursalId || sucursalId === '00000000-0000-0000-0000-000000000000') return;
+
+            sucursales.push({
+                sucursalId: sucursalId,
+                id: $(`input[name="SucursalesProducto[${sucursalId}].Id"]`).val() || '00000000-0000-0000-0000-000000000000',
+                stockActual: parseInt($(`input[name="SucursalesProducto[${sucursalId}].StockActual"]`).val()) || 0,
+                stockMinimo: parseInt($(`input[name="SucursalesProducto[${sucursalId}].StockMinimo"]`).val()) || 0,
+                estado: $(`input[name="SucursalesProducto[${sucursalId}].Estado"]`).is(':checked')
+            });
+        });
+
+        $('#sucursalesJson').val(JSON.stringify(sucursales));
+
+        await procesarGuardadoConImagenes(
+            '#FormMantenimiento-Productos',
+            '/Productos/Mantenimiento/',
+            vistaProductos,
+            imagenesNuevas
+        );
+    }
+    catch (e)
+    {
+    }
+    finally
+    {
+        btnGuardar_productos.stop();
+    }
 });
+
+
+
 
 $(document).on("click", "#btnCancelar_productos", function (e) {
     e.preventDefault();
@@ -197,6 +236,23 @@ async function GuardarProductos() {
     });
 
     $('#sucursalesJson').val(JSON.stringify(sucursales));
+
+    btnGuardar_categorias.start();
+
+    try {
+        await procesarGuardado(
+            '#FormMantenimiento-Categorias', //ID DEL FORMULARIO
+            '/Categorias/Mantenimiento/',    // URL DEL CONTROLADOR
+            vistaCategorias                  // OBJETO DE LA VISTA ACTUAL, SE USA PARA CERRARLA DESDE LA FUNCION GuardarEntidad(
+        );
+        // Si llega aquí, todo salió bien
+    } catch (error) {
+        // El error ya fue notificado en la función procesarGuardado, 
+        // aquí solo detenemos procesos de UI si es necesario.
+    } finally {
+        btnGuardar_categorias.stop();
+    }
+
 
     $.validator.unobtrusive.parse($('#FormMantenimiento-Productos'));
     var frmValidation = $('#FormMantenimiento-Productos').valid();
@@ -244,6 +300,7 @@ $(document).on('paste', '#CodigoBarras', function (e) {
 
 $(document).on('blur', '#CodigoBarras', function () {
     const codigo = $(this).val().trim();
+
     if (!codigo) return;
 
     if (codigo.length !== 13) {
@@ -484,3 +541,29 @@ function actualizarBadgeSucursales() {
     const total = $('.chkSucursalProducto:checked').length;
     $('#badgeSucursalesProducto').text(total);
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// FILEPOND — Imágenes del producto
+// ══════════════════════════════════════════════════════════════════════════
+
+
+FilePond.registerPlugin(
+    FilePondPluginFileValidateType,
+    FilePondPluginFileValidateSize,
+    FilePondPluginImagePreview
+);
+
+var pondImagenes = FilePond.create(document.getElementById('inputImagenes'), {
+    allowMultiple: true,
+    maxFiles: maxDisponible,
+    allowReorder: true,
+    acceptedFileTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    maxFileSize: '5MB',
+    labelIdle: maxDisponible > 0
+        ? 'Arrastra tus imágenes o <span class="filepond--label-action">Busca</span>'
+        : 'Ya tienes el máximo de 5 imágenes',
+    disabled: maxDisponible === 0,
+    instantUpload: false,
+    allowProcess: false,
+    credits: false
+});

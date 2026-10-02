@@ -7,7 +7,7 @@ using PosAyG.Dominio.Enums;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class AlertasApp : BaseAplicacion, IAlertasApp
+public class AlertasApp : BaseValidationAplicacion, IAlertasApp
 {
     private readonly IMapper _mapper;
     private readonly IAlertasRepositorio _alertasRepositorio;

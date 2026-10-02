@@ -17,7 +17,7 @@ using PosAyG.Share.Ventas.Movimientos;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class CajasApp : BaseAplicacion, ICajasApp
+public class CajasApp : BaseValidationAplicacion, ICajasApp
 {
     private readonly ICajasRepositorio _cajasRepositorio;
     private readonly IMovimientosCajasRepositorio _movimientosCajasRepositorio;

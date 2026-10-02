@@ -12,7 +12,7 @@ using PosAyG.Share.ViewsModels;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class ClientesApp : BaseAplicacion, IClienteApp
+public class ClientesApp : BaseValidationAplicacion, IClienteApp
 {
     private readonly IClienteRepositorio _clienteRepositorio;
     private readonly IMapper _mapper;

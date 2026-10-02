@@ -97,12 +97,13 @@ public class ProductosController : BaseController
         var viewmodel = new ProductosViewModel()
         {
             Nombre = param,
-            CodigoBarras = GenerarEAN13(),
-            CodigoBarrasImagen = GenerarBytes(GenerarEAN13()),
+            CodigoBarras = GenerarEAN13(),            
             Itbis = miSucursalPrinicipal?.CobrarItbis == true ? miSucursalPrinicipal.PorcentajeItbis : 0,
             //ListaSucursales = sucursales.ToList(),
             SucursalesProducto = new List<ProductoSucursalesViewModel>()
         };
+
+        viewmodel.CodigoBarrasImagen = GenerarBytes(viewmodel.CodigoBarras);
 
         if (Id != Guid.Empty)
         {
@@ -142,7 +143,7 @@ public class ProductosController : BaseController
 
 
     [HttpPost, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Mantenimiento(ProductosViewModel viewmodel)
+    public async Task<IActionResult> Mantenimiento(ProductosViewModel viewmodel, List<IFormFile>? ImagenesNuevas)
     {
         // ← Filtrar solo las sucursales marcadas
         var sucursalesJson = Request.Form["sucursalesJson"].ToString();
@@ -159,7 +160,7 @@ public class ProductosController : BaseController
 
         if (viewmodel.Id == Guid.Empty)
         {
-            var resultado = await _productosServicio.AddAsync(viewmodel);
+            var resultado = await _productosServicio.AddAsync(viewmodel, ImagenesNuevas);
 
             if (resultado.IsValid)
             {
@@ -180,8 +181,7 @@ public class ProductosController : BaseController
                 return CustomResponse(resultado);
             }
         }
-
-        return CustomResponse(await _productosServicio.UpdateAsync(viewmodel));
+        return CustomResponse(await _productosServicio.UpdateAsync(viewmodel, ImagenesNuevas));
     }
 
 

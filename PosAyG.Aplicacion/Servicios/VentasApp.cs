@@ -16,7 +16,7 @@ using PosAyG.Share.ViewsModels.Ventas.Ventas;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class VentasApp : BaseAplicacion, IVentasApp
+public class VentasApp : BaseValidationAplicacion, IVentasApp
 {
 
     private readonly IVentasRepositorio _ventasRepositorio;

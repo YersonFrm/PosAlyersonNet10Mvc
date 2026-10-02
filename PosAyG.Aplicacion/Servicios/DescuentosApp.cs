@@ -14,7 +14,7 @@ using PosAyG.Share.Ventas.Ventas;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class DescuentosApp : BaseAplicacion, IDescuentosApp
+public class DescuentosApp : BaseValidationAplicacion, IDescuentosApp
 {
     private readonly IDescuentosRepositorio _descuentosRepositorio;
     private readonly IProductosSucursalesRepositorio _productosSucursalesRepositorio;

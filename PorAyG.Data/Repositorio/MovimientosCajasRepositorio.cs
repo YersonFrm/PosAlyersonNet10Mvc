@@ -8,7 +8,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class MovimientosCajasRepositorio : BaseRepositorio, IMovimientosCajasRepositorio
+public class MovimientosCajasRepositorio : BaseValidationRepositorio, IMovimientosCajasRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;

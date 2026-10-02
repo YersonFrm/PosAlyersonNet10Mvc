@@ -7,7 +7,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class CategoriaRepositorio : BaseRepositorio, ICategoriaRepositorio
+public class CategoriaRepositorio : BaseValidationRepositorio, ICategoriaRepositorio
 {
     private readonly ApplicationDbContext _context;
 

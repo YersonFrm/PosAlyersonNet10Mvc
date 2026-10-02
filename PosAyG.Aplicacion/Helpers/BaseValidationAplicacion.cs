@@ -4,7 +4,7 @@ using PosAyG.Dominio.Helpers;
 
 namespace PosAyG.Aplicacion.Helpers;
 
-public abstract class BaseAplicacion
+public abstract class BaseValidationAplicacion
 {
 
     // Con validación — para Add y Update

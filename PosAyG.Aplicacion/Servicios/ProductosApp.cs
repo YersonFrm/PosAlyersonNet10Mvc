@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using FluentValidation;
 using FluentValidation.Results;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using PosAyG.Aplicacion.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
@@ -15,25 +16,33 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class ProductosApp : BaseAplicacion, IProductosApp
+public class ProductosApp : BaseValidationAplicacion, IProductosApp
 {
-    private readonly IProductosSucursalesRepositorio _productoRepositorio;
+    private readonly IProductosRepositorio _productoRepositorio;
+    private readonly IProductoImagenesRepositorio _productoImagenesRepositorio;
     private readonly IProductosSucursalesRepositorio _productosSucursalesRepositorio;
+    private readonly IArchivoServicios _archivoServicios;
     private readonly IDescuentosApp _descuentosApp;
     private readonly IMapper _mapper;
     private readonly IValidator<ProductosViewModel> _validator;
+    private const int MAX_IMAGENES = 5;
+    private const string ENTIDAD_IMAGENES = "Productos";
 
-    public ProductosApp(IProductosSucursalesRepositorio productoRepositorio,
+    public ProductosApp(IProductosRepositorio productoRepositorio,
                         IDescuentosApp descuentosApp,
                         IMapper mapper,
                         IValidator<ProductosViewModel> validator,
-                        IProductosSucursalesRepositorio productosSucursalesRepositorio)
+                        IProductosSucursalesRepositorio productosSucursalesRepositorio,
+                        IProductoImagenesRepositorio productoImagenesRepositorio,
+                        IArchivoServicios archivoServicios)
     {
         _productoRepositorio = productoRepositorio;
         _descuentosApp = descuentosApp;
         _mapper = mapper;
         _validator = validator;
         _productosSucursalesRepositorio = productosSucursalesRepositorio;
+        _productoImagenesRepositorio = productoImagenesRepositorio;
+        _archivoServicios = archivoServicios;
     }
 
     #region PRODUCTOS
@@ -158,29 +167,103 @@ public class ProductosApp : BaseAplicacion, IProductosApp
 
     #endregion
 
+    #region PRODUCTOS_IMAGENES
+
+    private async Task AddProductoImagenesAsync(Guid productoId,
+                                                List<IFormFile> imagenes,
+                                                int ordenInicial)
+    {
+        for (int i = 0; i < imagenes.Count; i++)
+        {
+            var resultadoArchivo = await _archivoServicios.AddAsync(imagenes[i], ENTIDAD_IMAGENES, productoId);
+
+            if (!resultadoArchivo.IsValid)
+                continue; // ← si una imagen falla, se omite esa (no tumba las demás)
+
+            await _productoImagenesRepositorio.AddAsync(new ProductoImagenes
+            {
+                Id = Guid.NewGuid(),
+                ProductoId = productoId,
+                RutaRelativa = resultadoArchivo.Data!,
+                Orden = ordenInicial + i,
+                CreadoEn = DateTime.Now
+            });
+        }
+    }
+
+    private async Task<int> CountProductoImagenAsyncByProductoId(Guid productoId) =>    
+         await _productoImagenesRepositorio.GetAllAsync()
+                                           .Where(x => x.ProductoId == productoId)
+                                           .CountAsync();
+    
+
+    #endregion
+
 
     //GLOBAL PRODUCTO/PRODUCTOSUCURSAL
-    public async Task<ValidationResult> AddAsync(ProductosViewModel viewModel)
+    public async Task<ValidationResult> AddAsync(ProductosViewModel viewModel, List<IFormFile>? imagenesNuevas)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
             var entidad = _mapper.Map<Productos>(viewModel);
+
+            entidad.ProductoSucursales = _mapper.Map(
+                viewModel.SucursalesProducto!.Where(x => x.Estado), 
+                entidad.ProductoSucursales);
+
+            imagenesNuevas ??= new List<IFormFile>();
+
+            // ← Producto nuevo: 0 existentes + nuevas no puede superar el máximo
+            if (imagenesNuevas.Count > MAX_IMAGENES)
+            {
+                validar.Errors.Add(new ValidationFailure("Imagenes",
+                    $"No puede subir más de {MAX_IMAGENES} imágenes."));
+                return;
+            }
+
             var resultado = await _productosSucursalesRepositorio.AddAsync(entidad);
+            
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
+
+            if (validar.IsValid && imagenesNuevas.Any())
+            {
+                await AddProductoImagenesAsync(resultado.Data, imagenesNuevas, 0);
+            }
         });
     }
 
-    public async Task<ValidationResult> UpdateAsync(ProductosViewModel viewModel)
+    public async Task<ValidationResult> UpdateAsync(ProductosViewModel viewModel, List<IFormFile>? imagenesNuevas)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
+
+            imagenesNuevas ??= new List<IFormFile>();
+
+            var cantidadExistente = await CountProductoImagenAsyncByProductoId(viewModel.Id);
+
+            // ← Validación dura: existentes + nuevas no puede superar el máximo
+            if (cantidadExistente + imagenesNuevas.Count > MAX_IMAGENES)
+            {
+                validar.Errors.Add(new ValidationFailure("Imagenes",
+                    $"El producto ya tiene {cantidadExistente} imagen(es). " +
+                    $"Puede agregar máximo {MAX_IMAGENES - cantidadExistente} más."));
+                return;
+            }
+
+
             var entidad = _mapper.Map<Productos>(viewModel);
             entidad.ProductoSucursales = _mapper.Map<List<ProductoSucursales>>(viewModel.SucursalesProducto);
 
             var resultado = await _productosSucursalesRepositorio.UpdateAsync(entidad);
+
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
+
+            if (resultado.IsValid)
+            {
+
+            }
         });
     }
         
@@ -193,13 +276,13 @@ public class ProductosApp : BaseAplicacion, IProductosApp
                 validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
                 return;
             }
-            var entidad = await _productoRepositorio.GetByIdAsync(id);
+            var entidad = await _productosSucursalesRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El registro no existe."));
                 return;
             }
-            var resultado = await _productoRepositorio.InactivateAsync(entidad);
+            var resultado = await _productosSucursalesRepositorio.InactivateAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
@@ -214,13 +297,13 @@ public class ProductosApp : BaseAplicacion, IProductosApp
                 validar.Errors.Add(new ValidationFailure("Producto", "El id no puede ser nulo."));
                 return;
             }
-            var entidad = await _productoRepositorio.GetByIdAsync(id);
+            var entidad = await _productosSucursalesRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El registro no existe."));
                 return;
             }
-            var resultado = await _productoRepositorio.DeleteAsync(entidad);
+            var resultado = await _productosSucursalesRepositorio.DeleteAsync(entidad);
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
@@ -238,7 +321,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
             var entidad = await _productoRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El registro no existe."));
                 return;
             }
             var resultado = await _productoRepositorio.InactivateAsync(entidad);
@@ -259,7 +342,7 @@ public class ProductosApp : BaseAplicacion, IProductosApp
             var entidad = await _productoRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Producto", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Producto", "El registro no existe."));
                 return;
             }
             var resultado = await _productoRepositorio.DeleteAsync(entidad);

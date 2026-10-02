@@ -12,7 +12,7 @@ using System.Linq.Expressions;
 
 namespace PorAyG.Data.Repositorio;
 
-public class VentasRepositorio : BaseRepositorio, IVentasRepositorio
+public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicio;

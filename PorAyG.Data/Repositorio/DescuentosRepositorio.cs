@@ -9,7 +9,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class DescuentosRepositorio : BaseRepositorio, IDescuentosRepositorio
+public class DescuentosRepositorio : BaseValidationRepositorio, IDescuentosRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;

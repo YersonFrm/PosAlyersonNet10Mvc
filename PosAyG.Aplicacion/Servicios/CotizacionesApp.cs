@@ -15,7 +15,7 @@ using PosAyG.Share.Ventas.Cotizaciones;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class CotizacionesApp : BaseAplicacion, ICotizacionesApp
+public class CotizacionesApp : BaseValidationAplicacion, ICotizacionesApp
 {
     private readonly ICotizacionesRepositorio _cotizacionesRepositorio;
     private readonly ISessionServicios _sessionServicios;

@@ -1,4 +1,5 @@
 ﻿using FluentValidation.Results;
+using Microsoft.AspNetCore.Http;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.Ventas.Ventas;
@@ -8,7 +9,7 @@ namespace PosAyG.Aplicacion.Interfaz;
 
 public interface IProductosApp
 {
-    Task<ValidationResult> AddAsync(ProductosViewModel viewModel);
+    Task<ValidationResult> AddAsync(ProductosViewModel viewModel, List<IFormFile>? imagenesNuevas);
     Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentasAsync(string param, Guid? categoriaId = null);
     Task<ValidationResult> DeleteProductoAsync(Guid id);
     Task<IEnumerable<ProductoSucursalesViewModel>> GetAllProductoSucursaleActiveAsync();
@@ -18,7 +19,7 @@ public interface IProductosApp
     Task<ValidationResult> InactivateProductoAsync(Guid id);
     Task<ProductoSucursalesViewModel?> GetByCodigoBarra(string param);
     Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosBajosStock(Guid? sucursalId = null);
-    Task<ValidationResult> UpdateAsync(ProductosViewModel viewModel);
+    Task<ValidationResult> UpdateAsync(ProductosViewModel viewModel, List<IFormFile>? imagenesNuevas);
     Task<List<ProductoSucursalesViewModel>> GetListProductoSucursaleByProductoId(Guid Id);
     Task<ProductoSucursalesViewModel?> GetProductoSucursaleByProductoSucursalId(Guid Id);
     Task<ProductoSucursalesViewModel?> GetProductoSucursaleById(Guid Id);

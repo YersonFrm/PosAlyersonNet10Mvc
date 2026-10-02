@@ -8,7 +8,6 @@ using PosAyG.Dominio.EntityConfiguration.Admin;
 using PosAyG.Dominio.EntityConfiguration.Global;
 using PosAyG.Dominio.EntityConfiguration.Ventas;
 using PosAyG.Dominio.Interfaz;
-using System.Configuration;
 
 namespace PorAyG.Data.Data;
 
@@ -33,6 +32,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
     public DbSet<Proveedores> Proveedores { get; set; }
     public DbSet<Productos> Productos { get; set; }
     public DbSet<ProductoSucursales> ProductosxSucursales { get; set; }
+    public DbSet<ProductoImagenes> ProductoImagenes { get; set; }
     public DbSet<Clientes> Clientes { get; set; }
     public DbSet<Venta> Ventas { get; set; }
     public DbSet<DetallesVentas> DetalleVentas { get; set; }
@@ -73,6 +73,8 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
         modelBuilder.ApplyConfiguration(new CotizacionesMapping());
         modelBuilder.ApplyConfiguration(new DetalleCotizacionesMapping());
         modelBuilder.ApplyConfiguration(new AuditoriaMapping());
+        modelBuilder.ApplyConfiguration(new ProductoImagenesMapping());
+        modelBuilder.ApplyConfiguration(new AlertaMapping());
 
         // ← Agregar super admin
         //modelBuilder.CrearSuperAdmin();

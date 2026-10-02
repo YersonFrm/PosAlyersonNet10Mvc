@@ -12,7 +12,7 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class CategoriasApp : BaseAplicacion, ICategoriasApp
+public class CategoriasApp : BaseValidationAplicacion, ICategoriasApp
 {
     private readonly ICategoriaRepositorio _categoriaRepositorio;
     private readonly IMapper _mapper;

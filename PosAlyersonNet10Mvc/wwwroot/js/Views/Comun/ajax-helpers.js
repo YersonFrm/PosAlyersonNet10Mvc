@@ -147,3 +147,58 @@ function EliminarEntidad(url, callback) {
     }
     
 }
+
+/**
+ * Igual que procesarGuardado, pero permite adjuntar archivos adicionales
+ * (ej: imágenes de FilePond) al FormData antes de enviar.
+ * @param {string} idForm - ID del formulario (con #).
+ * @param {string} url - URL de destino.
+ * @param {object} modal - Referencia al modal para cerrar.
+ * @param {File[]} archivos - Archivos a adjuntar bajo el nombre "ImagenesNuevas".
+ */
+async function procesarGuardadoConImagenes(idForm, url, modal, archivos = []) {
+    const $form = $(idForm);
+
+    $.validator.unobtrusive.parse($form);
+    if (!$form.valid()) {
+        MensajeVentanaAdvertencia('Existen campos obligatorios, <br/> <strong>¡Por favor verifique!</strong>');
+        return false;
+    }
+
+    const formData = new FormData($form[0]); // ← toma todos los campos normales del form
+
+    archivos.forEach((archivo) => {
+        formData.append('ImagenesNuevas', archivo, archivo.name);
+    });
+
+    try {
+        const resultado = await new Promise((resolve, reject) => {
+            $.ajax({
+                url: url,
+                type: 'POST',
+                data: formData,
+                processData: false, // ← necesario para que jQuery no intente serializar el FormData
+                contentType: false, // ← deja que el navegador defina el boundary multipart correcto
+                headers: {
+                    'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: (data) => resolve(data),
+                error: (xhr, status, err) => reject({ xhr, status, err })
+            });
+        });
+
+        if (resultado.success) {
+            mensajeOk(resultado.mensaje);
+            if (modal) modal.close();
+            return resultado;
+        } else {
+            MensajeVentanaAdvertencia(resultado.mensaje);
+            throw new Error(resultado.mensaje);
+        }
+    } catch (err) {
+        if (err.status) {
+            MensajeVentanaError(err);
+        }
+        throw err;
+    }
+}

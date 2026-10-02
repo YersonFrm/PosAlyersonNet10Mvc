@@ -8,7 +8,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class EntradaMercanciasRepositorio : BaseRepositorio, IEntadaMercanciasRepositorio
+public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMercanciasRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;

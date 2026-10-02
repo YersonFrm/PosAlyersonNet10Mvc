@@ -9,7 +9,7 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class ProductoSucursalesApp : BaseAplicacion, IProductoSucursalesApp
+public class ProductoSucursalesApp : BaseValidationAplicacion, IProductoSucursalesApp
 {
     private readonly IProductosSucursalesRepositorio _productosSucursalesRepositorio;
     private readonly IMapper _mapper;

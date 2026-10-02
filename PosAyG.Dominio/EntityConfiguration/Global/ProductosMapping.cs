@@ -79,6 +79,11 @@ public class ProductosMapping : IEntityTypeConfiguration<Productos>
             .HasColumnName("estado")
             .HasDefaultValue(true);
 
+        builder.Property(x => x.Descripcion)
+            .HasColumnName("descripcion")
+            .HasColumnType("text")
+            .IsRequired(false);
+
         //builder.Property(x => x.SucursalId)
         //    .HasColumnName("sucursal_id")
         //    .IsRequired();

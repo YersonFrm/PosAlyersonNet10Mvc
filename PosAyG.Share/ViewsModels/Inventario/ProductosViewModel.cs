@@ -61,6 +61,8 @@ public class ProductosViewModel
     [Display(Name = "Estado:")]
     public bool Estado { get; set; } = true;
 
+    public string? Descripcion { get; set; }
+    public List<ProductoImagenViewModel> Imagenes { get; set; } = new();
     public IEnumerable<SelectListItem>? ListaCategorias { get; set; }
     public IEnumerable<SelectListItem>? ListaProveedores { get; set; }
     public IEnumerable<SelectListItem>? ListaUnidadMedida { get; set; }

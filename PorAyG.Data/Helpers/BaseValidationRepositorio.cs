@@ -4,7 +4,7 @@ using PosAyG.Dominio.Helpers;
 
 namespace PorAyG.Data.Helpers;
 
-public abstract class BaseRepositorio
+public abstract class BaseValidationRepositorio
 {
     protected async Task<ValidationResult> EjecutarAsync(Func<ValidationResult, Task> accion)
     {

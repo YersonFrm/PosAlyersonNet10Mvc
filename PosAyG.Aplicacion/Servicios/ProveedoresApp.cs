@@ -13,7 +13,7 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class ProveedoresApp : BaseAplicacion, IProveedoresApp
+public class ProveedoresApp : BaseValidationAplicacion, IProveedoresApp
 {
     private readonly IProveedorRepositorio _proveedorRepositorio;
     private readonly IMapper _mapper;

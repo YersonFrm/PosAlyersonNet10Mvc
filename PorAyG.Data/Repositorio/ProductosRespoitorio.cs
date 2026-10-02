@@ -3,16 +3,17 @@ using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Helpers;
 using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class ProductoRespoitorio : BaseRepositorio, IProductosRepositorio
+public class ProductosRespoitorio : BaseValidationRepositorio, IProductosRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;
 
-    public ProductoRespoitorio(ApplicationDbContext context, ISessionServicios sessionServicios)
+    public ProductosRespoitorio(ApplicationDbContext context, ISessionServicios sessionServicios)
     {
         _context = context;
         _sessionServicios = sessionServicios;
@@ -24,9 +25,9 @@ public class ProductoRespoitorio : BaseRepositorio, IProductosRepositorio
     public async Task<Productos?> GetByIdAsync(Guid id) =>
         await _context.Productos.FirstOrDefaultAsync(x => x.Id == id);
 
-    public async Task<ValidationResult> AddAsync(Productos entidad)
+    public async Task<ValidationResult<string>> AddAsync(Productos entidad)
     {
-        return await EjecutarAsync(async (validacion) =>
+        return await EjecutarAsync<string>(async (validacion) =>
         {
             if (await _context.Productos.AnyAsync(x => x.Nombre == entidad.Nombre))
             {

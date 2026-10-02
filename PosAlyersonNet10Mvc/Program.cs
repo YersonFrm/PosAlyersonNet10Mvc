@@ -37,6 +37,7 @@ builder.Services
     .AddMemoryCacheServer()
     .AddFluentValidation()
     .AddDatabase(builder.Configuration)
+    .AddArchivos(builder.Configuration)
     .AddServiciosEntidades()
     .AddServiciosAplicacion();
 

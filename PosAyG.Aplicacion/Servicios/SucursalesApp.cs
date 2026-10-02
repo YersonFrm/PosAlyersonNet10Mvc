@@ -12,7 +12,7 @@ using PosAyG.Share.ViewsModels.Admin;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class SucursalesApp : BaseAplicacion, ISucursalesApp
+public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
 {
     private readonly ISucursalesRepositorio _sucursalesRepositorio;
     private readonly ISessionServicios _sessionServicios;

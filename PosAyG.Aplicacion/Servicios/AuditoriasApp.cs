@@ -9,7 +9,7 @@ using PosAyG.Share.ViewsModels.Admin;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class AuditoriasApp : BaseAplicacion, IAuditoriasApp
+public class AuditoriasApp : BaseValidationAplicacion, IAuditoriasApp
 {
     private readonly IAuditoriaRepositorio _auditoriaRepositorio;
     private readonly IMapper _mapper;

@@ -9,7 +9,7 @@ using System.Security.Claims;
 
 namespace PorAyG.Data.Repositorio;
 
-public class UsuarioRepositorio : BaseRepositorio, IUsuarioRepositorio
+public class UsuarioRepositorio : BaseValidationRepositorio, IUsuarioRepositorio
 {
     private readonly UserManager<Usuarios> _userManager;
     private readonly SignInManager<Usuarios> _signInManager;

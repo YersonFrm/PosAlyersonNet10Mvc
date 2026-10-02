@@ -10,7 +10,7 @@ using System.Security.Claims;
 
 namespace PorAyG.Data.Repositorio;
 
-public class RolRepositorio : BaseRepositorio, IRolRepositorio
+public class RolRepositorio : BaseValidationRepositorio, IRolRepositorio
 {
     private readonly RoleManager<Roles> _roleManager;
     private readonly ApplicationDbContext _context;

@@ -14,7 +14,7 @@ using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class EntradaMercanciasApp : BaseAplicacion, IEntradaMercanciasApp
+public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercanciasApp
 {
     private readonly IEntadaMercanciasRepositorio _entradaMercanciasRepositorio;
     private readonly IMapper _mapper;

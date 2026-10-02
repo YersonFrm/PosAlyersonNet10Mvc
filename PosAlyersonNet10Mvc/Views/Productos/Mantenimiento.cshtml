@@ -66,11 +66,12 @@
         <div class="card-body">
             <form id="FormMantenimiento-Productos" enctype="multipart/form-data" method="post">
                 <input asp-for="Id" type="hidden" />
-@*                 <input asp-for="CodigoBarras" type="hidden" />
-                <input asp-for="CodigoBarrasImagen" type="hidden" />  *@              
+                @*<input asp-for="CodigoBarras" type="hidden" />*@
+                <input asp-for="CodigoBarrasImagen" type="hidden" />               
                 <input type="hidden" id="sucursalesJson" name="sucursalesJson" />
 
                 <ul class="nav nav-tabs mb-3" id="tabProductos" role="tablist">
+                    
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="tab-info-tab" data-bs-toggle="tab"
                                 data-bs-target="#tab-info" type="button" role="tab">
@@ -95,7 +96,15 @@
                             <i class="ti ti-barcode me-1"></i>Código de barras
                         </button>
                     </li>
+
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="tab-info-tab" data-bs-toggle="tab"
+                                data-bs-target="#tab-imagenes" type="button" role="tab">
+                            <i class="ti ti-forms me-1"></i>Imagenes
+                        </button>
+                    </li>
                 </ul>
+
                 <div class="tab-content" id="tabProductosContent">
 
                     <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
@@ -118,7 +127,9 @@
                                 <div class="form-group row mb-2 ">
                                     <label class="col-sm-4 col-form-label" asp-for="CategoriaId"></label>
                                     <div class="col-sm-8">
-                                        <select asp-for="CategoriaId" cs-items="@Model.ListaCategorias"
+                                        <select asp-for="CategoriaId" 
+                                                cs-selected="@Model.CategoriaId"
+                                                cs-items="@Model.ListaCategorias"
                                                 class="form-select">
                                             <option value="">-- Seleccione una categoría --</option>
                                         </select>
@@ -132,7 +143,9 @@
                                 <div class="form-group row mb-2">
                                     <label class="col-sm-4 col-form-label" asp-for="ProveedorId"></label>
                                     <div class="col-sm-8">
-                                        <select asp-for="ProveedorId" cs-items="@Model.ListaProveedores"
+                                        <select asp-for="ProveedorId" 
+                                                cs-selected="@Model.ProveedorId"
+                                                cs-items="@Model.ListaProveedores"
                                                 class="form-select">
                                             <option value="">-- Seleccione una categoría --</option>
                                         </select>
@@ -144,7 +157,9 @@
                                 <div class="form-group row mb-2">
                                     <label class="col-sm-4 col-form-label" asp-for="UnidadMedida"></label>
                                     <div class="col-sm-8">
-                                        <select asp-for="UnidadMedida" cs-items="@Model.ListaUnidadMedida"
+                                        <select asp-for="UnidadMedida" 
+                                                cs-selected="@Model.UnidadMedida"
+                                                cs-items="@Model.ListaUnidadMedida"
                                                 class="form-control">
                                             <option value="">-- Seleccione una categoría --</option>
                                         </select>
@@ -548,6 +563,41 @@
                         </div>
                     }
 
+                    <div class="tab-pane fade" id="tab-imagenes" role="tabpanel">
+                        <div class="row justify-content-center">
+                            <div class="col-md-6 text-center">
+                                <div class="mb-3">
+                                    <small class="text-muted d-block fw-semibold text-uppercase mb-1" style="font-size:0.7rem; letter-spacing:0.5px;">
+                                        Imágenes del producto (máx. 5)
+                                    </small>
+
+                                    <!-- ← Imágenes ya guardadas (solo aparece en modo edición, si el producto tiene imágenes) -->
+                                    @if (Model.Imagenes != null && Model.Imagenes.Any())
+                                    {
+                                        <div class="row g-2 mb-3" id="imagenesExistentes">
+                                            @foreach (var img in Model.Imagenes)
+                                            {
+                                                <div class="col-auto" data-imagen-id="@img.Id">
+                                                    <div class="position-relative">
+                                                        <img src="@img.UrlCompleta" style="width:80px;height:80px;object-fit:cover;border-radius:8px;" />
+                                                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 btnEliminarImagen"
+                                                                style="padding:2px 6px;transform:translate(30%,-30%);" data-imagen-id="@img.Id">
+                                                            <i class="ti ti-x"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    <!-- ← Widget de FilePond para agregar nuevas -->
+                                    <input type="file" id="inputImagenes" multiple accept="image/jpeg,image/png,image/webp" />
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+
                 </div>
             </form>
         </div>
@@ -555,4 +605,8 @@
     <partial name="_BotonesMant" model="@("productos")" />
 </div>
 
+<script> 
+    var cantidadExistente = @(Model.Imagenes?.Count ?? 0);
+    var maxDisponible = Math.max(0, 5 - cantidadExistente);
+</script>  
 <script src="~/js/Views/Productos/Mantenimiento.js" asp-append-version="true"></script>

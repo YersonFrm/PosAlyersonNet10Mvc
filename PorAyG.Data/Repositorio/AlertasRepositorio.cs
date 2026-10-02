@@ -8,7 +8,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class AlertasRepositorio : BaseRepositorio, IAlertasRepositorio
+public class AlertasRepositorio : BaseValidationRepositorio, IAlertasRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly IAlertasHub _alertaHub;

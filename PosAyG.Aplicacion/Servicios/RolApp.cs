@@ -12,7 +12,7 @@ using PosAyG.Share.ViewsModels.Admin.RolesViewModels;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class RolApp : BaseAplicacion, IRolApp
+public class RolApp : BaseValidationAplicacion, IRolApp
 {
     private readonly IRolRepositorio _rolRepositorio;
     private readonly IMapper _mapper;

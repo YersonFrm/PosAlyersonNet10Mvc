@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Aplicacion.Servicios;
+using PosAyG.Dominio.Interfaz;
 
 namespace PosAyG.Aplicacion.Extensiones;
 

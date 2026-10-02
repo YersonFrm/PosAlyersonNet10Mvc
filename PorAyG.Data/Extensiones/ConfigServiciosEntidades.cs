@@ -16,7 +16,8 @@ public static class ConfigServiciosEntidades
         services.AddScoped<IClienteRepositorio, ClienteRepositorio>();
         services.AddScoped<IDescuentosRepositorio, DescuentosRepositorio>();
         services.AddScoped<IEntadaMercanciasRepositorio, EntradaMercanciasRepositorio>();
-        services.AddScoped<IProductosRepositorio, ProductoRespoitorio>();
+        services.AddScoped<IProductosRepositorio, ProductosRespoitorio>();
+        services.AddScoped<IProductoImagenesRepositorio, ProductosImagenesRepositorio>();
         services.AddScoped<IProveedorRepositorio, ProveedorRepositorio>();
         services.AddScoped<IMovimientosCajasRepositorio,  MovimientosCajasRepositorio>();
         services.AddScoped<ICajasRepositorio, CajasRepositorio>();

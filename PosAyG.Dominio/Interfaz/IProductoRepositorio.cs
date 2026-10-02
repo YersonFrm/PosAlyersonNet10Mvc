@@ -1,11 +1,12 @@
 ﻿using FluentValidation.Results;
 using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Helpers;
 
 namespace PosAyG.Dominio.Interfaz;
 
 public interface IProductosRepositorio
 {
-    Task<ValidationResult> AddAsync(Productos entidad);
+    Task<ValidationResult<string>> AddAsync(Productos entidad);
     Task<ValidationResult> DeleteAsync(Productos entidad);
     Task<Productos?> GetByIdAsync(Guid id);
     IQueryable<Productos> GetQueryable();

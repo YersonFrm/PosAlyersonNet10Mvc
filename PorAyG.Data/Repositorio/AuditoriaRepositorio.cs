@@ -6,7 +6,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class AuditoriaRepositorio : BaseRepositorio, IAuditoriaRepositorio
+public class AuditoriaRepositorio : BaseValidationRepositorio, IAuditoriaRepositorio
 {
     private readonly ApplicationDbContext _context;
 

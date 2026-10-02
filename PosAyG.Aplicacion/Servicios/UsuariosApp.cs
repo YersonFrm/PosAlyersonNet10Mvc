@@ -15,7 +15,7 @@ using PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._4.__ViewsModels;
 
 namespace PosAyG.Aplicacion.Servicios;
 
-public class UsuariosApp : BaseAplicacion, IUsuariosApp
+public class UsuariosApp : BaseValidationAplicacion, IUsuariosApp
 {
     private readonly IUsuarioRepositorio _usuarioRepositorio;
     private readonly ICajasRepositorio _cajasRepositorio;

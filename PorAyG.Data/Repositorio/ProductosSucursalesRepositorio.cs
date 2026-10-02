@@ -8,7 +8,7 @@ using PosAyG.Dominio.Interfaz;
 
 namespace PorAyG.Data.Repositorio;
 
-public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursalesRepositorio
+public class ProductosSucursalesRepositorio : BaseValidationRepositorio, IProductosSucursalesRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;
@@ -27,6 +27,7 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
                     .Include(p => p.Producto!.Proveedor)
                     .AsSplitQuery()
                     .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId);
+
     public async Task<ProductoSucursales?> GetByIdAsync(Guid id) =>
         await _context.ProductosxSucursales
               .Include(p => p.Producto)
@@ -35,9 +36,10 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
               .Include(p => p.Producto!.Proveedor)
               .AsSplitQuery()
               .FirstOrDefaultAsync(x => x.Id == id);
-    public async Task<ValidationResult> AddAsync(Productos entidad)
+
+    public async Task<ValidationResult<Guid>> AddAsync(Productos entidad)
     {
-        return await EjecutarAsync(async (validacion) =>
+        return await EjecutarAsync<Guid>(async (validacion) =>
         {
             if (await _context.Productos.AnyAsync(x => x.Nombre == entidad.Nombre))
             {
@@ -48,9 +50,12 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
             {
                 await _context.Productos.AddAsync(entidad);
                 await _context.SaveChangesAsync();
+
+                validacion.Data = entidad.Id;
             }
         });
     }
+
     public async Task<ValidationResult> UpdateAsync(Productos entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -71,6 +76,7 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
                         if (s.Id != Guid.Empty)
                         {
                             var ps = await _context.ProductosxSucursales.FindAsync(s.Id);
+
                             if (ps != null)
                             {
                                 ps.StockActual = s.StockActual;
@@ -106,6 +112,7 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
             }
         });
     }
+
     public async Task<ValidationResult> InactivateAsync(ProductoSucursales entidad)
     {
         return await EjecutarAsync(async (validacion) =>
@@ -115,6 +122,7 @@ public class ProductosSucursalesRepositorio : BaseRepositorio, IProductosSucursa
             await _context.SaveChangesAsync();
         });
     }
+
     public async Task<ValidationResult> DeleteAsync(ProductoSucursales entidad)
     {
         return await EjecutarAsync(async (validacion) =>

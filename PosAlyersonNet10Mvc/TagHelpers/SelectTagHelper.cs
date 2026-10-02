@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Razor.TagHelpers;
+﻿using DocumentFormat.OpenXml.Office2010.ExcelAc;
+using Microsoft.AspNetCore.Razor.TagHelpers;
 using PosAyG.Share.Helpers;
+using System.Collections;
 using System.Text;
 
 namespace PosAlyersonNet10Mvc.TagHelpers;
@@ -20,10 +22,12 @@ public class SelectTagHelper : TagHelper
         // Detectar si es lista o valor único
         IEnumerable<string> selectedValues = Selected switch
         {
+            
             IEnumerable<string> lista => lista,
             IEnumerable<Guid> listaGuid => listaGuid.Select(g => g.ToString()),
             IEnumerable<int> listaInt => listaInt.Select(i => i.ToString()),
             IEnumerable<object> listaObj => listaObj.Select(o => o.ToString()!),
+
             string valor => string.IsNullOrEmpty(valor)
                                            ? Enumerable.Empty<string>()
                                            : new[] { valor },
@@ -31,7 +35,9 @@ public class SelectTagHelper : TagHelper
                                            ? Enumerable.Empty<string>()
                                            : new[] { guid.ToString() },
             int numero => new[] { numero.ToString() },
+            Enum enumValor => new[] { Convert.ToInt32(enumValor).ToString() },
             null => Enumerable.Empty<string>(),
+
             _ => new[] { Selected.ToString()! }
         };
 
