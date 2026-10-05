@@ -6,6 +6,7 @@ var btnAgreagar = Ladda.create($('#btnAgregar')[0]);
 var btnActualizar = Ladda.create($('#btnActualizar')[0]);
 var filtroSucursalId = null;
 var dataTableCajas;
+
 function cargarDatatable() {
     dataTableCajas = $("#tbCajas").DataTable({
         responsive: true,
@@ -59,7 +60,7 @@ function cargarDatatable() {
             {
                 data: "nombreSucursal",
                 width: "12%",
-                 visible: esSuperAdmin || permisosEspeciales.gestionarSucursalesAsignadas,
+                visible: esSuperAdmin || permisosEspeciales.gestionarSucursalesAsignadas,
                 render: function (data) {
                     return `<span class="badge bg-info-subtle text-info">
                             <i class="ti ti-building me-1"></i>${data ?? '—'}
@@ -82,7 +83,8 @@ function cargarDatatable() {
         dataTableCajas,
         '#tbCajas',
         function (data)
-        {
+        {          
+
             let botones = `<div class="d-flex align-items-center justify-content-end gap-1">
                             ${permisos.editar ? `
                             <button type="button" class="btn btn-soft-success btn-icon btnEditar ">
@@ -91,7 +93,11 @@ function cargarDatatable() {
                             ${permisos.desactivar ? `
                             <button type="button" class="btn btn-soft-danger btn-icon btnDesactivar">
                                 <i class="ti ti-news-off fs-xl"></i>
-                            </button>` : ''}                           
+                            </button>` : ''}                             
+                            ${permisosEspeciales.anularVentas && data.estado == 1 ? `
+                            <a type="button" class="btn btn-soft-danger btn-icon btnCerrarCajaAjena" >
+                                <i class="ti ti-cash-banknote-off fs-xl"></i>                           
+                            </a>` : ''}
                         </div>`
             return botones;
         }
@@ -138,6 +144,20 @@ $(document).on('change', '#filtroSucursalDt', function () {
     filtroSucursalId = $(this).val() || null;
     dataTableCajas.ajax.reload();
 });
+
+$(document).on('click', '#tbCajas .btnCerrarCajaAjena', function () {
+    // El botón vive en el child row: la fila de datos es la anterior
+    const $tr = $(this).closest('tr');
+    const rowData = dataTableCajas.row($tr.hasClass('child-row') ? $tr.prev() : $tr).data();
+
+    abrirCierreCaja({
+        cajaId: rowData.id,
+        urlResumen: '/Ventas/ObtenerResumen', // ← ajusta a tu ruta real
+        urlCerrar:  '/Ventas/CerrarCaja',     // ← ajusta a tu ruta real
+        onFinalizado: () => dataTableCajas.ajax.reload()
+    });
+});
+
 
 var vistaCajas;
 async function Mantenimiento(id) {

@@ -258,7 +258,6 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
-
             imagenesNuevas ??= new List<IFormFile>();
 
             var cantidadExistente = await CountProductoImagenAsyncByProductoId(viewModel.Id);
@@ -272,18 +271,20 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
                 return;
             }
 
-
             var entidad = _mapper.Map<Productos>(viewModel);
-            entidad.ProductoSucursales = _mapper.Map<List<ProductoSucursales>>(viewModel.SucursalesProducto);
+
+            entidad.ProductoSucursales = _mapper.Map(
+                            viewModel.SucursalesProducto!.Where(x => x.Estado),
+                            entidad.ProductoSucursales);
 
             var resultado = await _productosSucursalesRepositorio.UpdateAsync(entidad);
 
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
 
-            if (resultado.IsValid)
+            if (validar.IsValid && imagenesNuevas.Any())
             {
-
+                await AddProductoImagenesAsync(viewModel.Id, imagenesNuevas, 0);
             }
         });
     }

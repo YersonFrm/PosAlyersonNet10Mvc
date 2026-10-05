@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Enums;
@@ -15,7 +16,7 @@ using QuestPDF.Infrastructure;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Ventas.Controllers;
 
-
+[Authorize]
 [ControllerDisplayName("Ventas", area: "Ventas", visible: false)]
 public class VentasController : BaseController
 {
@@ -173,23 +174,32 @@ public class VentasController : BaseController
 
     // ─── OBTENER RESUMEN (endpoint para JS) ───────────────────────────────────────
     [HttpGet]
-    public async Task<IActionResult> ObtenerResumen()
+    public async Task<IActionResult> ObtenerResumen(Guid? cajaId = null)
     {
-        var cajaIdClaim = _session.ObtenerCajaId();
+        var cajaPropiaId = _session.ObtenerCajaId();
+        var cajaObjetivoId = cajaId.HasValue && cajaId != Guid.Empty ? cajaId.Value : cajaPropiaId;
+        var esAjena = cajaObjetivoId != cajaPropiaId;
 
-        if (cajaIdClaim == Guid.Empty)
+        if (cajaObjetivoId == Guid.Empty)
             return CustomResponseError("No tienes caja asignada.");
 
-        var caja = await _cajas.GetByIdAsync(cajaIdClaim);
+        if (esAjena && !(_session.IsSuperAdmin || _session.TienePermisoEspecial("cerrar_caja_ajena")))
+            return CustomResponseError("No tienes permiso para cerrar la caja de otro usuario.");
+
+        var caja = await _cajas.GetByIdAsync(cajaObjetivoId);
 
         if (caja == null)
             return CustomResponseError("Caja no encontrada.");
+
+        if (esAjena && !_session.IsSuperAdmin
+            && !_session.ObtenerSucursalesIdAsignadas().Contains(caja.SucursalId))
+            return CustomResponseError("No tienes acceso a la sucursal de esta caja.");
 
         if (caja.Estado != CajasEstadoEnum.Abierta)
             return CustomResponseError("La caja no está abierta.");
 
         // Obtener fecha del último corte de esta caja
-        var CortesPorId = await _cajas.GetCortesCajasByCajaIdAsync(cajaIdClaim);
+        var CortesPorId = await _cajas.GetCortesCajasByCajaIdAsync(cajaPropiaId);
         var ultimoCorte = CortesPorId.Select(x => x.Fecha).FirstOrDefault();
 
         // Si nunca ha tenido corte, usar la apertura actual
@@ -246,6 +256,8 @@ public class VentasController : BaseController
 
         return CustomResponse(resumen);
     }
+   
+    
     // ── Factura carta PDF ─────────────────────────────────────────────────────────
     [HttpGet]
     public async Task<IActionResult> VerFacturaVenta(Guid id)

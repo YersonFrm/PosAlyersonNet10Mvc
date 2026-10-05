@@ -117,16 +117,23 @@ function inicializarBuscadorProducto() {
             $.get('/EntradasMercancia/BuscarProducto', { param: q, sucuralId: SucursalId }, function (data) {
                 const $res = $('#resultadosProducto').empty();
 
-                if (!data.length) {
+                if (!data.success) {
+                    $res.append(`<div class="p-2 d-flex align-items-center gap-2 text-primary"
+                                 style="cursor:pointer;">
+                                <i class="bi bi-plus-circle-fill"></i>
+                                <span>Debe"<strong>Seleccionar una sucursal</strong>"</span>
+                            </div>`);                    
+                }
+
+                else if (!data.data.length) {
                     $res.append(`<div class="p-2 d-flex align-items-center gap-2 text-primary resultado-agregar-producto"
                                  style="cursor:pointer;">
                                 <i class="bi bi-plus-circle-fill"></i>
                                 <span>Agregar "<strong>${q}</strong>"</span>
-                            </div>`
-                    );
+                            </div>`);
                 }
                 else {
-                    data.forEach(p => {
+                    data.data.forEach(p => {
                         $res.append(`
                             <div class="p-2 border-bottom resultado-producto"
                                  style="cursor:pointer;"

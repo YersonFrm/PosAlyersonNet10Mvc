@@ -107,6 +107,12 @@ public class UsuariosApp : BaseValidationAplicacion, IUsuariosApp
     {
         return await EjecutarAsync(async (validar) =>
         {
+            if (model.SucursalesAsignadas.Any())
+            {
+                validar.Errors.Add(new ValidationFailure("Sucursales", "Debe seleccionar al menos una sucursal"));
+                return;
+            }
+
             if (model.SucursalesAsignadas != null && model.SucursalesAsignadas.Count() == 1)
             {
                 if (model.PermisosEspeciales.Any(x => x == "gestionar_sucursales_asignadas"))
@@ -136,6 +142,12 @@ public class UsuariosApp : BaseValidationAplicacion, IUsuariosApp
             if (usuario == null)
             {
                 validar.Errors.Add(new ValidationFailure("Usuario", "Usuario no encontrado"));
+                return;
+            }
+
+            if (!model.SucursalesAsignadas.Any())
+            {
+                validar.Errors.Add(new ValidationFailure("Sucursales", "Debe seleccionar al menos una sucursal"));
                 return;
             }
 

@@ -73,6 +73,21 @@ public class CortesCajasMapping : IEntityTypeConfiguration<CortesCajas>
             .HasColumnType("varchar(500)")
             .IsRequired(false);
 
+        builder.Property(x => x.CerradoPorUsuarioId)
+            .HasColumnName("cerrado_por_usuario_id")
+            .IsRequired(false);
+
+        builder.Property(x => x.MotivoCierreAjeno)
+            .HasColumnName("motivo_cierre_ajeno")
+            .HasColumnType("varchar(255)")
+            .IsRequired(false);
+
+        builder.HasOne(x => x.CerradoPorUsuario)
+            .WithMany()
+            .HasForeignKey(x => x.CerradoPorUsuarioId)
+            .OnDelete(DeleteBehavior.Restrict)
+            .IsRequired(false);
+
         // Relationships
         builder.HasOne(x => x.Caja)
             .WithMany(x => x.CortesCaja)

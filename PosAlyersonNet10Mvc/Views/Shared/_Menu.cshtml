@@ -49,9 +49,10 @@
         <div class="sidenav-user">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <a href="pages-profile.html" class="link-reset">
+                    <a class="link-reset">
+                       
                         <img src="~/assets/images/users/user-2.jpg" alt="user-image" class="rounded-circle mb-2 avatar-md">
-                        <span class="sidenav-user-name fw-bold">@_servicios.NombreCompleto</span>
+                        <span class="sidenav-user-name fw-bold mb-2">@_servicios.NombreCompleto</span>
 
                         @foreach (var item in sucursalesAsignadas)
                         {
@@ -63,6 +64,7 @@
                 </div>
 
                 <div>
+
                     <a class="dropdown-toggle drop-arrow-none link-reset sidenav-user-set-icon" data-bs-toggle="dropdown" data-bs-offset="0,12" href="#!" aria-haspopup="false" aria-expanded="false">
                         <i class="ti ti-settings fs-24 align-middle ms-1"></i>
                     </a>

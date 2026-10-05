@@ -375,6 +375,9 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                     b.Property<Guid>("CajaId")
                         .HasColumnType("char(36)");
 
+                    b.Property<Guid?>("CerradoPorUsuarioId")
+                        .HasColumnType("char(36)");
+
                     b.Property<decimal>("Diferencia")
                         .HasColumnType("decimal(18,2)");
 
@@ -389,6 +392,9 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
 
                     b.Property<decimal>("FondoApertura")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("MotivoCierreAjeno")
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Observaciones")
                         .HasColumnType("longtext");
@@ -408,6 +414,8 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CajaId");
+
+                    b.HasIndex("CerradoPorUsuarioId");
 
                     b.HasIndex("UsuarioId");
 
@@ -1407,6 +1415,10 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("PosAyG.Dominio.Entidades.Usuarios", "CerradoPorUsuario")
+                        .WithMany()
+                        .HasForeignKey("CerradoPorUsuarioId");
+
                     b.HasOne("PosAyG.Dominio.Entidades.Usuarios", "Usuario")
                         .WithMany()
                         .HasForeignKey("UsuarioId")
@@ -1414,6 +1426,8 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                         .IsRequired();
 
                     b.Navigation("Caja");
+
+                    b.Navigation("CerradoPorUsuario");
 
                     b.Navigation("Usuario");
                 });

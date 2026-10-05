@@ -7,53 +7,6 @@
     string readOnly = ViewBag.CobrarItbis ? "readonly" : string.Empty;
     bool isUnaSucursal = Model.ListaSucursales!.Count == 1 ? true : false;
 }
-<style>
-    #CategoriaId + .ts-wrapper .ts-dropdown,
-    .ts-wrapper[data-select-id="CategoriaId"] .ts-dropdown {
-        background-color: #fff !important;
-        border: 1px solid #e0e0e0 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
-        z-index: 9999 !important;
-        min-width: 300px !important;
-        overflow: hidden;
-
-        position: absolute !important;
-        left: 0 !important;
-        right: auto !important;
-    }
-
-
-    #ProveedorId + .ts-wrapper .ts-dropdown,
-    .ts-wrapper[data-select-id="ProveedorId"] .ts-dropdown {
-        background-color: #fff !important;
-        border: 1px solid #e0e0e0 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
-        z-index: 9999 !important;
-        min-width: 300px !important;
-        overflow: hidden;
-        position: absolute !important;
-        right: 0 !important;
-        left: auto !important;
-    }
-
-
-    #UnidadMedida + .ts-wrapper .ts-dropdown,
-    .ts-wrapper[data-select-id="UnidadMedida"] .ts-dropdown {
-        background-color: #fff !important;
-        border: 1px solid #e0e0e0 !important;
-        border-radius: 10px !important;
-        box-shadow: 0 4px 24px rgba(30, 136, 229, 0.08) !important;
-        z-index: 9999 !important;
-        min-width: 300px !important;
-        overflow: hidden;
-        position: absolute !important;
-        right: 0 !important;
-        left: auto !important;
-    }
-
-</style>
 
 <div class="col-12">
     <div class="card mb-0">
@@ -109,9 +62,205 @@
 
                     <div class="tab-pane fade show active" id="tab-info" role="tabpanel">
 
+                        <div class="row justify-content-center">
+
+                            <div class="col-xxl-12">
+
+                                <div class="row">
+
+                                    <div class="col-xxl-7">
+
+                                    <div class="card">
+
+                                        <div class="card-header d-block p-3">
+                                            <h4 class="card-title mb-1">Product Information</h4>      
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <div class="form-group row mb-3">
+
+                                                <label class="col-sm-2 col-form-label" asp-for="Nombre"></label>
+                                               
+                                                <div class="col-sm-10">
+                                                    <input asp-for="Nombre" type="text" class="form-control"
+                                                            placeholder="Nombre del producto" />
+                                                    <span asp-validation-for="Nombre"
+                                                            style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Precio de compra -->
+                                                <div class="form-group row mb-2">
+                                                    <label class="col-sm-4 col-form-label" asp-for="PrecioCompra"></label>
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">RD$</span>
+                                                            <input asp-for="PrecioCompra"
+                                                                    type="text"
+                                                                    class="form-control text-start"
+                                                                    data-toggle="input-mask"
+                                                                    data-mask-format="currency"
+                                                                    placeholder="0.00" />
+                                                        </div>
+                                                                                                        
+                                                        <small class="text-muted">
+                                                            <i class="ti ti-receipt me-1"></i>
+                                                            Precio de compras
+                                                        </small>
+                                                        <span asp-validation-for="PrecioCompra"
+                                                                style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                    </div>
+                                                </div>
+
+                                            <!-- ITBIS % -->
+                                                <div class="form-group row mb-2">
+                                                    <label class="col-sm-4 col-form-label" asp-for="Itbis"></label>
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">%</span>
+                                                            <input name="Itbis"
+                                                                    value="@Model.Itbis"
+                                                                    type="number"
+                                                                    class="form-control"
+                                                                    id="Itbis"
+                                                                    min="0" max="100" step="0.01"
+                                                                    placeholder="0.00"
+                                                            @(ViewBag.CobrarItbis ? "readonly" : "") />
+                                                        </div>
+                                                        @if (ViewBag.CobrarItbis)
+                                                        {
+                                                            <small class="text-muted">
+                                                                <i class="ti ti-info-circle me-1"></i>
+                                                                Configurado globalmente al @ViewBag.PorcentajeItbis%
+                                                            </small>
+                                                        }
+                                                        <span asp-validation-for="Itbis"
+                                                                style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                    </div>
+                                                </div>
+
+                                            <!-- Precio sin ITBIS -->
+                                                <div class="form-group row mb-2">
+                                                    <label class="col-sm-4 col-form-label">P. sin ITBIS:</label>
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">RD$</span>
+                                                            <input type="text"
+                                                                    id="PrecioSinItbis"
+                                                                    class="form-control text-start"
+                                                                    data-toggle="input-mask"
+                                                                    data-mask-format="currency"
+                                                                    placeholder="0.00" />
+                                                        </div>
+                                                        <small class="text-muted">
+                                                            <i class="ti ti-calculator me-1"></i>
+                                                            El precio de venta se calculará automáticamente
+                                                        </small>
+                                                    </div>
+                                                </div>
+
+                                            <!-- Precio de venta (calculado o editable) -->
+                                                <div class="form-group row mb-2">
+                                                    <label class="col-sm-4 col-form-label" asp-for="PrecioVenta"></label>
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">RD$</span>
+                                                            <input asp-for="PrecioVenta"
+                                                                    type="text"
+                                                                    class="form-control text-start"
+                                                                    id="PrecioVenta"
+                                                                    data-toggle="input-mask"
+                                                                    data-mask-format="currency"
+                                                                    placeholder="0.00" />
+                                                        </div>
+                                                        <small class="text-muted">
+                                                            <i class="ti ti-receipt me-1"></i>
+                                                            Precio final que ve el cliente (incluye ITBIS)
+                                                        </small>
+                                                        <span asp-validation-for="PrecioVenta"
+                                                                style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                    </div>
+                                                </div>
+
+                                            <!-- Monto ITBIS calculado (solo lectura) -->
+                                                <div class="form-group row mb-2">
+                                                    <label class="col-sm-4 col-form-label">Monto ITBIS</label>
+                                                    <div class="col-sm-8">
+                                                        <div class="input-group">
+                                                            <span class="input-group-text">RD$</span>
+                                                            <input type="text"
+                                                                    id="MontoItbis"
+                                                                    class="form-control text-start bg-light"
+                                                                    placeholder="0.00"
+                                                                    readonly />
+                                                        </div>
+                                                        <small class="text-muted">Calculado automáticamente</small>
+                                                    </div>
+                                                </div>
+
+                                        </div>
+
+                                    </div>
+                                </div>
+
+                                <div class="col-xxl-5">
+
+                                    <div class="card">
+
+                                        <div class="card-header d-block p-3">
+                                            <h4 class="card-title mb-1">Organización</h4>
+                                        </div>
+
+                                        <div class="card-body">
+
+                                            <div class="form-group row mb-2 ">
+                                                <label class="col-sm-4 col-form-label" asp-for="CategoriaId"></label>
+                                                <div class="col-sm-8">
+                                                    <select asp-for="CategoriaId"
+                                                            cs-selected="@Model.CategoriaId"
+                                                            cs-items="@Model.ListaCategorias"
+                                                            class="form-select">
+                                                        <option value="">-- Seleccione una categoría --</option>
+                                                    </select>
+                                                    <span asp-validation-for="CategoriaId"
+                                                          style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group row mb-2">
+                                                <label class="col-sm-4 col-form-label" asp-for="ProveedorId"></label>
+                                                <div class="col-sm-8">
+                                                    <select asp-for="ProveedorId"
+                                                            cs-selected="@Model.ProveedorId"
+                                                            cs-items="@Model.ListaProveedores"
+                                                            class="form-select">
+                                                        <option value="">-- Seleccione una categoría --</option>
+                                                    </select>
+                                                    <span asp-validation-for="ProveedorId"
+                                                            style="color:red;font-size:12px" class="d-block text-start"></span>
+                                                </div>
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+
+
+
                         <p class="text-muted fw-semibold mb-2 text-start">
                             <i class="ti ti-info-circle me-1"></i>General
                         </p>
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group row mb-2">
@@ -168,6 +317,17 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="form-group row mb-2">
+                                <label class="col-sm-2 col-form-label" asp-for="Descripcion"></label>
+                                <div class="col-sm-10">
+                                    <textarea asp-for="Descripcion" type="text" class="form-control" rows="3"
+                                           placeholder="Descripcion del producto"> 
+                                     </textarea>
+                                    <span asp-validation-for="Descripcion"
+                                          style="color:red;font-size:12px" class="d-block text-start"></span>
+                                </div>
+                            </div>
                         </div>
 
                         <hr class="my-3" />
@@ -175,6 +335,7 @@
                         <p class="text-muted fw-semibold mb-2 text-start">
                             <i class="ti ti-currency-dollar me-1"></i>Precios
                         </p>
+
                         <div class="row">
                             <!-- Precio de compra -->
                             <div class="col-md-6">
@@ -373,19 +534,19 @@
 
                         @*<hr class="my-3" />
 
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div class="form-group row mb-2">
-                                    <label class="col-sm-5 col-form-label" asp-for="Estado"></label>
-                                    <div class="col-sm-7">
-                                        <div class="form-control d-flex align-items-center gap-2">
-                                            <input asp-for="Estado" type="checkbox" class="form-check-input" />
-                                            <label class="form-check-label mb-0">Activo</label>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group row mb-2">
+                                        <label class="col-sm-5 col-form-label" asp-for="Estado"></label>
+                                        <div class="col-sm-7">
+                                            <div class="form-control d-flex align-items-center gap-2">
+                                                <input asp-for="Estado" type="checkbox" class="form-check-input" />
+                                                <label class="form-check-label mb-0">Activo</label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        </div> *@
+                            </div> *@
 
                     </div>
 
@@ -579,11 +740,26 @@
                                             {
                                                 <div class="col-auto" data-imagen-id="@img.Id">
                                                     <div class="position-relative">
-                                                        <img src="@img.UrlCompleta" style="width:80px;height:80px;object-fit:cover;border-radius:8px;" />
-                                                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 btnEliminarImagen"
-                                                                style="padding:2px 6px;transform:translate(30%,-30%);" data-imagen-id="@img.Id">
-                                                            <i class="ti ti-x"></i>
-                                                        </button>
+                                                        <img src="@img.UrlCompleta"
+                                                             style="width:80px;height:80px;object-fit:cover;border-radius:8px;" />
+
+                                                        <div class="position-absolute top-0 end-0 d-flex gap-2"
+                                                             style="transform:translate(30%,-30%);">
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-primary btnAmpliarImagen"
+                                                                    style="padding:2px 6px;"
+                                                                    title="Ampliar"
+                                                                    data-url="@img.UrlCompleta">
+                                                                <i class="ti ti-zoom-in"></i>
+                                                            </button>
+                                                            <button type="button"
+                                                                    class="btn btn-sm btn-danger btnEliminarImagen"
+                                                                    style="padding:2px 6px;"
+                                                                    title="Eliminar"
+                                                                    data-imagen-id="@img.Id">
+                                                                <i class="ti ti-x"></i>
+                                                            </button>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             }
@@ -610,3 +786,6 @@
     var maxDisponible = Math.max(0, 5 - cantidadExistente);
 </script>  
 <script src="~/js/Views/Productos/Mantenimiento.js" asp-append-version="true"></script>
+
+
+

@@ -66,7 +66,7 @@ public class EntradasMercanciaController : BaseController
         if (Id != Guid.Empty)
         {
             viewmodel = await _entradasServicio.GetByIdAsync(Id);
-            
+
             if (viewmodel is null) return NotFound();
         }
 
@@ -141,6 +141,14 @@ public class EntradasMercanciaController : BaseController
     {
         if (string.IsNullOrWhiteSpace(param)) return Json(new List<object>());
 
+        if (_session.IsSuperAdmin || (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales))
+        {
+            if (sucuralId == Guid.Empty)
+            {
+                return CustomResponseError("Debe elegir una sucursal");
+            }
+        }
+
         //var productos = await _productosServicio.Todos();
         var productosSucursal = await _productosServicioSucursal.GetBySucursalId(sucuralId);
 
@@ -156,7 +164,7 @@ public class EntradasMercanciaController : BaseController
                 x.StockActual
             });
 
-        return Json(resultado);
+        return CustomResponse(resultado);
     }
 
     //[HttpGet]

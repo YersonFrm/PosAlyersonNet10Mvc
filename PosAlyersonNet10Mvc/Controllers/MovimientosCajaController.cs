@@ -1,16 +1,16 @@
-﻿using ClosedXML.Excel;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Reportes.Cajas;
-using PosAyG.Share.Ventas.Movimientos;
 using QuestPDF.Fluent;
 using QuestPDF.Infrastructure;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Ventas.Controllers;
 
+[Authorize]
 [ControllerDisplayName("Movimientos", area: "Ventas")]
 public class MovimientosCajaController : BaseController
 {
@@ -143,8 +143,8 @@ public class MovimientosCajaController : BaseController
         QuestPDF.Settings.License = LicenseType.Community;
 
         var pdf = new ExportarCajasPDF(movimientos,
-                               esReporteMultiple 
-                                    ? sucursales 
+                               esReporteMultiple
+                                    ? sucursales
                                     : sucursales.Where(x => x.Id == sucursalId),
                                fechaDesde,
                                fechaHasta,

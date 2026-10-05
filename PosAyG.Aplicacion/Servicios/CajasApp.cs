@@ -13,6 +13,7 @@ using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys.Ventas;
 using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Movimientos;
+using PosAyG.Share.ViewsModels.Ventas.Ventas;
 
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -20,6 +21,7 @@ namespace PosAyG.Aplicacion.Servicios;
 public class CajasApp : BaseValidationAplicacion, ICajasApp
 {
     private readonly ICajasRepositorio _cajasRepositorio;
+    private readonly ICajasCoretesRepositorio _cajasCoretesRepositorio;
     private readonly IMovimientosCajasRepositorio _movimientosCajasRepositorio;
     private readonly IUsuarioRepositorio _usuarioRepositorio;
     private readonly IMapper _mapper;
@@ -34,7 +36,8 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
                     ISessionServicios sessionServicios,
                     IMovimientosCajasRepositorio movimientosCajasRepositorio,
                     IValidator<RegistrarMovimientoRequest> movimientovalidator,
-                    IUsuarioRepositorio usuarioRepositorio)
+                    IUsuarioRepositorio usuarioRepositorio,
+                    ICajasCoretesRepositorio cajasCoretesRepositorio)
     {
         _cajasRepositorio = cajasRepositorio;
         _mapper = mapper;
@@ -43,15 +46,16 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
         _movimientosCajasRepositorio = movimientosCajasRepositorio;
         _Movimientovalidator = movimientovalidator;
         _usuarioRepositorio = usuarioRepositorio;
+        _cajasCoretesRepositorio = cajasCoretesRepositorio;
     }
 
 
     #region CAJAS
 
     public async Task<IEnumerable<CajasViewModel>> GetAllAsync() =>
-    await _cajasRepositorio.GetQueryable()
-          .ProjectTo<CajasViewModel>(_mapper.ConfigurationProvider)
-          .ToListAsync();
+        await _cajasRepositorio.GetQueryable()
+              .ProjectTo<CajasViewModel>(_mapper.ConfigurationProvider)
+              .ToListAsync();
 
     public async Task<DtResult<CajasQuerys>> GetAllQueryAsync(DtParameters? dtParameters = null, Guid? sucursalId = null) =>
                _cajasRepositorio.GetQueryable(sucursalId)
@@ -75,12 +79,12 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
                 .ToListAsync();
     }
 
-    public async Task<IEnumerable<CortesCajas>> GetCortesCajasByCajaIdAsync(Guid cajaId)
+    public async Task<IEnumerable<CajasCortesViewModel>> GetCortesCajasByCajaIdAsync(Guid cajaId)
     {
-        var query = _cajasRepositorio.GetQueryable();
+        var query = _cajasCoretesRepositorio.GetQueryable();
         return await query
                .Where(x => x.Id == cajaId)
-               .ProjectTo<CortesCajas>(_mapper.ConfigurationProvider)
+               .ProjectTo<CajasCortesViewModel>(_mapper.ConfigurationProvider)
                .OrderByDescending(x => x.Fecha)
                .ToListAsync();
     }

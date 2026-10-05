@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -6,6 +7,7 @@ using PosAyG.Share.ViewsModels.Admin;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
 
+[Authorize]
 [ControllerDisplayName("Sucursales", "Administracion", 3)]
 public class SucursalesController : BaseController
 {

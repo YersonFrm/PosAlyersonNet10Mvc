@@ -518,7 +518,8 @@ $(document).ready(function () {
 });
 
 // ─── PASO 1: Obtener resumen ───────────────────────────────────────────────────
-function obtenerResumen() {
+function obtenerResumen(id) {
+
     $('#btnCerrarCaja').prop('disabled', true)
         .find('.menu-text')
         .text('Cerrando..');
@@ -531,8 +532,9 @@ function obtenerResumen() {
         url: 'Ventas/ObtenerResumen',
         method: 'GET',
         dataType: 'json',
+        data: { cajaId : id }
         success: function (res) {
-            if (!res.exito) {
+            if (!res.success) {
                 $.alert({ title: 'Error', content: res.mensaje, type: 'red' });
 
                 $('#btnCerrarCaja').prop('disabled', false)

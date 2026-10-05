@@ -1,9 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using MySqlX.XDevAPI;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Interfaz;
-using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Helpers;
@@ -34,6 +32,7 @@ public class HomeController : BaseController
         _cajasApp = cajasApp;
     }
 
+    [HttpGet]
     public async Task<IActionResult> Index()
     {
         var esSuperAdmin = _sessionServicios.IsSuperAdmin;
@@ -53,7 +52,11 @@ public class HomeController : BaseController
         ViewBag.MostrarSelectorSucursal = esSuperAdmin || tienePermiso;
         return View();
     }
+
+
+    [HttpGet]
     public IActionResult Privacy() => View();
+
 
     [HttpGet]
     public async Task<IActionResult> ObtenerDatos(int mes, int anio, Guid? sucursalId = null)
@@ -138,7 +141,8 @@ public class HomeController : BaseController
 
         return CustomResponse(dashboard);
     }
-
+    
+    
     [HttpGet]
     public async Task<IActionResult> SeleccionarSucursal()
     {
@@ -168,6 +172,7 @@ public class HomeController : BaseController
 
         return View(lista);
     }
+
 
     [HttpPost]
     public async Task<IActionResult> SeleccionarSucursal(Guid sucursalId)
@@ -202,6 +207,7 @@ public class HomeController : BaseController
         _sessionServicios.AgregarClaimsSession("IsVendedor", false);
         return Redirect("/Home/Index");
     }
+
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? statusCode = null)

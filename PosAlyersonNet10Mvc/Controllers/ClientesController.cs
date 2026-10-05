@@ -13,13 +13,14 @@ public class ClientesController : BaseController
 {
     private readonly IClienteApp _clientes;
     private readonly IProveedoresApp _proveedores;
-    //private readonly IVentasServicios _ventas;
-
+    private readonly IVentasApp _ventas;
     public ClientesController(IClienteApp clientes,
-                              IProveedoresApp proveedores)
+                              IProveedoresApp proveedores,
+                              IVentasApp ventas)
     {
         _clientes = clientes;
         _proveedores = proveedores;
+        _ventas = ventas;
     }
 
     [HttpGet]
@@ -74,26 +75,26 @@ public class ClientesController : BaseController
         return Json(new { exito = true, data = cliente });
     }
 
-    //[HttpGet]
-    //public async Task<IActionResult> ObtenerHistorialVentas(Guid clienteId)
-    //{
-    //    var ventas = await _ventas.VentasPorClientes(clienteId);
-    //    var cliente = await _clientes.GetByIdAsync(clienteId);
+    [HttpGet]
+    public async Task<IActionResult> ObtenerHistorialVentas(Guid clienteId)
+    {
+        var ventas = await _ventas.GetVentasByClienteId(clienteId);
+        var cliente = await _clientes.GetByIdAsync(clienteId);
 
-    //    var resumen = new
-    //    {
-    //        totalCompras = ventas.Count(x => x.Estado == "Completada"),
-    //        totalGastado = ventas.Where(x => x.Estado == "Completada").Sum(x => x.Total),
-    //        totalDescuentos = ventas.Where(x => x.Estado == "Completada").Sum(x => x.Descuento),
-    //        ventasAnuladas = ventas.Count(x => x.Estado == "Anulada"),
-    //        saldoDeuda = cliente?.SaldoDeuda ?? 0, // ← agregar
-    //        ultimaCompra = ventas.Where(x => x.Estado == "Completada")
-    //                                .OrderByDescending(x => x.Fecha)
-    //                                .FirstOrDefault()?.Fecha
-    //    };
+        var resumen = new
+        {
+            totalCompras = ventas.Count(x => x.Estado == PosAyG.Dominio.Enums.VentasEstadoEnum.Completada),
+            totalGastado = ventas.Where(x => x.Estado == PosAyG.Dominio.Enums.VentasEstadoEnum.Completada).Sum(x => x.Total),
+            totalDescuentos = ventas.Where(x => x.Estado == PosAyG.Dominio.Enums.VentasEstadoEnum.Completada).Sum(x => x.Descuento),
+            ventasAnuladas = ventas.Count(x => x.Estado == PosAyG.Dominio.Enums.VentasEstadoEnum.Anulada),
+            saldoDeuda = cliente?.SaldoDeuda ?? 0, // ← agregar
+            ultimaCompra = ventas.Where(x => x.Estado == PosAyG.Dominio.Enums.VentasEstadoEnum.Completada)
+                                    .OrderByDescending(x => x.Fecha)
+                                    .FirstOrDefault()?.Fecha
+        };
 
-    //    return Json(new { exito = true, ventas, resumen });
-    //}
+        return Json(new { exito = true, ventas, resumen });
+    }
 
 
     [HttpDelete, ValidateAntiForgeryToken]

@@ -21,6 +21,7 @@ var Roles = new TomSelect('#RolId', {
     plugins: ['clear_button'],
     placeholder: 'Selecciona una opción...',
     create: true,
+    dropdownParent: 'body',
     createFilter: function (input) {
         // Solo muestra "Agregar" cuando no hay resultados visibles
         var resultados = Object.values(this.options).filter(opt =>
@@ -77,18 +78,33 @@ var Roles = new TomSelect('#RolId', {
 });
 
 
-$(document).on("click", "#btnGuardar_usuarios", function (e) {
+$(document).on("click", "#btnGuardar_usuarios", async function (e) {
     e.preventDefault()
     e.stopImmediatePropagation();
 
-    window['btnGuardar_usuarios'].start();
-    Guardarusuarios()
-        .then(() => {
-            window['btnGuardar_usuarios'].stop();
-        })
-        .catch((error) => {
-            window['btnGuardar_usuarios'].stop();
-        });
+    try
+    {
+        btnGuardar_usuarios.start();
+
+        if (!validarFormularioConTabs('#FormMantenimiento-Usuarios')) {
+            MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
+            btnGuardar_usuarios.stop();
+            return;
+        }
+
+        await procesarGuardado(
+            '#FormMantenimiento-Usuarios',
+            '/Usuarios/CrearUsuario/',
+            vistaUsuarios
+        );
+    }
+    catch (e)
+    {
+    }
+    finally
+    {
+        btnGuardar_usuarios.stop();
+    }
 })
 
 $(document).on("click", "#btnCancelar_usuarios", function (e) {
@@ -96,37 +112,6 @@ $(document).on("click", "#btnCancelar_usuarios", function (e) {
     e.stopImmediatePropagation();
     vistaUsuarios.close();
 })
-
-async function Guardarusuarios() {   
-        
-    //ESTO SIRVE PARA VALIDAR LOS CAMPOS OBLIGATORIOS
-    $.validator.unobtrusive.parse($('#FormMantenimiento-Usuarios'));
-
-    //ESTO SIRVE EN COJUNTO CON $.validator.unobtrusive.parse PARA VALIDAR EL FORMULARIO
-    var frmVlalidation = $('#FormMantenimiento-Usuarios').valid();
-
-    var url = '/Usuarios/CrearUsuario/';
-    if (frmVlalidation) {
-        var form_Entidad = $('#FormMantenimiento-Usuarios');
-        const resultado = await new Promise((resolve, reject) => {
-            GuardadEntidad(url, form_Entidad, function (resultado) {
-                if (resultado.success) {
-                    mensajeOk(resultado.mensaje);
-                    vistaUsuarios.close();
-                    resolve();
-                }
-                else {
-                    MensajeVentanaAdvertencia(resultado.mensaje);
-                    reject();
-                }
-            });
-        });
-    }
-    else {
-        MensajeVentanaAdvertencia('Existen algunos que son obligatorios llenar, <br/> <strong> porfavor Verifique! </strong>');
-        reject();
-    }
-}
 
 var vistaRoles;
 function CrearRol(nuevoRol) {

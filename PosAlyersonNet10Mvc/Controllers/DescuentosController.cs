@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -8,6 +8,7 @@ using PosAyG.Share.Ventas.Ventas;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
+[Authorize]
 [ControllerDisplayName("Descuentos", "Ventas")]
 public class DescuentosController : BaseController
 {
@@ -72,7 +73,7 @@ public class DescuentosController : BaseController
                 sucursal = x.NombreSucursal // ← para agrupar
             })
             .OrderBy(x => x.sucursal)
-            .ThenBy(x => x.text);    
+            .ThenBy(x => x.text);
 
         return Json(produtctosGroup);
     }
@@ -108,7 +109,7 @@ public class DescuentosController : BaseController
             viewmodel.ListaSucursales = sucursales.ToSelectList(
                 text: s => s.Nombre,
                 value: s => s.Id.ToString(),
-                conIndice: true);     
+                conIndice: true);
 
             if (viewmodel.Id != Guid.Empty)
             {

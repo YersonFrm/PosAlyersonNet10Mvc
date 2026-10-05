@@ -50,7 +50,7 @@ public class ProductosViewModel
     //[Required(ErrorMessage = "*Obligatorio")]
     //public int StockMinimo { get; set; }
 
-    [Display(Name = "ITBIS (%)")]
+    [Display(Name = "ITBIS (%):")]
     [Range(0, 100, ErrorMessage = "Debe estar entre 0 y 100.")]
     public decimal Itbis { get; set; }
 
@@ -61,6 +61,7 @@ public class ProductosViewModel
     [Display(Name = "Estado:")]
     public bool Estado { get; set; } = true;
 
+    [Display(Name = "Descripción:")]
     public string? Descripcion { get; set; }
     public List<ProductoImagenViewModel> Imagenes { get; set; } = new();
     public IEnumerable<SelectListItem>? ListaCategorias { get; set; }

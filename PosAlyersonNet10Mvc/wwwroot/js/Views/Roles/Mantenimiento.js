@@ -60,14 +60,33 @@
     // ══════════════════════════════════════════════════════════════════════════
     // GUARDAR / CANCELAR
     // ══════════════════════════════════════════════════════════════════════════
-    $(document).on("click", "#btnGuardar_roles", function (e) {
+    $(document).on("click", "#btnGuardar_roles", async function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        window['btnGuardar_roles'].start();
-        Guardarroles()
-            .then(() => window['btnGuardar_roles'].stop())
-            .catch(() => window['btnGuardar_roles'].stop());
+        try
+        {
+            btnGuardar_roles.start();
+
+            if (!validarFormularioConTabs('#FormMantenimiento-Roles')) {
+                MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
+                btnGuardar_usuarios.stop();
+                return;
+            }
+
+            await procesarGuardado(
+                '#FormMantenimiento-Roles',
+                '/Roles/Mantenimiento/',
+                vistaRoles
+            );
+        }
+        catch (e)
+        {
+        }
+        finally
+        {
+            btnGuardar_roles.stop();
+        }
     });
 
     $(document).on("click", "#btnCancelar_roles", function (e) {
@@ -76,28 +95,4 @@
         vistaRoles.close();
     });
 
-    async function Guardarroles() {
-        $.validator.unobtrusive.parse($('#FormMantenimiento-Roles'));
-        var frmValidation = $('#FormMantenimiento-Roles').valid();
-
-        var url = '/Roles/Mantenimiento/';
-        if (frmValidation) {
-            var form_Entidad = $('#FormMantenimiento-Roles');
-            await new Promise((resolve, reject) => {
-                GuardadEntidad(url, form_Entidad, function (resultado) {
-                    if (resultado.success) {
-                        mensajeOk(resultado.mensaje);
-                        vistaRoles.close();
-                        resolve();
-                    } else {
-                        MensajeVentanaAdvertencia(resultado.mensaje);
-                        reject();
-                    }
-                });
-            });
-        } else {
-            MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
-            throw new Error('Validación fallida');
-        }
-    }
 })();

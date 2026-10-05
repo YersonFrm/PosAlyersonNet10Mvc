@@ -182,7 +182,13 @@ public class ProductosController : BaseController
                     stockActual = productoCreado.StockActual
                 };
 
-                return Json(new { success = true, mensaje = "Registro guardado correctamente", producto = data });
+                //return Json(new { success = true, mensaje = "Registro guardado correctamente", producto = data });
+                return CustomResponse(new 
+                { 
+                    success = true, 
+                    mensaje = "Registro guardado correctamente", 
+                    producto = data 
+                });
             }
             else
             {
@@ -225,6 +231,7 @@ public class ProductosController : BaseController
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(Guid Id) => 
         CustomResponse(await _productosServicio.DeleteProductoAsync(Id));
+
 
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> EliminarImagen(Guid Id) => 

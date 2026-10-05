@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Request.Ventas;
 using PosAyG.Share.Validaciones;
 using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Cotizaciones;
@@ -36,6 +37,7 @@ public static class FluentValidationExtensions
         services.AddScoped<IValidator<RolesViewModel>, RolesValidaciones>();
 
         services.AddScoped<IValidator<CajasViewModel>, CajasValidaciones>();
+        services.AddScoped<IValidator<CerrarCajaRequest>, CerrarCajaValidation>();
         services.AddScoped<IValidator<ProveedoresViewModel>, ProveedoresValidaciones>();
         services.AddScoped<IValidator<CategoriasViewModel>, CategoriasValidaciones>();
         services.AddScoped<IValidator<ProductoSucursales>, ProductosSucursalesValidaciones>();

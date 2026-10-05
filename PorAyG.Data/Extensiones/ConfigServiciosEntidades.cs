@@ -31,6 +31,7 @@ public static class ConfigServiciosEntidades
         services.AddScoped<IAlertasRepositorio, AlertasRepositorio>();
         services.AddScoped<ICotizacionesRepositorio, CotizacionesRepositorio>();
         services.AddScoped<IVentasRepositorio, VentasRepositorio>();
+        services.AddScoped<ICajasCoretesRepositorio, CajasCoretesRepositorio>();
 
         return services;
     }

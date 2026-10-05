@@ -4,6 +4,7 @@
 var Proveedores = new TomSelect('#ProveedorId', {
     plugins: ['clear_button'],
     placeholder: 'Selecciona una opción...',
+    dropdownParent: 'body',
     create: true,
     createFilter: function (input) {
         var resultados = Object.values(this.options).filter(opt =>
@@ -62,6 +63,7 @@ var Proveedores = new TomSelect('#ProveedorId', {
 var Categorias = new TomSelect('#CategoriaId', {
     plugins: ['clear_button'],
     placeholder: 'Selecciona una opción...',
+    dropdownParent: 'body',
     create: true,
     createFilter: function (input) {
         var resultados = Object.values(this.options).filter(opt =>
@@ -167,6 +169,12 @@ $(document).ready(function () {
 $(document).on("click", "#btnGuardar_productos", async function (e) {
     e.preventDefault();
     e.stopImmediatePropagation();
+
+    if (!validarFormularioConTabs('#FormMantenimiento-Productos'))
+    {
+        MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
+        return;
+    }
 
     const imagenesNuevas = pondImagenes.getFiles().map(f => f.file);
 
@@ -548,14 +556,33 @@ $(document).on('click', '.btnEliminarImagen', async function () {
     const confirmado = await MensajeEliminar();
     if (!confirmado) return;
 
-    $.post('/Productos/EliminarImagen', { id: imagenId }, function (data) {
-        if (data.success) {
+    EliminarEntidad(`/Productos/EliminarImagen/${imagenId}`, function (data) {
+        if (data?.success) {
             mensajeOk(data.mensaje);
             $(`[data-imagen-id="${imagenId}"]`).remove();
-            // ← recalcular maxFiles disponible de FilePond si quieres que se actualice en vivo
-        } else
-        {
-            MensajeVentanaAdvertencia(data.mensaje);
+        } else {
+            MensajeVentanaError(data.mensaje);
+        }
+    });
+});
+
+$(document).on('click', '.btnAmpliarImagen', function () {
+    const url = $(this).data('url');
+
+    $.confirm({
+        title: false,
+        ...CONFIG_VENTAJQUERYCONFIRM_MD,
+        backgroundDismiss: true,   // cierra al hacer clic fuera de la imagen
+        content: `
+            <div class="text-center">
+                <img src="${url}"
+                     style="max-width:100%; max-height:70vh; border-radius:8px;" />
+            </div>`,
+        buttons: {
+            cerrar: {
+                text: 'Cerrar',
+                btnClass: 'btn-light'
+            }
         }
     });
 });

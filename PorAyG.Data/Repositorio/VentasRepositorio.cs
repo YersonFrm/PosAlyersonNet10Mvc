@@ -192,32 +192,170 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
         });
     }
 
+    //public async Task<ValidationResult<CerrarCajaResponse>> CloseAsync(CerrarCajaRequest request)
+    //{
+    //    var response = new ValidationResult<CerrarCajaResponse>();
+    //    var newCorte = new CortesCajas();
+
+    //    var resultado = await EjecutarAsync(async (validacion) =>
+    //    {
+    //        var cajaIdClaim = _sessionServicio.ObtenerCajaId();
+    //        if (cajaIdClaim == Guid.Empty)
+    //        {
+    //            validacion.Errors.Add(
+    //            new ValidationFailure("Caja", "No tienes caja asignada."));
+    //            return;
+    //        }
+
+    //        var caja = await _context.Cajas.FindAsync(cajaIdClaim);
+    //        if (caja == null)
+    //        {
+    //            validacion.Errors.Add(
+    //            new ValidationFailure("Caja", "No encontrada."));
+    //            return;
+    //        }
+    //        if (caja.Estado != CajasEstadoEnum.Abierta)
+    //        {
+    //            validacion.Errors.Add(
+    //            new ValidationFailure("Caja", "No esta abierta."));
+    //            return;
+    //        }
+
+    //        var ultimoCorte = await _context.CortesCajas
+    //            .Where(x => x.CajaId == caja.Id)
+    //            .OrderByDescending(x => x.Fecha)
+    //            .Select(x => x.Fecha)
+    //            .FirstOrDefaultAsync();
+
+    //        DateTime desde = ultimoCorte == default
+    //                       ? caja.Apertura.Value
+    //                       : ultimoCorte;
+
+    //        // Recalcular efectivo esperado
+    //        var ventas = await _context.Ventas
+    //                .Where(x => x.CajaId == caja.Id
+    //                         && x.Fecha >= desde
+    //                         && x.Estado == VentasEstadoEnum.Completada
+    //                         && x.MetodoPago == VentasMetodoPagoEnum.Efectivo)
+    //                .SumAsync(x => x.Total);
+
+    //        var entradas = await _context.MovimientosCajas
+    //           .Where(x => x.CajaId == caja.Id
+    //                    && x.Fecha >= desde
+    //                    && x.Tipo == MovimientoCajaTipoEnum.Entrada)
+    //           .SumAsync(x => x.Monto);
+
+    //        var salidas = await _context.MovimientosCajas
+    //            .Where(x => x.CajaId == caja.Id
+    //                     && x.Fecha >= desde
+    //                     && x.Tipo == MovimientoCajaTipoEnum.Salida)
+    //            .SumAsync(x => x.Monto);
+
+    //        var efectivoEsperado = caja.FondoApertura + ventas + entradas - salidas;
+    //        var diferencia = request.EfectivoContado - efectivoEsperado;
+
+    //        var usuarioId = _sessionServicio.ObtenerUserId();
+
+    //        using var transaction = await _context.Database.BeginTransactionAsync();
+
+    //        newCorte.Id = Guid.NewGuid();
+    //        newCorte.CajaId = caja.Id;
+    //        newCorte.UsuarioId = usuarioId;
+    //        newCorte.FondoApertura = caja.FondoApertura;
+    //        newCorte.TotalVentas = ventas;
+    //        newCorte.TotalEntradas = entradas;
+    //        newCorte.TotalSalidas = salidas;
+    //        newCorte.EfectivoEsperado = efectivoEsperado;
+    //        newCorte.EfectivoContado = request.EfectivoContado;
+    //        newCorte.Diferencia = diferencia;
+    //        newCorte.Fecha = DateTime.Now;
+    //        newCorte.Observaciones = request.Observaciones;
+
+    //        _context.CortesCajas.Add(newCorte);
+
+    //        // Cerrar la caja
+    //        caja.Estado = CajasEstadoEnum.Cerrada;
+    //        caja.Cierre = DateTime.UtcNow;
+
+    //        if (validacion.IsValid)
+    //        {
+    //            await _context.SaveChangesAsync();
+    //            await transaction.CommitAsync();
+    //        }
+    //        else
+    //        {
+    //            await transaction.RollbackAsync();
+    //            validacion.Errors.Add(
+    //            new ValidationFailure("Caja", "Error al cerrar la caja"));
+    //        }
+    //    });
+
+    //    return new ValidationResult<CerrarCajaResponse>
+    //    {
+    //        Data = new CerrarCajaResponse
+    //        {
+    //            Exito = true,
+    //            Mensaje = "Caja cerrada correctamente.",
+    //            EfectivoEsperado = newCorte.EfectivoEsperado,
+    //            EfectivoContado = request.EfectivoContado,
+    //            Diferencia = newCorte.Diferencia
+    //        },
+    //        Errors = resultado.Errors
+    //    };
+    //}
+    
     public async Task<ValidationResult<CerrarCajaResponse>> CloseAsync(CerrarCajaRequest request)
     {
-        var response = new ValidationResult<CerrarCajaResponse>();
         var newCorte = new CortesCajas();
-
         var resultado = await EjecutarAsync(async (validacion) =>
         {
-            var cajaIdClaim = _sessionServicio.ObtenerCajaId();
-            if (cajaIdClaim == Guid.Empty)
+            // ── Caja objetivo: la propia o una ajena ─────────────────────────────
+            var cajaPropiaId = _sessionServicio.ObtenerCajaId();
+            var cajaObjetivoId = request.CajaId.HasValue && request.CajaId != Guid.Empty
+                ? request.CajaId.Value
+                : cajaPropiaId;
+            var esAjena = cajaObjetivoId != cajaPropiaId;
+
+            if (cajaObjetivoId == Guid.Empty)
             {
-                validacion.Errors.Add(
-                new ValidationFailure("Caja", "No tienes caja asignada."));
+                validacion.Errors.Add(new ValidationFailure("Caja", "No tienes caja asignada."));
                 return;
             }
 
-            var caja = await _context.Cajas.FindAsync(cajaIdClaim);
-            if (caja == null)
+            if (esAjena && !(_sessionServicio.IsSuperAdmin
+                          || _sessionServicio.TienePermisoEspecial("cerrar_caja_ajena")))
             {
-                validacion.Errors.Add(
-                new ValidationFailure("Caja", "No encontrada."));
+                validacion.Errors.Add(new ValidationFailure("Caja",
+                    "No tienes permiso para cerrar la caja de otro usuario."));
                 return;
             }
+
+            var caja = await _context.Cajas.FindAsync(cajaObjetivoId);
+            if (caja == null)
+            {
+                validacion.Errors.Add(new ValidationFailure("Caja", "No encontrada."));
+                return;
+            }
+
+            // ← Se revalida aquí: este POST es independiente del GET del resumen
+            if (esAjena && !_sessionServicio.IsSuperAdmin
+                && !_sessionServicio.ObtenerSucursalesIdAsignadas().Contains(caja.SucursalId))
+            {
+                validacion.Errors.Add(new ValidationFailure("Caja",
+                    "No tienes acceso a la sucursal de esta caja."));
+                return;
+            }
+
+            if (esAjena && string.IsNullOrWhiteSpace(request.MotivoCierre))
+            {
+                validacion.Errors.Add(new ValidationFailure("MotivoCierre",
+                    "El motivo es obligatorio al cerrar la caja de otro usuario."));
+                return;
+            }
+
             if (caja.Estado != CajasEstadoEnum.Abierta)
             {
-                validacion.Errors.Add(
-                new ValidationFailure("Caja", "No esta abierta."));
+                validacion.Errors.Add(new ValidationFailure("Caja", "No esta abierta."));
                 return;
             }
 
@@ -231,19 +369,27 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                            ? caja.Apertura.Value
                            : ultimoCorte;
 
-            // Recalcular efectivo esperado
-            var ventas = await _context.Ventas
-                    .Where(x => x.CajaId == caja.Id
-                             && x.Fecha >= desde
-                             && x.Estado == VentasEstadoEnum.Completada
-                             && x.MetodoPago == VentasMetodoPagoEnum.Efectivo)
-                    .SumAsync(x => x.Total);
+            // ── Recalcular efectivo esperado ─────────────────────────────────────
+            var ventasEfectivo = await _context.Ventas
+                .Where(x => x.CajaId == caja.Id
+                         && x.Fecha >= desde
+                         && x.Estado == VentasEstadoEnum.Completada
+                         && x.MetodoPago == VentasMetodoPagoEnum.Efectivo)
+                .SumAsync(x => x.Total);
+
+            // ← NUEVO: parte en efectivo de las ventas mixtas (igual que ObtenerResumen)
+            var efectivoMixto = await _context.Ventas
+                .Where(x => x.CajaId == caja.Id
+                         && x.Fecha >= desde
+                         && x.Estado == VentasEstadoEnum.Completada
+                         && x.MetodoPago == VentasMetodoPagoEnum.Mixto)
+                .SumAsync(x => x.MontoEfectivo);
 
             var entradas = await _context.MovimientosCajas
-               .Where(x => x.CajaId == caja.Id
-                        && x.Fecha >= desde
-                        && x.Tipo == MovimientoCajaTipoEnum.Entrada)
-               .SumAsync(x => x.Monto);
+                .Where(x => x.CajaId == caja.Id
+                         && x.Fecha >= desde
+                         && x.Tipo == MovimientoCajaTipoEnum.Entrada)
+                .SumAsync(x => x.Monto);
 
             var salidas = await _context.MovimientosCajas
                 .Where(x => x.CajaId == caja.Id
@@ -251,7 +397,8 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                          && x.Tipo == MovimientoCajaTipoEnum.Salida)
                 .SumAsync(x => x.Monto);
 
-            var efectivoEsperado = caja.FondoApertura + ventas + entradas - salidas;
+            var totalEfectivoVentas = ventasEfectivo + efectivoMixto;
+            var efectivoEsperado = caja.FondoApertura + totalEfectivoVentas + entradas - salidas;
             var diferencia = request.EfectivoContado - efectivoEsperado;
 
             var usuarioId = _sessionServicio.ObtenerUserId();
@@ -260,9 +407,10 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
 
             newCorte.Id = Guid.NewGuid();
             newCorte.CajaId = caja.Id;
-            newCorte.UsuarioId = usuarioId;
+            // ← En un cierre ajeno el corte pertenece al dueño de la caja, no a quien cierra
+            newCorte.UsuarioId = esAjena ? (caja.UsuarioId ?? usuarioId) : usuarioId;
             newCorte.FondoApertura = caja.FondoApertura;
-            newCorte.TotalVentas = ventas;
+            newCorte.TotalVentas = totalEfectivoVentas;
             newCorte.TotalEntradas = entradas;
             newCorte.TotalSalidas = salidas;
             newCorte.EfectivoEsperado = efectivoEsperado;
@@ -271,31 +419,30 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
             newCorte.Fecha = DateTime.Now;
             newCorte.Observaciones = request.Observaciones;
 
+            // ← NUEVO: rastro de quién cerró y por qué
+            newCorte.CerradoPorUsuarioId = esAjena ? usuarioId : null;
+            newCorte.MotivoCierreAjeno = esAjena ? request.MotivoCierre : null;
+
             _context.CortesCajas.Add(newCorte);
 
-            // Cerrar la caja
             caja.Estado = CajasEstadoEnum.Cerrada;
             caja.Cierre = DateTime.UtcNow;
 
-            if (validacion.IsValid)
-            {
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-            }
-            else
-            {
-                await transaction.RollbackAsync();
-                validacion.Errors.Add(
-                new ValidationFailure("Caja", "Error al cerrar la caja"));
-            }
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
         });
 
+        var exito = resultado.IsValid;
+
+        // ← Data siempre viene poblada: si el JS lee data.exito, no revienta con null
         return new ValidationResult<CerrarCajaResponse>
         {
             Data = new CerrarCajaResponse
             {
-                Exito = true,
-                Mensaje = "Caja cerrada correctamente.",
+                Exito = exito,
+                Mensaje = exito
+                    ? "Caja cerrada correctamente."
+                    : string.Join("\n", resultado.Errors.Select(e => e.ErrorMessage)),
                 EfectivoEsperado = newCorte.EfectivoEsperado,
                 EfectivoContado = request.EfectivoContado,
                 Diferencia = newCorte.Diferencia
@@ -303,7 +450,6 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
             Errors = resultado.Errors
         };
     }
-
     public async Task<ValidationResult> InactivateAsync(Venta entidad, string motivo)
     {
         using var transaction = await _context.Database.BeginTransactionAsync();

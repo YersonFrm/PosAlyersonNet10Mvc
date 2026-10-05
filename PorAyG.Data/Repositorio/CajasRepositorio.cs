@@ -31,7 +31,7 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
         => await _context.Cajas.FindAsync(id);
 
     public async Task<Caja?> GetByUsuarioIdAsync(Guid id)
-    => await _context.Cajas.FirstOrDefaultAsync(x => x.UsuarioId == id);
+        => await _context.Cajas.FirstOrDefaultAsync(x => x.UsuarioId == id);
 
     public async Task<ValidationResult> AddAsync(Caja entidad)
     {

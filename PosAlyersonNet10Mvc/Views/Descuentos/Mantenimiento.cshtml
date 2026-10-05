@@ -81,8 +81,8 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="ProductoSucursalId"></label>
                         <div class="col-sm-8">
-                            <select id="ProductoSucursalId"
-                                    cs-selected="@Model.ProductoSucursalId"
+                            <select cs-selected="@Model.ProductoSucursalId"
+                                    asp-for="ProductoSucursalId"
                                     cs-items="@Model.ListaProductos"
                                     class="form-select">
                                 <option value="">-- Seleccione un producto --</option>

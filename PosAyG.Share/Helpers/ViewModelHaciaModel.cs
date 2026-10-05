@@ -146,6 +146,9 @@ public class ViewModelHaciaModel : Profile
         CreateMap<Caja, CajasViewModel>()
             .ReverseMap();
 
+        CreateMap<CortesCajas, CajasCortesViewModel>()
+            .ReverseMap();
+
         CreateMap<Caja, CajaSucursalViewModel>()
            .ReverseMap();
 

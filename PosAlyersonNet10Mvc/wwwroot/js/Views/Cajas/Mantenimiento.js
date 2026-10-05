@@ -24,6 +24,7 @@ function inicializarUsuarioSelect() {
     Usuarios = new TomSelect('#UsuarioId', {
         plugins: ['clear_button'],
         placeholder: 'Selecciona una opción...',
+        
         create: true,
         createFilter: function (input) {
             var resultados = Object.values(this.options).filter(opt =>
@@ -86,7 +87,7 @@ function inicializarSucursalesSelect() {
     SucursalesSelect = new TomSelect('#selectSucursales', {
         plugins: ['remove_button'],
         placeholder: 'Selecciona sucursales...',
-        //dropdownParent: 'body',
+        dropdownParent: 'body',
         create: false,
         onItemAdd: function () {
             this.setTextboxValue('');

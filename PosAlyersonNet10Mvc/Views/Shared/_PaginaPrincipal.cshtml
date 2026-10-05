@@ -27,6 +27,7 @@
 <body>
 
     <div class="wrapper">  
+
         <partial name="_Menu" />
 
         <div class="content-page">
@@ -45,12 +46,10 @@
                             <li class="breadcrumb-item active">@ViewData["breadcrumb"]</li>
                         </ol>
                     </div>
-                </div>
-                
+                </div>                
                 @RenderBody()
-
-
             </div>
+
             <footer class="footer">
                 <div class="container-fluid">
                     <div class="row">

@@ -24,17 +24,23 @@ public class ProductoSucursalesApp : BaseValidationAplicacion, IProductoSucursal
         _productosSucursalesRepositorio
         .GetQueryable()
         .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider);
+
+
     public async Task<List<ProductoSucursalesViewModel>> GetListByProductoId(Guid Id) =>
         await _productosSucursalesRepositorio
               .GetQueryable()
-              .Where(x => x.ProductoId == Id)
+              .Where(x => x.ProductoId == Id && x.Estado)
               .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider)
               .ToListAsync();
+
+
     public async Task<IEnumerable<ProductoSucursalesViewModel>> GetBySucursalId(Guid Id) =>
         _productosSucursalesRepositorio
-        .GetQueryable()
-        .Where(x => x.SucursalId == Id)
+        .GetQueryable(Id)
+        .Where(x => x.Estado)
         .ProjectTo<ProductoSucursalesViewModel>(_mapper.ConfigurationProvider); 
+
+
     public async Task<ValidationResult> InactivateAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>
@@ -56,6 +62,8 @@ public class ProductoSucursalesApp : BaseValidationAplicacion, IProductoSucursal
                 validar.Errors.Add(error);
         });
     }
+
+
     public async Task<ValidationResult> DeleteAsync(Guid id)
     {
         return await EjecutarAsync(async (validar) =>

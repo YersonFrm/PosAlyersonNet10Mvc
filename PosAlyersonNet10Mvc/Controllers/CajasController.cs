@@ -1,13 +1,18 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Entidades;
+using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Ventas;
+using PosAyG.Share.Ventas.Ventas;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Cajas.Controllers;
 
+[Authorize]
 [ControllerDisplayName("Cajas", "Ventas")]
 public class CajasController : BaseController
 {
@@ -61,6 +66,7 @@ public class CajasController : BaseController
     }
 
     [HttpGet]
+
     public async Task<IActionResult> Mantenimiento(Guid Id)
     {
         var esSuperAdmin = _session.IsSuperAdmin;
@@ -98,6 +104,7 @@ public class CajasController : BaseController
         return View(viewmodel);
     }
 
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Mantenimiento(CajasViewModel viewmodel)
     {
@@ -109,8 +116,10 @@ public class CajasController : BaseController
         return CustomResponse(resultado);
     }
 
+
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(Guid Id)
         => CustomResponse(await _cajas.InactivateAsync(Id));
+
 
 }

@@ -68,18 +68,33 @@ var Roles = new TomSelect('#RolId', {
     }
 });
 
-$(document).on("click", "#btnGuardar_usuarios", function (e) {
+$(document).on("click", "#btnGuardar_usuarios", async function (e) {
     e.preventDefault()
     e.stopImmediatePropagation();
 
-    window['btnGuardar_usuarios'].start();
-    Guardarusuarios()
-        .then(() => {
-            window['btnGuardar_usuarios'].stop();
-        })
-        .catch((error) => {
-            window['btnGuardar_usuarios'].stop();
-        });
+    try
+    {
+        btnGuardar_usuarios.start();
+
+        if (!validarFormularioConTabs('#FormMantenimiento-Usuarios')) {
+            MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
+            btnGuardar_usuarios.stop();
+            return;
+        }
+
+        await procesarGuardado(
+            '#FormMantenimiento-Usuarios',
+            '/Usuarios/EditarUsuario/',
+            vistaUsuarios
+        );
+    }
+    catch (e)
+    {
+    }
+    finally
+    {
+        btnGuardar_usuarios.stop();
+    }
 })
 
 $(document).on("click", "#btnCancelar_usuarios", function (e) {

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -7,7 +8,7 @@ using PosAyG.Share.ViewsModels.Admin.RolesViewModels;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Controllers;
 
-
+[Authorize]
 [ControllerDisplayName("Permisos", "Administracion", 2)]
 public class RolesController : BaseController
 {
@@ -24,9 +25,11 @@ public class RolesController : BaseController
     [HttpGet]
     public IActionResult Index() => View();
 
+
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters)
         => Json(await _roles.GetAllQueryAsync(dtParameters));
+
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id, string param = "")
@@ -82,6 +85,7 @@ public class RolesController : BaseController
         return View(viewmodel);
     }
 
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Mantenimiento(RolesViewModel viewmodel)
@@ -94,6 +98,7 @@ public class RolesController : BaseController
 
         return CustomResponse(resultado);
     }
+
 
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Desactivar(Guid Id)

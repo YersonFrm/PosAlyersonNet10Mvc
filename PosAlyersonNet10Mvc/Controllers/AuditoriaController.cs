@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
+[Authorize]
 [ControllerDisplayName("Auditoría", area: "Administracion", orden: 4)]
 public class AuditoriaController : BaseController
 {
@@ -18,6 +20,7 @@ public class AuditoriaController : BaseController
     [HttpGet]
     public IActionResult Index() => View();
 
+
     [HttpPost]
     public async Task<IActionResult> Todos(
         DtParameters dtParameters,
@@ -29,6 +32,7 @@ public class AuditoriaController : BaseController
         return Json(await _auditoria.GetAllQueryAsync(dtParameters, fechaDesde, fechaHasta, accion, entidad));
     }
 
+
     [HttpGet]
     public async Task<IActionResult> VerDetalle(Guid id)
     {
@@ -36,6 +40,7 @@ public class AuditoriaController : BaseController
         if (detalle == null) return NotFound();
         return View(detalle);
     }
+
 
     [HttpGet]
     public async Task<IActionResult> EntidadesDisponibles()

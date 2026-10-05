@@ -16,6 +16,33 @@ function GuardarPost(url, $form) {
     });
 }
 
+
+/**
+ * Valida un formulario que usa tabs, incluyendo los campos de los tabs ocultos
+ * (jQuery Validate los ignora por defecto). Si hay errores, activa el tab del
+ * primer campo inválido para que el usuario lo vea.
+ * @param {string} idForm - ID del formulario (con #).
+ * @returns {boolean} - true si el formulario es válido.
+ */
+function validarFormularioConTabs(idForm) {
+    const $form = $(idForm);
+
+    $.validator.unobtrusive.parse($form);
+    $form.data('validator').settings.ignore = [];
+
+    const valido = $form.valid();
+
+    if (!valido) {
+        const $pane = $form.find('.input-validation-error').first().closest('.tab-pane');
+        if ($pane.length) {
+            const trigger = document.querySelector(`[data-bs-target="#${$pane.attr('id')}"]`);
+            if (trigger) bootstrap.Tab.getOrCreateInstance(trigger).show();
+        }
+    }
+
+    return valido;
+}
+
 /**
  * Valida y envía un formulario, manejando la UI de éxito/error.
  * @param {string} idForm - ID del formulario (con #).
@@ -28,6 +55,7 @@ async function procesarGuardado(idForm, url, modal) {
 
     // 1. Re-parsear y Validar
     $.validator.unobtrusive.parse($form);
+
     if (!$form.valid())
     {
         MensajeVentanaAdvertencia('Existen campos obligatorios, <br/> <strong>¡Por favor verifique!</strong>');
@@ -93,7 +121,7 @@ async function GuardadEntidad(Url, Entidad, callback) {
                                 text: 'Ir al Login',
                                 btnClass: 'btn-primary',
                                 action: function () {
-                                    window.location.href = '/Admin/Usuarios/Login';
+                                    window.location.href = '/Usuarios/Login';
                                 }
                             }
                         }

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
@@ -10,7 +11,7 @@ using QuestPDF.Infrastructure;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Ventas.Controllers;
 
-
+[Authorize]
 [ControllerDisplayName("Cotizaciones", "Ventas")]
 public class CotizacionesController : BaseController
 {
