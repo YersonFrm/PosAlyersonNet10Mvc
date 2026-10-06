@@ -11,7 +11,8 @@ function verificarCaja() {
         url: 'Ventas/VerificarEstadoCaja',
         method: 'GET',
         dataType: 'json',
-        success: function (data) {
+        success: function (datos) {
+            var data = datos.data; // Asignar el objeto recibido a la variable data
             if (data.estado === 'sin_caja') {
                 $.confirm({
                     title: false,

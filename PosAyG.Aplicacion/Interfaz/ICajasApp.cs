@@ -19,6 +19,7 @@ public interface ICajasApp
     Task<DtResult<CajasQuerys>> GetAllQueryAsync(DtParameters? dtParameters = null, Guid? sucursalId = null);
     Task<DtResult<MovimientosCajaQuerys>> GetAllQueryMovimientosAsync(DtParameters? dtParameters = null, string? fechaDesde = null, string? fechaHasta = null, Guid? cajaId = null, string? tipo = null, Guid? sucursalId = null);
     Task<CajasViewModel?> GetByIdAsync(Guid id);
+    Task<CajasViewModel?> GetByIdAsyncWithOutFilter(Guid id);
     Task<IEnumerable<CajasAbiertasViewModel>> GetCajasAbiertasAsync(Guid? sucursalId = null);
     Task<IEnumerable<CajasCortesViewModel>> GetCortesCajasByCajaIdAsync(Guid cajaId);
     Task<CajasViewModel?> GetPorUsuarioIdAsync(Guid usuarioId);

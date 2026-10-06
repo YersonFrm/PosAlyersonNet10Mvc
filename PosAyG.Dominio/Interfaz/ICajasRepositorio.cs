@@ -11,6 +11,7 @@ public interface ICajasRepositorio
     Task<Caja?> GetByIdAsync(Guid id);
     Task<Caja?> GetByUsuarioIdAsync(Guid id);
     IQueryable<Caja> GetQueryable(Guid? sucursalId = null);
+    IQueryable<Caja> GetQueryableIgnoreFilter(Guid? sucursalId = null);
     Task<ValidationResult> InactivateAsync(Caja entidad);
     Task<ValidationResult> UpdateAsync(Caja entidad);
 }

@@ -6,6 +6,7 @@
     Layout = null;
 
     Guid cajaSucursalId = ViewBag.CajaSucursalId ?? Guid.Empty;
+    string estadoCaja = ViewBag.Estado ?? string.Empty;
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -115,6 +116,8 @@
                                     @if (cajaSucursalId != Guid.Empty && s.Id == cajaSucursalId)
                                     {
                                         <span class="badge bg-info text-white"> 🛒 Cajero</span>
+                                        <span> | </span>
+                                        <span class="badge bg-info text-white"> @estadoCaja</span>
                                     }
                                 </div>
                                 <small class="text-muted">@s.Direccion</small>

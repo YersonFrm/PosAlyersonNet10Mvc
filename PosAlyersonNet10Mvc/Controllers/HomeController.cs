@@ -162,11 +162,12 @@ public class HomeController : BaseController
 
         if (cajaId.HasValue && cajaId.Value != Guid.Empty)
         {
-            var cajadb = await _cajasApp.GetByIdAsync(cajaId.Value);
+            var cajadb = await _cajasApp.GetByIdAsyncWithOutFilter(cajaId.Value);
 
             if (cajadb != null)
             {
                 ViewBag.CajaSucursalId = cajadb.SucursalId;
+                ViewBag.Estado = cajadb.Estado.ToString();
             }
         }
 
@@ -200,7 +201,7 @@ public class HomeController : BaseController
             if (cajadb != null && cajadb.SucursalId == sucursalId)
             {
                 _sessionServicios.AgregarClaimsSession("IsVendedor", true);
-                return RedirectToAction("NuevaVenta", "Ventas", new { area = "Ventas" });
+                return RedirectToAction("NuevaVenta", "Ventas");
             }
         }
 

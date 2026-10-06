@@ -24,7 +24,7 @@ function inicializarUsuarioSelect() {
     Usuarios = new TomSelect('#UsuarioId', {
         plugins: ['clear_button'],
         placeholder: 'Selecciona una opción...',
-        
+        dropdownParent: 'body',
         create: true,
         createFilter: function (input) {
             var resultados = Object.values(this.options).filter(opt =>

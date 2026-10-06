@@ -15,7 +15,6 @@ using PosAyG.Share.Ventas;
 using PosAyG.Share.Ventas.Movimientos;
 using PosAyG.Share.ViewsModels.Ventas.Ventas;
 
-
 namespace PosAyG.Aplicacion.Servicios;
 
 public class CajasApp : BaseValidationAplicacion, ICajasApp
@@ -26,8 +25,7 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
     private readonly IUsuarioRepositorio _usuarioRepositorio;
     private readonly IMapper _mapper;
     private readonly IValidator<CajasViewModel> _validator;
-    private readonly IValidator<RegistrarMovimientoRequest> _Movimientovalidator;
-
+    private readonly IValidator<RegistrarMovimientoRequest> _Movimientovalidator;    
     private readonly ISessionServicios _sessionServicios;
 
     public CajasApp(ICajasRepositorio cajasRepositorio,
@@ -48,7 +46,6 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
         _usuarioRepositorio = usuarioRepositorio;
         _cajasCoretesRepositorio = cajasCoretesRepositorio;
     }
-
 
     #region CAJAS
 
@@ -120,10 +117,21 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
 
     public async Task<ValidationResult> UpdateAsync(CajasViewModel viewModel)
     {
+        if (viewModel.Cajas == null)
+            viewModel.Cajas = new();
+
+        viewModel.Cajas.Add(new()
+        {
+            Nombre = viewModel.Nombre,
+            SucursalId = viewModel.SucursalId
+        });
+
         return await EjecutarAsync(viewModel, _validator, async (validar) =>
         {
             var entidad = _mapper.Map<Caja>(viewModel);
+
             var resultado = await _cajasRepositorio.UpdateAsync(entidad);
+
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
         });
@@ -202,7 +210,6 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
         return await query.ProjectTo<MovimientosCajaViewModel>(_mapper.ConfigurationProvider)
                     .ToListAsync();
     }
-
 
     public async Task<DtResult<MovimientosCajaQuerys>> GetAllQueryMovimientosAsync(DtParameters? dtParameters = null,
                                                                                    string? fechaDesde = null,
@@ -283,4 +290,20 @@ public class CajasApp : BaseValidationAplicacion, ICajasApp
 
     #endregion
 
+    #region SIN FILTROS
+
+    public async Task<CajasViewModel?> GetByIdAsyncWithOutFilter(Guid id)
+    {
+        var entidad = await _cajasRepositorio
+                            .GetQueryableIgnoreFilter()
+                            .FirstOrDefaultAsync(x => x.Id == id);
+
+        return _mapper.Map<CajasViewModel>(entidad);
+
+    }
+  
+
+
+
+    #endregion
 }

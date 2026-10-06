@@ -21,17 +21,19 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
 
     public IQueryable<Caja> GetQueryable(Guid? sucursalId = null)
         => _context.Cajas
-            .Include(x => x.Usuario)
-            .Include(x => x.Sucursal)
-            .AsSplitQuery()
-            .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId)
-            .AsQueryable();
+                   .Include(x => x.Usuario)
+                   .Include(x => x.Sucursal)
+                   .AsSplitQuery()
+                   .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId)
+                   .AsQueryable();
 
     public async Task<Caja?> GetByIdAsync(Guid id)
-        => await _context.Cajas.FindAsync(id);
+        => await _context.Cajas
+                         .FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<Caja?> GetByUsuarioIdAsync(Guid id)
-        => await _context.Cajas.FirstOrDefaultAsync(x => x.UsuarioId == id);
+        => await _context.Cajas                         
+                         .FirstOrDefaultAsync(x => x.UsuarioId == id);
 
     public async Task<ValidationResult> AddAsync(Caja entidad)
     {
@@ -209,4 +211,14 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
             await _context.SaveChangesAsync();
         });
     }
+
+    //CASO EXCEPCIONAL, PARA PODER VER TODAS LAS CAJAS, INDEPENDIENTE DE LA SUCURSAL
+    public IQueryable<Caja> GetQueryableIgnoreFilter(Guid? sucursalId = null)
+        => _context.Cajas
+                   .IgnoreQueryFilters()
+                   .Include(x => x.Usuario)
+                   .Include(x => x.Sucursal)
+                   .AsSplitQuery()               
+                   .AsQueryable();
+
 }
