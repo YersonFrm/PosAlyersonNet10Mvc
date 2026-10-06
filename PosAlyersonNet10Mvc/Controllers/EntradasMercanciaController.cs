@@ -70,7 +70,6 @@ public class EntradasMercanciaController : BaseController
             if (viewmodel is null) return NotFound();
         }
 
-
         //SI TIENE LOS PERMISOS PUEDE ELEGIR ENTRE SUCURSALES
         var sucursales = await _sucursalesServicio.GetAllAsync();
         if (sucursales.Count() > 1)

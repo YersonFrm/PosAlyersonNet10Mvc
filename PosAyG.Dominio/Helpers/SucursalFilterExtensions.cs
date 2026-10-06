@@ -37,6 +37,9 @@ public static class SucursalFilterExtensions
         if (session.IsSuperAdmin)
             return query;
 
+        // EST MAL, POR QUE AUN TENIENDO VARIAS SUCURSALES ASIGNADAS, SI ESTE NO TIENE EL PERMISO DE PODER GESTIONAR SUCURSALES,
+        // SOLO DEBERIA VER LA SUCURSAL SELECCIONADA
+
         var sucursalesAsignadas = session.ObtenerSucursalesIdAsignadas();
 
         if (!sucursalesAsignadas.Any())

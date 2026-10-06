@@ -99,6 +99,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
                 method.Invoke(this, new object[] { modelBuilder });
             });
     }
+
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         // ══════════════════════════════════════════════════════════════════
@@ -233,6 +234,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
 
         return registros;
     }
+
     private string SerializarPropiedades(PropertyValues valores)
     {
         var dict = new Dictionary<string, object?>();
@@ -241,17 +243,19 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
 
         return System.Text.Json.JsonSerializer.Serialize(dict);
     }
+
     private void AplicarFiltroSucursal<T>(ModelBuilder builder) where T : class, ITieneSucursal
     {
         builder.Entity<T>().HasQueryFilter(e =>
              IgnorarFiltroSucursal ||
-            _session == null ||
-            _session.IsSuperAdmin ||
+            _session == null       ||
+            _session.IsSuperAdmin  ||
             _session.ObtenerSucursalId() == Guid.Empty ||
-            (_session.ObtenerSucursalesIdAsignadas().Count > 1 &&
-            _session.TienePermisoEspecial("gestionar_sucursales_asignadas")) ||
+            (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales) ||
+
+            //si la entidad tiene SucursalId, filtrar por la sucursal del usuario
             e.SucursalId == _session.ObtenerSucursalId()
+            
         );
     }
-
 }
