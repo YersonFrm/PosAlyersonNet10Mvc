@@ -108,30 +108,7 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
         // ══════════════════════════════════════════════════════════════════
         if (_session != null)
         {
-            var activa = _session.ObtenerSucursalId();
-            var permitidas = _session.ObtenerSucursalesDisponibles();
-
-            var entidadesNuevas = ChangeTracker.Entries()
-                .Where(e => e.Entity is ITieneSucursal && e.State == EntityState.Added)
-                .ToList();
-
-            foreach (var entry in ChangeTracker.Entries()
-                  .Where(e => e.Entity is ITieneSucursal && e.State == EntityState.Added))
-            {
-                var entidad = (ITieneSucursal)entry.Entity;
-
-                if (entidad.SucursalId == Guid.Empty)
-                {
-                    if (activa == Guid.Empty)
-                        throw new InvalidOperationException("No hay una sucursal activa. Elige una sucursal para continuar.");
-
-                    entidad.SucursalId = activa;
-                }
-                else if (!permitidas.Contains(entidad.SucursalId))
-                {
-                    throw new InvalidOperationException("No tienes acceso a la sucursal indicada.");
-                }
-            }
+            await ValidarSucursalDeCambiosAsync(cancellationToken);
         }
 
         // ══════════════════════════════════════════════════════════════════
@@ -256,4 +233,66 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
                _session == null ||
                e.SucursalId == _session.ObtenerSucursalId());
     }
+
+    private async Task ValidarSucursalDeCambiosAsync(CancellationToken ct)
+    {
+        var entradas = ChangeTracker.Entries()
+            .Where(e => e.Entity is ITieneSucursal &&
+                        (e.State == EntityState.Modified || e.State == EntityState.Deleted))
+            .ToList();
+
+        foreach (var entry in entradas)
+        {
+            var entidad = (ITieneSucursal)entry.Entity;
+            var esBorrado = entry.State == EntityState.Deleted;
+            var propiedad = entry.Property(nameof(ITieneSucursal.SucursalId));
+
+            var sucursalBd = entidad.SucursalId;
+
+            // El valor en memoria NO es confiable cuando:
+            //  · se borra (stub o ViewModel mapeado)
+            //  · SucursalId está marcada como modificada (Update(model))
+            //  · está vacío (stub con Attach + IsModified en otra propiedad)
+            if (esBorrado || propiedad.IsModified || entidad.SucursalId == Guid.Empty)
+            {
+                var leida = await LeerSucursalDeBdAsync(entry, ct);
+
+                // Falla cerrado, y con el mismo mensaje exista o no el registro:
+                // no revela si pertenece a otra sucursal.
+                if (leida == null)
+                    throw new InvalidOperationException("El registro no existe o no tienes acceso a él.");
+
+                sucursalBd = leida.Value;
+            }
+
+            // 1) El registro debe vivir hoy en una sucursal a la que el usuario accede
+            if (!_session!.PuedeAccederASucursal(sucursalBd))
+                throw new InvalidOperationException("No tienes acceso a este registro.");
+
+            // 2) Si la edición MUEVE el registro, el destino también debe ser accesible.
+            //    Solo aplica si SucursalId se va a escribir: en un stub no entra en el UPDATE.
+            if (!esBorrado && propiedad.IsModified
+                && sucursalBd != entidad.SucursalId
+                && !_session.PuedeAccederASucursal(entidad.SucursalId))
+                throw new InvalidOperationException("No tienes acceso a la sucursal indicada.");
+        }
+    }
+      
+    private async Task<Guid?> LeerSucursalDeBdAsync(EntityEntry entry, CancellationToken ct)
+    {
+        // Por si GetDatabaseValuesAsync respeta el filtro global: SuperAdmin o quien gestiona
+        // varias debe poder leer registros de sus otras sucursales.
+        var previo = IgnorarFiltroSucursal;
+        IgnorarFiltroSucursal = true;
+        try
+        {
+            var bd = await entry.GetDatabaseValuesAsync(ct);
+            return bd?.GetValue<Guid>(nameof(ITieneSucursal.SucursalId));
+        }
+        finally
+        {
+            IgnorarFiltroSucursal = previo;
+        }
+    }
+
 }

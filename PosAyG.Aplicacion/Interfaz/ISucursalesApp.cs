@@ -1,5 +1,6 @@
 ﻿using FluentValidation.Results;
 using PosAyG.Aplicacion.Helpers.Filtros;
+using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Helpers;
 using PosAyG.Dominio.Querys;
 using PosAyG.Dominio.Querys.Admin;
@@ -17,5 +18,6 @@ public interface ISucursalesApp
     Task<DtResult<SucursalesQuerys>> GetAllQueryAsync(DtParameters dtParameters);
     Task<SucursalesViewModel?> GetByIdAsync(Guid? id = null);
     Task<ValidationResult> InactivateAsync(Guid id);
+    Task<List<Sucursales>> ObtenerElegiblesAsync();
     Task<ValidationResult> UpdateAsync(SucursalesViewModel viewModel);
 }

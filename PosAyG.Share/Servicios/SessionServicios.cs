@@ -27,7 +27,9 @@ public class SessionServicios : ISessionServicios
         => IsAutenticated() ? _accessor.HttpContext?.Session.GetString("NombreSucursal") ?? "SIN SUCURSAL" : string.Empty;
 
     public bool IsSuperAdmin
-        => _accessor.HttpContext?.User.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total") ?? false;
+        => _accessor.HttpContext?.User.HasClaim(
+            c => c.Type == "superadministrador" && 
+            c.Value == "super_admin_control_total") ?? false;
 
     public bool IsVendedor
     => ObtenerClaimsSession<bool>("IsVendedor");
@@ -35,15 +37,16 @@ public class SessionServicios : ISessionServicios
     public bool PuedeGestionarSucursales =>
         IsAutenticated() && (IsSuperAdmin ||
          (TienePermisoEspecial("gestionar_sucursales_asignadas")
-          && ObtenerSucursalesDisponibles().Count > 1));
+          && ObtenerSucursalesIdAsignadas().Count > 1));
 
-    public bool TieneSucursalActiva => ObtenerSucursalId() != Guid.Empty;
+    public bool TieneSucursalActiva 
+        => ObtenerClaimsSession<Guid>("SucursalActiva") != Guid.Empty;
 
     public bool SinSucursalesAsignadas =>
-        IsAutenticated() && ObtenerSucursalesDisponibles().Count == 0;
+        IsAutenticated() && ObtenerSucursalesIdAsignadas().Count == 0;
 
     public bool RequiereElegirSucursal =>
-        IsAutenticated() && ObtenerSucursalesDisponibles().Count > 0 && !TieneSucursalActiva;
+       IsAutenticated() && !TieneSucursalActiva && ObtenerSucursalesIdAsignadas().Count > 1;
 
     public Guid ObtenerUserId()
         => IsAutenticated() ? Guid.Parse(_accessor.HttpContext.User.GetUserId()) : Guid.Empty;
@@ -55,31 +58,26 @@ public class SessionServicios : ISessionServicios
     {
         if (!IsAutenticated()) return Guid.Empty;
 
-        var activa = ObtenerClaimsSession<Guid>("SucursalActiva");
+        var sucursalesAsignadas = ObtenerSucursalesIdAsignadas();
 
-        // Nunca adivinar. La activa también debe estar en los claims de ESTE usuario:
-        // evita que un valor residual de Session de otro usuario (mismo navegador) valga.
-        return activa != Guid.Empty && ObtenerSucursalesDisponibles().Contains(activa)
-            ? activa
-            : Guid.Empty;
+        if (sucursalesAsignadas.Count == 1) return sucursalesAsignadas[0];
+
+        var sucursalactiva = ObtenerClaimsSession<Guid>("SucursalActiva");
+
+        if (sucursalactiva == Guid.Empty) return Guid.Empty;
+
+        return sucursalactiva;
     }
 
     public bool TienePermisoEspecial(string permiso)
         => _accessor.HttpContext?.User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == permiso) ?? false;
 
-    public List<Guid> ObtenerSucursalesDisponibles()
+    public List<Guid> ObtenerSucursalesIdAsignadas()
     {
-        if (PuedeGestionarSucursales)
-        {
-            return _accessor.HttpContext?.User
+        return _accessor.HttpContext?.User
                 .FindAll("SucursalId")
                 .Select(c => Guid.Parse(c.Value))
                 .ToList() ?? new();
-        }
-            
-
-        var activa = ObtenerSucursalId();
-        return activa == Guid.Empty ? new List<Guid>() : new List<Guid> { activa };
     }
 
     public void AgregarClaimsSession<T>(string nameSession, T valorSession)
@@ -127,6 +125,19 @@ public class SessionServicios : ISessionServicios
         }
 
         return default!;
+    }
+
+    public bool PuedeAccederASucursal(Guid sucursalId)
+    {
+        if (!IsAutenticated() || sucursalId == Guid.Empty) return false;
+
+        // SuperAdmin: todas. Que exista y esté activa lo valida ActivarAsync; al guardar, la FK.
+        if (IsSuperAdmin) return true;
+
+        if (!ObtenerSucursalesIdAsignadas().Contains(sucursalId)) return false;
+
+        // Con permiso: cualquiera de sus asignadas. Sin permiso: solo la activa.
+        return PuedeGestionarSucursales || sucursalId == ObtenerSucursalId();
     }
 
     public void BorrarSession()

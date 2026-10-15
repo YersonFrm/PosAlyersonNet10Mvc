@@ -51,14 +51,24 @@ public class UsuariosController : BaseController
             return View(model);
         }
 
-        // Ninguna sucursal asignada: no hay nada que elegir
-        if (_session.ObtenerSucursalesDisponibles().Count == 0)
+
+        if (_session.IsSuperAdmin)
         {
-            if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
+            return Redirect("/Home/SeleccionarSucursal");
+        }
+
+
+
+
+        // Ninguna sucursal asignada: no hay nada que elegir
+        if (_session.IsSuperAdmin && _session.ObtenerSucursalesIdAsignadas().Count == 0)
+        {
+            //if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
 
             TempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
             TempData["ErrorTipo"] = "Sin sucursal";
             TempData["ErrorStatusCode"] = 403;
+
             return Redirect("/Home/Error");
         }
 

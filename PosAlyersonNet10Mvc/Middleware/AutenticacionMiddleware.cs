@@ -109,12 +109,7 @@ public class AutenticacionMiddleware
 
             // 3a. Ninguna sucursal asignada → no hay nada que elegir
             if (session.SinSucursalesAsignadas && !rutaBootstrap)
-            {
-                if (esSuperAdmin && !esAjax)
-                {
-                    context.Response.Redirect("/Admin/Sucursales/Index");
-                    return;
-                }
+            {               
 
                 if (esAjax)
                 {

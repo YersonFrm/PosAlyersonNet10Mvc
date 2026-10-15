@@ -147,7 +147,7 @@ public class HomeController : BaseController
     [HttpGet]
     public async Task<IActionResult> SeleccionarSucursal()
     {
-        var asignadas = _sessionServicios.ObtenerSucursalesDisponibles();
+        var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
 
         if (asignadas.Count == 0) return Redirect("/Home/Error");
 

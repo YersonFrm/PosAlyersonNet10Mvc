@@ -244,7 +244,7 @@ public class ProductosController : BaseController
         bool esReporteMultiple = false;
 
         var tienePermisoTodas = _sessionServicio.IsSuperAdmin
-             || _sessionServicio.ObtenerSucursalesDisponibles().Count > 1;
+             || _sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1;
 
         if (tienePermisoTodas)
         {

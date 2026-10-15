@@ -49,6 +49,17 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
         return queryFilter.AplicarFiltroGenerico(dtParameters);
     }
 
+    public async Task<List<Sucursales>> ObtenerElegiblesAsync()
+    {
+        // Catálogo SIN pasar por Entidad(): ese método filtra por asignadas
+        var activas = (await _sucursalesRepositorio.GetQueryable()).Where(s => s.Estado);
+
+        if (_sessionServicios.IsSuperAdmin) return activas.ToList();
+
+        var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
+        return activas.Where(s => asignadas.Contains(s.Id)).ToList();
+    }
+
     public async Task<SucursalesViewModel?> GetByIdAsync(Guid? id = null)
     {
         var sucursalId = id ?? _sessionServicios.ObtenerSucursalId();
@@ -148,13 +159,11 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
         });
     }
 
-
-
     public async Task<ValidationResult<SucursalActivaResultado>> ActivarSucursalAsync(Guid sucursalId)
     {
         return await EjecutarAsync<SucursalActivaResultado>(async r =>
         {
-            var asignadas = _sessionServicios.ObtenerSucursalesDisponibles();
+            var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
 
             // El id llega del cliente: debe estar entre las asignadas
             if (sucursalId == Guid.Empty || !asignadas.Contains(sucursalId))
@@ -163,11 +172,20 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
                 return;
             }
 
-            // 1) La activa PRIMERO: las consultas siguientes pasan por el filtro global
-            _sessionServicios.AgregarClaimsSession("SucursalActiva", sucursalId);
-
-            // 2) Nombres para el menú: todas las asignadas si gestiona varias, si no solo la activa
             var catalogo = (await _sucursalesRepositorio.GetQueryable()).ToList();
+
+            var permitidas = catalogo
+                .Where(s => s.Estado && (_sessionServicios.IsSuperAdmin || asignadas.Contains(s.Id)))
+                .Select(s => s.Id)
+                .ToList();
+
+            if (sucursalId == Guid.Empty || !permitidas.Contains(sucursalId))
+            {
+                r.Errors.Add(new ValidationFailure("Sucursal", "No tienes acceso a la sucursal seleccionada."));
+                return;
+            }
+
+            _sessionServicios.AgregarClaimsSession("SucursalActiva", sucursalId);
 
             var nombres = catalogo
                 .Where(s => _sessionServicios.PuedeGestionarSucursales ? asignadas.Contains(s.Id) : s.Id == sucursalId)

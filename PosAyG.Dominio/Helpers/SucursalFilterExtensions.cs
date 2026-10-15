@@ -21,11 +21,18 @@ public static class SucursalFilterExtensions
         Expression<Func<T, Guid>> selectorSucursalId)
         where T : class
     {
-        // Sin el permiso: solo la activa. sucursalIdOpt se ignora (el filtro del DataTable ni se muestra).
+        var puntual = sucursalIdOpt.HasValue && sucursalIdOpt != Guid.Empty;
+
+        // SuperAdmin: todas (o la puntual), sin pasar por los claims
+        if (session.IsSuperAdmin)
+            return puntual
+                ? query.IgnoreQueryFilters().Where(Igual(selectorSucursalId, sucursalIdOpt!.Value))
+                : query.IgnoreQueryFilters();
+
         if (!session.PuedeGestionarSucursales)
             return query.Where(Igual(selectorSucursalId, session.ObtenerSucursalId()));
 
-        var asignadas = session.ObtenerSucursalesDisponibles();
+        var asignadas = session.ObtenerSucursalesIdAsignadas();
 
         // Con filtro puntual: solo si está entre las asignadas
         var alcance = sucursalIdOpt.HasValue && sucursalIdOpt != Guid.Empty

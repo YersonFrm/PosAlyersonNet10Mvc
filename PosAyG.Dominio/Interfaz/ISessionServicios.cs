@@ -17,8 +17,9 @@ public interface ISessionServicios
     bool IsAutenticated();
     Guid ObtenerCajaId();
     T ObtenerClaimsSession<T>(string nombreValor);
-    List<Guid> ObtenerSucursalesDisponibles();
+    List<Guid> ObtenerSucursalesIdAsignadas();
     Guid ObtenerSucursalId();
     Guid ObtenerUserId();
+    bool PuedeAccederASucursal(Guid sucursalId);
     bool TienePermisoEspecial(string permiso);
 }

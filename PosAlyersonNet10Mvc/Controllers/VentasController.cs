@@ -192,7 +192,7 @@ public class VentasController : BaseController
             return CustomResponseError("Caja no encontrada.");
 
         if (esAjena && !_session.IsSuperAdmin
-            && !_session.ObtenerSucursalesDisponibles().Contains(caja.SucursalId))
+            && !_session.ObtenerSucursalesIdAsignadas().Contains(caja.SucursalId))
             return CustomResponseError("No tienes acceso a la sucursal de esta caja.");
 
         if (caja.Estado != CajasEstadoEnum.Abierta)
