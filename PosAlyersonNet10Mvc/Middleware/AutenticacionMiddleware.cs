@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using PosAyG.Dominio.Interfaz;
 
 namespace PosAlyersonNet10Mvc.Middleware;
 
@@ -40,224 +41,199 @@ public class AutenticacionMiddleware
         _tempDataFactory = tempDataFactory;
     }
 
-    public async Task InvokeAsync(HttpContext context)
+    public async Task InvokeAsync(HttpContext context, ISessionServicios session)
     {
-        var tempData = _tempDataFactory.GetTempData(context);
         var ruta = context.Request.Path.Value ?? string.Empty;
+        var esRaiz = ruta == "/";
 
-        // 1. Raíz
-        if (ruta == "/")
+        // 1. Rutas excluidas y estáticos (la raíz NO se excluye: también debe tener sucursal)
+        if (!esRaiz)
         {
-            var resultadoAuth = await context.AuthenticateAsync();
-            if (!resultadoAuth.Succeeded)
+            bool esExcluida = _rutasExactas.Any(r => ruta.Equals(r, StringComparison.OrdinalIgnoreCase))
+                           || _rutasPrefijos.Any(r => ruta.StartsWith(r, StringComparison.OrdinalIgnoreCase));
+
+            bool esEstatico = ruta.StartsWith("/css", StringComparison.OrdinalIgnoreCase) ||
+                              ruta.StartsWith("/js", StringComparison.OrdinalIgnoreCase) ||
+                              ruta.StartsWith("/lib", StringComparison.OrdinalIgnoreCase) ||
+                              ruta.StartsWith("/images", StringComparison.OrdinalIgnoreCase) ||
+                              ruta.StartsWith("/fonts", StringComparison.OrdinalIgnoreCase) ||
+                              ruta.StartsWith("/hubs", StringComparison.OrdinalIgnoreCase) ||
+                              Path.HasExtension(ruta);
+
+            if (esExcluida || esEstatico)
+            {
+                await _next(context);
+                return;
+            }
+        }
+
+        // 2. Autenticación — ANTES de tocar resultado.Principal
+        var resultado = await context.AuthenticateAsync();
+        var autenticado = resultado.Succeeded && resultado.Principal?.Identity?.IsAuthenticated == true;
+        var esAjax = EsAjax(context.Request);
+
+        if (!autenticado)
+        {
+            if (esRaiz)
             {
                 context.Response.Redirect("/Usuarios/Login");
                 return;
             }
-            await _next(context);
-            return;
-        }
-
-        // 2. Rutas excluidas y estáticos
-        bool esExcluida = _rutasExactas.Any(r =>
-                      ruta.Equals(r, StringComparison.OrdinalIgnoreCase))
-                          ||
-                          _rutasPrefijos.Any(r =>
-                              ruta.StartsWith(r, StringComparison.OrdinalIgnoreCase));
-
-        bool esEstatico = ruta.StartsWith("/css", StringComparison.OrdinalIgnoreCase) ||
-                          ruta.StartsWith("/js", StringComparison.OrdinalIgnoreCase) ||
-                          ruta.StartsWith("/lib", StringComparison.OrdinalIgnoreCase) ||
-                          ruta.StartsWith("/images", StringComparison.OrdinalIgnoreCase) ||
-                          ruta.StartsWith("/fonts", StringComparison.OrdinalIgnoreCase) ||
-                          ruta.StartsWith("/hubs", StringComparison.OrdinalIgnoreCase) ||
-                          Path.HasExtension(ruta);
-
-        if (esExcluida || esEstatico)
-        {
-            await _next(context);
-            return;
-        }
-
-        var resultado = await context.AuthenticateAsync();
-        var autenticado = resultado.Succeeded &&
-                          resultado.Principal?.Identity?.IsAuthenticated == true;
-
-        var usuario = resultado.Principal;
-        var esSuperAdmin = usuario!.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total");
-
-        // ← Leer "IsVendedor" desde Session (no Claims)
-        var isVendedorJson = context.Session.GetString("IsVendedor");
-        var esVendedor = !string.IsNullOrEmpty(isVendedorJson) &&
-                         System.Text.Json.JsonSerializer.Deserialize<bool>(isVendedorJson);
-        // 3. Verificar autenticación
-        if (!autenticado)
-        {
-            bool esAjax = context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
-                          context.Request.ContentType?.Contains("application/json") == true;
 
             if (esAjax)
             {
-                context.Response.StatusCode = 401;
-                context.Response.ContentType = "application/json";
-                var htmlBody = $@"
-                <div class='text-center py-2'>
-                    <div style='font-size:2.5rem; line-height:1;'>🔒</div>
-                    <h5 class='fw-bold mt-2 mb-1'>Sesión Expirada</h5>
-                    <p class='text-muted mb-0'>Por favor inicia sesión nuevamente para continuar.</p>
-                </div>";
-
-                await context.Response.WriteAsync(
-                    System.Text.Json.JsonSerializer.Serialize(new
-                    {
-                        exito = false,
-                        codigo = 401,
-                        mensaje = "Sesión expirada. Por favor inicia sesión nuevamente.",
-                        htmlBody = htmlBody
-                    })
-                );
+                await RechazarAjaxAsync(context, 401, "🔒", "Sesión Expirada",
+                    "Por favor inicia sesión nuevamente para continuar.",
+                    "Sesión expirada. Por favor inicia sesión nuevamente.");
                 return;
             }
 
-            tempData["ErrorMensaje"] = "Sesión expirada. Por favor inicia sesión nuevamente.";
-            tempData["ErrorTipo"] = "Session Expirada";
-            tempData["ErrorStatusCode"] = 401;
-
-            ((TempDataDictionary)tempData).Save();
-
-            context.Response.Redirect("/Home/Error");
+            RedirigirAError(context, 401, "Session Expirada",
+                "Sesión expirada. Por favor inicia sesión nuevamente.");
             return;
         }
 
-        var controlador = context.GetRouteValue("controller")?.ToString()?.ToLower();
+        var usuario = resultado.Principal!;
+        var esSuperAdmin = usuario.HasClaim(c => c.Type == "superadministrador" && c.Value == "super_admin_control_total");
 
-        // 4. Verificar sucursal ← AHORA sí, ya sabemos que está autenticado
-        var sucursalId = resultado.Principal!.FindFirst("SucursalId")?.Value;
-        if (string.IsNullOrEmpty(sucursalId) || sucursalId == Guid.Empty.ToString())
+        // 3. Sucursal activa: TODOS deben tener una.
+        //    SuperAdmin sin sucursales asignadas solo entra a Sucursales/Usuarios para crear la primera.
+        var exentaDeSucursal = new[] { "/Home/Error", "/Alertas" }
+            .Any(r => ruta.StartsWith(r, StringComparison.OrdinalIgnoreCase));
+
+        if (!exentaDeSucursal)
         {
-            var rutasSinSucursal = new[]
+            var rutaBootstrap = esSuperAdmin &&
+                (ruta.StartsWith("/Admin/Sucursales", StringComparison.OrdinalIgnoreCase) ||
+                 ruta.StartsWith("/Admin/Usuarios", StringComparison.OrdinalIgnoreCase));
+
+            // 3a. Ninguna sucursal asignada → no hay nada que elegir
+            if (session.SinSucursalesAsignadas && !rutaBootstrap)
             {
-                "/Home",
-                "/Alertas",
-                "/Admin"
-            };
-
-            bool necesitaSucursal = !rutasSinSucursal.Any(r =>
-                ruta.StartsWith(r, StringComparison.OrdinalIgnoreCase));
-
-            if (necesitaSucursal)
-            {
-                bool esAjax = context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
-                              context.Request.ContentType?.Contains("application/json") == true;
-
-                if (esAjax)
+                if (esSuperAdmin && !esAjax)
                 {
-                    context.Response.StatusCode = 403;
-                    context.Response.ContentType = "application/json";
-                    var htmlBody = $@"
-                    <div class='text-center py-2'>
-                        <div style='font-size:2.5rem; line-height:1;'>🏢</div>
-                        <h5 class='fw-bold mt-2 mb-1'>Sin Sucursal Asignada</h5>
-                        <p class='text-muted mb-0'>No tienes una sucursal asignada. Contacta al administrador.</p>
-                    </div>";
-                    await context.Response.WriteAsync(
-                        System.Text.Json.JsonSerializer.Serialize(new
-                        {
-                            exito = false,
-                            codigo = 403,
-                            mensaje = "No tienes una sucursal asignada.",
-                            htmlBody = htmlBody
-                        })
-                    );
+                    context.Response.Redirect("/Admin/Sucursales/Index");
                     return;
                 }
 
-                tempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
-                tempData["ErrorTipo"] = "Sin sucursal";
-                tempData["ErrorStatusCode"] = 403;
+                if (esAjax)
+                {
+                    await RechazarAjaxAsync(context, 403, "🏢", "Sin Sucursal Asignada",
+                        "No tienes una sucursal asignada. Contacta al administrador.",
+                        "No tienes una sucursal asignada.");
+                    return;
+                }
 
-                ((TempDataDictionary)tempData).Save();
+                RedirigirAError(context, 403, "Sin sucursal",
+                    "No tienes una sucursal asignada. Contacta al administrador.");
+                return;
+            }
 
-                context.Response.Redirect("/Home/Error");
+            // 3b. Tiene asignadas pero no activa (no eligió, o la Session caducó) → elegir
+            if (session.RequiereElegirSucursal)
+            {
+                if (esAjax)
+                {
+                    await RechazarAjaxAsync(context, 403, "🏢", "Elige una sucursal",
+                        "Tu sesión no tiene sucursal activa. Elige una para continuar.",
+                        "Debes elegir una sucursal para continuar.",
+                        "/Home/SeleccionarSucursal");
+                    return;
+                }
+
+                context.Response.Redirect("/Home/SeleccionarSucursal");
                 return;
             }
         }
 
-        if (!esSuperAdmin)
+        // La raíz (dashboard) no pasa por la verificación de permisos
+        if (esRaiz)
         {
-            // 5. Verificar permiso de ver
-            if (!string.IsNullOrEmpty(controlador))
+            await _next(context);
+            return;
+        }
+
+        // 4. Permiso de ver
+        var controlador = context.GetRouteValue("controller")?.ToString()?.ToLower();
+
+        if (!esSuperAdmin && !string.IsNullOrEmpty(controlador))
+        {
+            var controladoresLibres = new[] { "home", "alertas" };
+
+            // IsVendedor vive en Session (AgregarClaimsSession), no en Claims
+            var isVendedorJson = context.Session.GetString("IsVendedor");
+            var esVendedor = !string.IsNullOrEmpty(isVendedorJson) &&
+                             System.Text.Json.JsonSerializer.Deserialize<bool>(isVendedorJson);
+
+            bool esVendedorEnVentas = esVendedor && controlador == "ventas";
+
+            if (!controladoresLibres.Contains(controlador) && !esVendedorEnVentas)
             {
-                var controladoresLibres = new[] { "home", "alertas", /* "movimientoscaja"*/ };
+                // Auditoría exige el permiso especial, no basta con _ver
+                bool tienePermiso = controlador == "auditoria"
+                    ? usuario.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_auditoria")
+                    : usuario.HasClaim(c => c.Value.ToLower() == $"{controlador}_ver");
 
-                bool esVendedorEnVentas = esVendedor && controlador == "ventas";
-
-                if (!controladoresLibres.Contains(controlador) && !esSuperAdmin && !esVendedorEnVentas)
+                if (!tienePermiso)
                 {
-                    // ← Auditoría requiere el permiso especial específico, no solo _ver
-                    if (controlador == "auditoria")
+                    if (esAjax)
                     {
-                        bool tienePermisoAuditoria = usuario!.HasClaim(c =>
-                            c.Type == "PermisoEspecial" && c.Value == "ver_auditoria");
-
-                        if (!tienePermisoAuditoria)
-                        {
-                            tempData["ErrorMensaje"] = "No tienes permisos para acceder a este módulo.";
-                            tempData["ErrorTipo"] = "Acceso denegado";
-                            tempData["ErrorStatusCode"] = 403;
-
-                            ((TempDataDictionary)tempData).Save();
-
-                            context.Response.Redirect("/Home/Error");
-                            return;
-                        }
+                        await RechazarAjaxAsync(context, 403, "🚫", "Acceso Denegado",
+                            "No tienes permisos para acceder a este módulo.",
+                            "No tienes permisos para acceder a este módulo.");
+                        return;
                     }
-                    else
-                    {
-                        bool tienePermiso = usuario!.HasClaim(c => c.Value.ToLower() == $"{controlador}_ver");
 
-                        if (!tienePermiso)
-                        {
-                            bool esAjax = context.Request.Headers["X-Requested-With"] == "XMLHttpRequest" ||
-                                          context.Request.ContentType?.Contains("application/json") == true;
-
-                            if (esAjax)
-                            {
-                                context.Response.StatusCode = 403;
-                                context.Response.ContentType = "application/json";
-                                var htmlBody = $@"
-                                    <div class='text-center py-2'>
-                                        <div style='font-size:2.5rem; line-height:1;'>🚫</div>
-                                        <h5 class='fw-bold mt-2 mb-1'>Acceso Denegado</h5>
-                                        <p class='text-muted mb-0'>No tienes permisos para acceder a este módulo.</p>
-                                    </div>";
-                                await context.Response.WriteAsync(
-                                    System.Text.Json.JsonSerializer.Serialize(new
-                                    {
-                                        exito = false,
-                                        codigo = 403,
-                                        mensaje = "No tienes permisos para acceder a este módulo.",
-                                        htmlBody = htmlBody
-                                    })
-                                );
-                                return;
-                            }
-
-                            tempData["ErrorMensaje"] = "No tienes permisos para acceder a este módulo.";
-                            tempData["ErrorTipo"] = "Acceso denegado";
-                            tempData["ErrorStatusCode"] = 403;
-
-                            ((TempDataDictionary)tempData).Save();
-
-                            context.Response.Redirect("/Home/Error");
-                            return;
-                        }
-                    }
+                    RedirigirAError(context, 403, "Acceso denegado",
+                        "No tienes permisos para acceder a este módulo.");
+                    return;
                 }
             }
         }
 
         await _next(context);
     }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────
+    private static bool EsAjax(HttpRequest req) =>
+        req.Headers["X-Requested-With"] == "XMLHttpRequest" ||
+        req.ContentType?.Contains("application/json") == true ||
+        // fetch() no manda X-Requested-With; una navegación real siempre manda "navigate"
+        (req.Headers.TryGetValue("Sec-Fetch-Mode", out var modo) && modo != "navigate");
+
+    private static Task RechazarAjaxAsync(HttpContext ctx, int codigo, string icono, string titulo,
+                                          string detalle, string mensaje, string? redirectUrl = null)
+    {
+        ctx.Response.StatusCode = codigo;
+        ctx.Response.ContentType = "application/json";
+
+        var htmlBody = $@"
+        <div class='text-center py-2'>
+            <div style='font-size:2.5rem; line-height:1;'>{icono}</div>
+            <h5 class='fw-bold mt-2 mb-1'>{titulo}</h5>
+            <p class='text-muted mb-0'>{detalle}</p>
+        </div>";
+
+        return ctx.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(new
+        {
+            exito = false,
+            codigo,
+            mensaje,
+            htmlBody,
+            redirectUrl
+        }));
+    }
+
+    private void RedirigirAError(HttpContext ctx, int codigo, string tipo, string mensaje)
+    {
+        var tempData = _tempDataFactory.GetTempData(ctx);   // ← ya no se crea en cada request
+        tempData["ErrorMensaje"] = mensaje;
+        tempData["ErrorTipo"] = tipo;
+        tempData["ErrorStatusCode"] = codigo;
+        ((TempDataDictionary)tempData).Save();
+
+        ctx.Response.Redirect("/Home/Error");
+    }
+
 }
 

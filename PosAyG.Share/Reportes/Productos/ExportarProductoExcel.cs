@@ -15,7 +15,7 @@ public static class ExportarProductoExcel
         bool esReporteMultiple = false;
 
         var tienePermisoTodas = session.IsSuperAdmin
-             || session.ObtenerSucursalesIdAsignadas().Count > 1;
+             || session.ObtenerSucursalesDisponibles().Count > 1;
 
         if (tienePermisoTodas)
         {

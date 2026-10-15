@@ -83,7 +83,7 @@ public class MovimientosCajaController : BaseController
         bool esReporteMultiple = false;
 
         var tienePermisoTodas = _sessionServicios.IsSuperAdmin
-             || _sessionServicios.ObtenerSucursalesIdAsignadas().Count > 1;
+             || _sessionServicios.ObtenerSucursalesDisponibles().Count > 1;
 
         if (tienePermisoTodas)
         {
@@ -127,7 +127,7 @@ public class MovimientosCajaController : BaseController
         bool esReporteMultiple = false;
 
         var tienePermisoTodas = _sessionServicios.IsSuperAdmin
-             || _sessionServicios.ObtenerSucursalesIdAsignadas().Count > 1;
+             || _sessionServicios.ObtenerSucursalesDisponibles().Count > 1;
 
         if (tienePermisoTodas)
         {

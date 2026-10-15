@@ -1,4 +1,5 @@
 ﻿using LinqKit;
+using Microsoft.EntityFrameworkCore;
 using PosAyG.Dominio.Interfaz;
 using System.Linq.Expressions;
 
@@ -20,43 +21,29 @@ public static class SucursalFilterExtensions
         Expression<Func<T, Guid>> selectorSucursalId)
         where T : class
     {
-        if (session.IsSuperAdmin && !sucursalIdOpt.HasValue)
-            return query;
+        // Sin el permiso: solo la activa. sucursalIdOpt se ignora (el filtro del DataTable ni se muestra).
+        if (!session.PuedeGestionarSucursales)
+            return query.Where(Igual(selectorSucursalId, session.ObtenerSucursalId()));
 
-        // ← Si se especificó una sucursal puntual, filtrar SOLO por esa
-        //    (aplica incluso para SuperAdmin, si eligió una específica en el filtro)
-        if (sucursalIdOpt.HasValue && sucursalIdOpt.Value != Guid.Empty)
-        {
-            var parametroUnico = selectorSucursalId.Parameters[0];
-            var cuerpoUnico = Expression.Equal(selectorSucursalId.Body, Expression.Constant(sucursalIdOpt.Value));
-            var lambdaUnico = Expression.Lambda<Func<T, bool>>(cuerpoUnico, parametroUnico);
-            return query.Where(lambdaUnico);
-        }
+        var asignadas = session.ObtenerSucursalesDisponibles();
 
-        // ← Sin sucursal puntual: filtrar por todas las asignadas (o todo si es SuperAdmin)
-        if (session.IsSuperAdmin)
-            return query;
+        // Con filtro puntual: solo si está entre las asignadas
+        var alcance = sucursalIdOpt.HasValue && sucursalIdOpt != Guid.Empty
+            ? asignadas.Where(id => id == sucursalIdOpt.Value).ToList()
+            : asignadas;
 
-        // EST MAL, POR QUE AUN TENIENDO VARIAS SUCURSALES ASIGNADAS, SI ESTE NO TIENE EL PERMISO DE PODER GESTIONAR SUCURSALES,
-        // SOLO DEBERIA VER LA SUCURSAL SELECCIONADA
-
-        var sucursalesAsignadas = session.ObtenerSucursalesIdAsignadas();
-
-        if (!sucursalesAsignadas.Any())
-            return query.Where(x => false); // ← IQueryable vacío, sin materializar
+        if (alcance.Count == 0) return query.Where(x => false);
 
         var predicado = PredicateBuilder.New<T>(false);
+        foreach (var id in alcance)
+            predicado = predicado.Or(Igual(selectorSucursalId, id));
 
-        foreach (var sucursalId in sucursalesAsignadas)
-        {
-            var id = sucursalId; // ← captura local, evita bug de closure
-            var parametro = selectorSucursalId.Parameters[0];
-            var cuerpo = Expression.Equal(selectorSucursalId.Body, Expression.Constant(id));
-            var lambda = Expression.Lambda<Func<T, bool>>(cuerpo, parametro);
-
-            predicado = predicado.Or(lambda);
-        }
-
-        return query.AsExpandable().Where(predicado);
+        // IgnoreQueryFilters: si no, el filtro global lo dejaría otra vez en la activa
+        return query.IgnoreQueryFilters().AsExpandable().Where(predicado);
     }
+
+    private static Expression<Func<T, bool>> Igual<T>(Expression<Func<T, Guid>> selector, Guid id)
+        => Expression.Lambda<Func<T, bool>>(
+               Expression.Equal(selector.Body, Expression.Constant(id)),
+               selector.Parameters[0]);
 }

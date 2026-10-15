@@ -140,7 +140,7 @@ public class EntradasMercanciaController : BaseController
     {
         if (string.IsNullOrWhiteSpace(param)) return Json(new List<object>());
 
-        if (_session.IsSuperAdmin || (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales))
+        if (_session.IsSuperAdmin || (_session.ObtenerSucursalesDisponibles().Count > 1 && _session.PuedeGestionarSucursales))
         {
             if (sucuralId == Guid.Empty)
             {

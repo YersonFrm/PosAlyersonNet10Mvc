@@ -32,8 +32,18 @@ public class SessionServicios : ISessionServicios
     public bool IsVendedor
     => ObtenerClaimsSession<bool>("IsVendedor");
 
-    public bool PuedeGestionarSucursales
-        => _accessor.HttpContext?.User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_sucursales_asignadas") ?? false;
+    public bool PuedeGestionarSucursales =>
+        IsAutenticated() && (IsSuperAdmin ||
+         (TienePermisoEspecial("gestionar_sucursales_asignadas")
+          && ObtenerSucursalesDisponibles().Count > 1));
+
+    public bool TieneSucursalActiva => ObtenerSucursalId() != Guid.Empty;
+
+    public bool SinSucursalesAsignadas =>
+        IsAutenticated() && ObtenerSucursalesDisponibles().Count == 0;
+
+    public bool RequiereElegirSucursal =>
+        IsAutenticated() && ObtenerSucursalesDisponibles().Count > 0 && !TieneSucursalActiva;
 
     public Guid ObtenerUserId()
         => IsAutenticated() ? Guid.Parse(_accessor.HttpContext.User.GetUserId()) : Guid.Empty;
@@ -45,29 +55,31 @@ public class SessionServicios : ISessionServicios
     {
         if (!IsAutenticated()) return Guid.Empty;
 
-        var sucursalActiva = ObtenerClaimsSession<Guid>("SucursalActiva");
+        var activa = ObtenerClaimsSession<Guid>("SucursalActiva");
 
-        if (sucursalActiva != Guid.Empty)
-        {
-            return sucursalActiva;
-        }
-
-        var claim = _accessor.HttpContext?.User.FindFirst("SucursalId")?.Value;
-
-        return Guid.TryParse(claim, out var id)
-            ? id
+        // Nunca adivinar. La activa también debe estar en los claims de ESTE usuario:
+        // evita que un valor residual de Session de otro usuario (mismo navegador) valga.
+        return activa != Guid.Empty && ObtenerSucursalesDisponibles().Contains(activa)
+            ? activa
             : Guid.Empty;
     }
 
     public bool TienePermisoEspecial(string permiso)
         => _accessor.HttpContext?.User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == permiso) ?? false;
 
-    public List<Guid> ObtenerSucursalesIdAsignadas()
+    public List<Guid> ObtenerSucursalesDisponibles()
     {
-        return _accessor.HttpContext?.User
-            .FindAll("SucursalId")
-            .Select(c => Guid.Parse(c.Value))
-            .ToList() ?? new();
+        if (PuedeGestionarSucursales)
+        {
+            return _accessor.HttpContext?.User
+                .FindAll("SucursalId")
+                .Select(c => Guid.Parse(c.Value))
+                .ToList() ?? new();
+        }
+            
+
+        var activa = ObtenerSucursalId();
+        return activa == Guid.Empty ? new List<Guid>() : new List<Guid> { activa };
     }
 
     public void AgregarClaimsSession<T>(string nameSession, T valorSession)
@@ -119,7 +131,6 @@ public class SessionServicios : ISessionServicios
 
     public void BorrarSession()
         => _accessor.HttpContext?.Session.Clear();
-
 
 }
 

@@ -8,13 +8,16 @@ public interface ISessionServicios
     bool IsSuperAdmin { get; }
     bool IsVendedor { get; }
     bool PuedeGestionarSucursales { get; }
+    bool TieneSucursalActiva { get; }
+    bool SinSucursalesAsignadas { get; }
+    bool RequiereElegirSucursal { get; }
 
     void AgregarClaimsSession<T>(string nameSession, T valorSession);
     void BorrarSession();
     bool IsAutenticated();
     Guid ObtenerCajaId();
     T ObtenerClaimsSession<T>(string nombreValor);
-    List<Guid> ObtenerSucursalesIdAsignadas();
+    List<Guid> ObtenerSucursalesDisponibles();
     Guid ObtenerSucursalId();
     Guid ObtenerUserId();
     bool TienePermisoEspecial(string permiso);

@@ -33,12 +33,14 @@ public class UsuariosController : BaseController
     [HttpGet]
     [AllowAnonymous]
     public IActionResult login() => View(new LoginViewModel());
-
     [HttpPost]
     [AllowAnonymous]
     public async Task<IActionResult> login(LoginViewModel model)
     {
         if (!ModelState.IsValid) return CustomResponse(ModelState);
+
+        // Sin residuos de otro usuario en el mismo navegador (IsVendedor, SucursalActiva…)
+        HttpContext.Session.Clear();
 
         var resultado = await _usuariosServicios.Login(model.UserName, model.PassWord, model.Recordar);
 
@@ -49,34 +51,19 @@ public class UsuariosController : BaseController
             return View(model);
         }
 
-        var sucursalesAsignadas = _session.ObtenerSucursalesIdAsignadas();
-        var gestionarSucursales = _session.TienePermisoEspecial("gestionar_sucursales_asignadas");
-        var tieneMasUnaSucursal = sucursalesAsignadas.Count > 1;
-        var tieneCajaAsignada = _session.ObtenerSucursalId() != Guid.Empty;
-        var sucursalesDb = await _sucursales.GetAllAsync();
-
-        if (!_session.IsSuperAdmin &&
-            tieneMasUnaSucursal &&
-            (!gestionarSucursales || tieneCajaAsignada))
+        // Ninguna sucursal asignada: no hay nada que elegir
+        if (_session.ObtenerSucursalesDisponibles().Count == 0)
         {
-            return Redirect("/Home/SeleccionarSucursal");
+            if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
+
+            TempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
+            TempData["ErrorTipo"] = "Sin sucursal";
+            TempData["ErrorStatusCode"] = 403;
+            return Redirect("/Home/Error");
         }
 
-        if (!_session.IsSuperAdmin)
-        {
-            sucursalesDb = sucursalesDb.Where(x => sucursalesAsignadas.Contains(x.Id)).ToList();
-        }
-
-        List<string> listaSucursales = new();
-        foreach (var sucur in sucursalesDb)
-        {
-            listaSucursales.Add(sucur?.Nombre ?? "SIN SUCURSAL");
-        }
-
-        _session.AgregarClaimsSession("NombreSucursal", listaSucursales);
-        return Redirect("/Home/Index");
+        return Redirect("/Home/SeleccionarSucursal");
     }
-
     [HttpGet]
     public IActionResult Index() => View();
 

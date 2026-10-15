@@ -108,23 +108,28 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
         // ══════════════════════════════════════════════════════════════════
         if (_session != null)
         {
-            var sucursalId = _session.ObtenerSucursalId();
+            var activa = _session.ObtenerSucursalId();
+            var permitidas = _session.ObtenerSucursalesDisponibles();
 
             var entidadesNuevas = ChangeTracker.Entries()
                 .Where(e => e.Entity is ITieneSucursal && e.State == EntityState.Added)
                 .ToList();
 
-            if (entidadesNuevas.Any())
+            foreach (var entry in ChangeTracker.Entries()
+                  .Where(e => e.Entity is ITieneSucursal && e.State == EntityState.Added))
             {
-                if (sucursalId == Guid.Empty)
-                    throw new InvalidOperationException(
-                        "No se puede guardar el registro porque el usuario no tiene una sucursal asignada.");
+                var entidad = (ITieneSucursal)entry.Entity;
 
-                foreach (var entry in entidadesNuevas)
+                if (entidad.SucursalId == Guid.Empty)
                 {
-                    var entidad = (ITieneSucursal)entry.Entity;
-                    if (entidad.SucursalId == Guid.Empty)
-                        entidad.SucursalId = sucursalId;
+                    if (activa == Guid.Empty)
+                        throw new InvalidOperationException("No hay una sucursal activa. Elige una sucursal para continuar.");
+
+                    entidad.SucursalId = activa;
+                }
+                else if (!permitidas.Contains(entidad.SucursalId))
+                {
+                    throw new InvalidOperationException("No tienes acceso a la sucursal indicada.");
                 }
             }
         }
@@ -247,15 +252,8 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
     private void AplicarFiltroSucursal<T>(ModelBuilder builder) where T : class, ITieneSucursal
     {
         builder.Entity<T>().HasQueryFilter(e =>
-             IgnorarFiltroSucursal ||
-            _session == null       ||
-            _session.IsSuperAdmin  ||
-            _session.ObtenerSucursalId() == Guid.Empty ||
-            (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales) ||
-
-            //si la entidad tiene SucursalId, filtrar por la sucursal del usuario
-            e.SucursalId == _session.ObtenerSucursalId()
-            
-        );
+               IgnorarFiltroSucursal ||
+               _session == null ||
+               e.SucursalId == _session.ObtenerSucursalId());
     }
 }

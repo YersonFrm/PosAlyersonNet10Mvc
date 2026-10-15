@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
@@ -146,16 +147,17 @@ public class HomeController : BaseController
     [HttpGet]
     public async Task<IActionResult> SeleccionarSucursal()
     {
-        var sucursalIds = _sessionServicios.ObtenerSucursalesIdAsignadas();
+        var asignadas = _sessionServicios.ObtenerSucursalesDisponibles();
+
+        if (asignadas.Count == 0) return Redirect("/Home/Error");
 
         // Si solo tiene 1 redirigir directo
-        if (sucursalIds.Count == 1)
-            return Redirect("/Home/Index");
+        if (asignadas.Count == 1) return await ActivarYRedirigir(asignadas[0]);
 
         var sucursales = await _sucursalesApp.GetAllAsync();
 
         var lista = sucursales
-            .Where(s => sucursalIds.Contains(s.Id))
+            .Where(s => asignadas.Contains(s.Id))
             .ToList();
 
         Guid? cajaId = _sessionServicios.ObtenerCajaId();
@@ -176,38 +178,10 @@ public class HomeController : BaseController
 
 
     [HttpPost]
-    public async Task<IActionResult> SeleccionarSucursal(Guid sucursalId)
-    {
-        // Guardar la sucursal seleccionada en la sesión, si es válida
-        Guid? cajaId = _sessionServicios.ObtenerCajaId();
+    [Authorize]
+    public Task<IActionResult> SeleccionarSucursal(Guid sucursalId) 
+        => ActivarYRedirigir(sucursalId);
 
-        // Guardar la sucursal seleccionada en la sesión
-        _sessionServicios.AgregarClaimsSession("SucursalActiva", sucursalId.ToString());
-
-        var nombreSucursal = await _sucursalesApp.GetByIdAsync(sucursalId);
-
-        List<string> listaSucursales = new()
-        {
-            nombreSucursal?.Nombre ?? "SIN SUCURSAL"
-        };
-
-        _sessionServicios.AgregarClaimsSession("NombreSucursal", listaSucursales);
-
-        // Validar si la caja seleccionada pertenece a la sucursal seleccionada
-        if (cajaId.HasValue && cajaId.Value != Guid.Empty)
-        {
-            var cajadb = await _cajasApp.GetByIdAsync(cajaId.Value);
-
-            if (cajadb != null && cajadb.SucursalId == sucursalId)
-            {
-                _sessionServicios.AgregarClaimsSession("IsVendedor", true);
-                return RedirectToAction("NuevaVenta", "Ventas");
-            }
-        }
-
-        _sessionServicios.AgregarClaimsSession("IsVendedor", false);
-        return Redirect("/Home/Index");
-    }
 
 
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
@@ -240,5 +214,25 @@ public class HomeController : BaseController
 
         return View(modelo);
     }
+
+
+    //METODOS PRIVADOS
+    private async Task<IActionResult> ActivarYRedirigir(Guid sucursalId)
+    {
+        var r = await _sucursalesApp.ActivarSucursalAsync(sucursalId);
+
+        if (!r.IsValid)
+        {
+            TempData["ErrorMensaje"] = r.Errors.First().ErrorMessage;
+            TempData["ErrorTipo"] = "Sucursal no válida";
+            TempData["ErrorStatusCode"] = 403;
+            return Redirect("/Home/Error");
+        }
+
+        return r.Data!.EsVendedor
+            ? RedirectToAction("NuevaVenta", "Ventas", new { area = "Ventas" })
+            : Redirect("/Home/Index");
+    }
+
 
 }

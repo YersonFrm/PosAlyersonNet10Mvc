@@ -339,7 +339,7 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
 
             // ← Se revalida aquí: este POST es independiente del GET del resumen
             if (esAjena && !_sessionServicio.IsSuperAdmin
-                && !_sessionServicio.ObtenerSucursalesIdAsignadas().Contains(caja.SucursalId))
+                && !_sessionServicio.ObtenerSucursalesDisponibles().Contains(caja.SucursalId))
             {
                 validacion.Errors.Add(new ValidationFailure("Caja",
                     "No tienes acceso a la sucursal de esta caja."));
