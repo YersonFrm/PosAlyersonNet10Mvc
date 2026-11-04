@@ -15,6 +15,7 @@
 
     bool isVendedor = _servicios.IsVendedor;
     bool isSuperAdmin = _servicios.IsSuperAdmin;
+    
     var sucursalesAsignadas = _servicios.ObtenerClaimsSession<List<string>>("NombreSucursal");
 }
 <!-- Sidenav Menu Start -->

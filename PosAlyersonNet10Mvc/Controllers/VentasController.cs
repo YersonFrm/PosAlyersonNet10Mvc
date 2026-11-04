@@ -17,7 +17,7 @@ using QuestPDF.Infrastructure;
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Ventas.Controllers;
 
 [Authorize]
-[ControllerDisplayName("Ventas", area: "Ventas", visible: false)]
+[ControllerDisplayName("Ventas", area: "Ventas", visible: true)]
 public class VentasController : BaseController
 {
     private readonly ICajasApp _cajas;

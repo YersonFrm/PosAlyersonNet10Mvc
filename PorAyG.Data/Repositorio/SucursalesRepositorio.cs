@@ -22,14 +22,8 @@ public class SucursalesRepositorio : BaseValidationRepositorio, ISucursalesRepos
     public async Task<IQueryable<Sucursales>> GetQueryable(bool sinFiltro = false)
     {
         var query = _context.Sucursales.AsQueryable();
-
-        if (_sessionServicios.IsSuperAdmin || !sinFiltro)
-        {
-            query = query.FiltrarPorSucursalesAsignadas(_sessionServicios, null, x => x.Id);
-        }
-
+        query = query.FiltrarPorSucursalesAsignadas(_sessionServicios, null, x => x.Id);
         return query;
-
     }
 
     public async Task<Sucursales?> GetByIdAsync(Guid id)

@@ -188,9 +188,16 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
             _sessionServicios.AgregarClaimsSession("SucursalActiva", sucursalId);
 
             var nombres = catalogo
-                .Where(s => _sessionServicios.PuedeGestionarSucursales ? asignadas.Contains(s.Id) : s.Id == sucursalId)
-                .Select(s => s.Nombre ?? "SIN SUCURSAL")
-                .ToList();
+                          .Where(s => _sessionServicios.PuedeGestionarSucursales ? asignadas.Contains(s.Id) : s.Id == sucursalId)
+                          .Select(s => s.Nombre ?? "SIN SUCURSAL")
+                          .ToList();
+
+            if (_sessionServicios.IsSuperAdmin)
+            {
+                nombres = catalogo
+                         .Select(s => s.Nombre ?? "SIN SUCURSAL")
+                         .ToList();
+            }
 
             _sessionServicios.AgregarClaimsSession("NombreSucursal", nombres);
 

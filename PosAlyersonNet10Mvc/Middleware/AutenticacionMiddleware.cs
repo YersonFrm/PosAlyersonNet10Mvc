@@ -35,11 +35,14 @@ public class AutenticacionMiddleware
         "/Home/Error",
         "/Home/SeleccionarSucursal"
     ];
+
+
     public AutenticacionMiddleware(RequestDelegate next, ITempDataDictionaryFactory tempDataFactory)
     {
         _next = next;
         _tempDataFactory = tempDataFactory;
     }
+
 
     public async Task InvokeAsync(HttpContext context, ISessionServicios session)
     {
@@ -109,8 +112,7 @@ public class AutenticacionMiddleware
 
             // 3a. Ninguna sucursal asignada → no hay nada que elegir
             if (session.SinSucursalesAsignadas && !rutaBootstrap)
-            {               
-
+            {   
                 if (esAjax)
                 {
                     await RechazarAjaxAsync(context, 403, "🏢", "Sin Sucursal Asignada",

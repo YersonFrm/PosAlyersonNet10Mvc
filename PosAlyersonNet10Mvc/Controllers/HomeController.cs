@@ -147,6 +147,13 @@ public class HomeController : BaseController
     [HttpGet]
     public async Task<IActionResult> SeleccionarSucursal()
     {
+        // OBTENEMOS TODAS LA SUCURSALES
+        var sucursalesdB = await _sucursalesApp.GetAllAsync();
+
+        // SI ES SUPER ADMIN, ENVIAMOS TODAS LA SUCURSALES
+        if (_sessionServicios.IsSuperAdmin) return View(sucursalesdB);
+
+        // PROCESO SI NO ES SUPER ADMIN
         var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
 
         if (asignadas.Count == 0) return Redirect("/Home/Error");
@@ -154,9 +161,7 @@ public class HomeController : BaseController
         // Si solo tiene 1 redirigir directo
         if (asignadas.Count == 1) return await ActivarYRedirigir(asignadas[0]);
 
-        var sucursales = await _sucursalesApp.GetAllAsync();
-
-        var lista = sucursales
+        var sucursalesAsignadas = sucursalesdB
             .Where(s => asignadas.Contains(s.Id))
             .ToList();
 
@@ -173,7 +178,7 @@ public class HomeController : BaseController
             }
         }
 
-        return View(lista);
+        return View(sucursalesAsignadas);
     }
 
 

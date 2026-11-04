@@ -29,8 +29,13 @@ public static class SucursalFilterExtensions
                 ? query.IgnoreQueryFilters().Where(Igual(selectorSucursalId, sucursalIdOpt!.Value))
                 : query.IgnoreQueryFilters();
 
-        if (!session.PuedeGestionarSucursales)
-            return query.Where(Igual(selectorSucursalId, session.ObtenerSucursalId()));
+
+        //validar si tiene sucural activoa
+        if (session.ObtenerSucursalId() != Guid.Empty)
+        {
+            if (!session.PuedeGestionarSucursales)
+                return query.Where(Igual(selectorSucursalId, session.ObtenerSucursalId()));
+        }        
 
         var asignadas = session.ObtenerSucursalesIdAsignadas();
 

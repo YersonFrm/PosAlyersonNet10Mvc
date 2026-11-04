@@ -32,7 +32,7 @@ public class SessionServicios : ISessionServicios
             c.Value == "super_admin_control_total") ?? false;
 
     public bool IsVendedor
-    => ObtenerClaimsSession<bool>("IsVendedor");
+        => ObtenerClaimsSession<bool>("IsVendedor");
 
     public bool PuedeGestionarSucursales =>
         IsAutenticated() && (IsSuperAdmin ||
@@ -58,10 +58,13 @@ public class SessionServicios : ISessionServicios
     {
         if (!IsAutenticated()) return Guid.Empty;
 
+        // buscamos todas las sucursales asignadas
         var sucursalesAsignadas = ObtenerSucursalesIdAsignadas();
 
+        // si el usuario tiene un sucursal le retorname la misma
         if (sucursalesAsignadas.Count == 1) return sucursalesAsignadas[0];
 
+        // si el usuario tiene mas de 2 (ya prveio elegio una sucursal)
         var sucursalactiva = ObtenerClaimsSession<Guid>("SucursalActiva");
 
         if (sucursalactiva == Guid.Empty) return Guid.Empty;

@@ -231,6 +231,8 @@ public class ApplicationDbContext : IdentityDbContext<Usuarios, Roles, Guid>
         builder.Entity<T>().HasQueryFilter(e =>
                IgnorarFiltroSucursal ||
                _session == null ||
+               _session.IsSuperAdmin ||
+               (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales) ||
                e.SucursalId == _session.ObtenerSucursalId());
     }
 

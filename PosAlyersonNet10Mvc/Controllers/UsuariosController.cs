@@ -51,28 +51,26 @@ public class UsuariosController : BaseController
             return View(model);
         }
 
-
-        if (_session.IsSuperAdmin)
+        if (_session.ObtenerSucursalesIdAsignadas().Count > 1 || _session.IsSuperAdmin)
         {
             return Redirect("/Home/SeleccionarSucursal");
         }
 
-
-
+        return Redirect("/Home/Index");
 
         // Ninguna sucursal asignada: no hay nada que elegir
-        if (_session.IsSuperAdmin && _session.ObtenerSucursalesIdAsignadas().Count == 0)
-        {
-            //if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
+        //if (_session.IsSuperAdmin && _session.ObtenerSucursalesIdAsignadas().Count == 0)
+        //{
+        //    //if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
 
-            TempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
-            TempData["ErrorTipo"] = "Sin sucursal";
-            TempData["ErrorStatusCode"] = 403;
+        //    TempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
+        //    TempData["ErrorTipo"] = "Sin sucursal";
+        //    TempData["ErrorStatusCode"] = 403;
 
-            return Redirect("/Home/Error");
-        }
+        //    return Redirect("/Home/Error");
+        //}
 
-        return Redirect("/Home/SeleccionarSucursal");
+        //return Redirect("/Home/SeleccionarSucursal");
     }
     [HttpGet]
     public IActionResult Index() => View();

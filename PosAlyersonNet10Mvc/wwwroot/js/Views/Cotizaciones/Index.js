@@ -188,10 +188,9 @@ $(document).on('change', '#filtroSucursalDt', function () {
 });  
 
 $(document).on('click', '#tbCotizaciones .btnVerVenta', function () {
-    debugger
     const ventaId = $(this).data('venta-id');
     if (ventaId) {
-        window.open(`/VerFacturaVenta/${ventaId}`, '_blank');
+        window.open(`/Ventas/VerFacturaVenta/${ventaId}`, '_blank');
     }
 });
 
