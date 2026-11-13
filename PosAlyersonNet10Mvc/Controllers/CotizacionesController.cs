@@ -38,6 +38,7 @@ public class CotizacionesController : BaseController
     [HttpGet]
     public IActionResult Index() => View();
 
+
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters, Guid? sucursalId = null)
         => Json(await _cotizaciones.GetAllQueryAsync(dtParameters, sucursalId));
@@ -52,6 +53,7 @@ public class CotizacionesController : BaseController
         var cotizaciones = await _cotizaciones.GetAllAceptadaBySucursalIdAsync(sucursalId);
         return Json(cotizaciones);
     }
+
 
     [HttpGet]
     public async Task<IActionResult> ObtenerItemsParaVenta(Guid id)
@@ -90,6 +92,7 @@ public class CotizacionesController : BaseController
         });
     }
 
+
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id)
     {
@@ -126,6 +129,7 @@ public class CotizacionesController : BaseController
         return View(viewmodel);
     }
 
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Mantenimiento(CotizacionesViewModel viewmodel)
     {
@@ -134,6 +138,7 @@ public class CotizacionesController : BaseController
         var resultado = await _cotizaciones.AddAsync(viewmodel);
         return CustomResponse(resultado);
     }
+
 
     [HttpGet]
     public async Task<IActionResult> ProductosPorSucursal(Guid sucursalId)
@@ -150,12 +155,14 @@ public class CotizacionesController : BaseController
         }));
     }
 
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CambiarEstado(Guid id, string estado)
     {
         var resultado = await _cotizaciones.CambioEstadoAsync(id, estado);
         return CustomResponse(resultado);
     }
+
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> ConvertirAVenta(Guid id)
@@ -167,6 +174,7 @@ public class CotizacionesController : BaseController
 
         return Json(new { success = true, mensaje = "Cotización convertida a venta exitosamente.", ventaId = resultado.Data });
     }
+
 
     [HttpGet]
     public async Task<IActionResult> VerPdf(Guid id)

@@ -1,9 +1,10 @@
-﻿using PosAyG.Share.Helpers;
+﻿using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.Helpers;
 using System.ComponentModel.DataAnnotations;
 
 namespace PosAyG.Share.ViewsModels.Admin.UsuariosViewModels;
 
-public class EditarUsuarioViewModel
+public class EditarUsuarioViewModel : IConPermisosEspeciales
 {
     public Guid Id { get; set; }
 
@@ -32,5 +33,7 @@ public class EditarUsuarioViewModel
     public IEnumerable<SelectListItem>? Roles { get; set; }
     public List<Guid> SucursalesAsignadas { get; set; } = new();
     public List<string> PermisosEspeciales { get; set; } = new();
+    public List<string> PermisosConcedibles { get; set; } = new();
     public IEnumerable<SelectListItem>? ListaSucursales { get; set; }
+
 }

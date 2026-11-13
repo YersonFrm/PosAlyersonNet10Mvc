@@ -23,6 +23,5 @@ public class VentasQuerys
     public DateTime Fecha { get; set; }
     public string? NCF { get; set; }
     public Guid SucursalId { get; set; }
-
     public ICollection<DetallesVentasQuerys>? DetalleVentas { get; set; }
 }

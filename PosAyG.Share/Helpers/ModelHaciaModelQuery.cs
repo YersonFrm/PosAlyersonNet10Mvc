@@ -78,8 +78,10 @@ public class ModelHaciaModelQuery : Profile
         CreateMap<Venta, VentasQuerys>()
             .ForMember(dest => dest.CajaId,
                 opt => opt.MapFrom(db => db.Caja.Id))
+
             .ForMember(dest => dest.NombreCaja,
-                opt => opt.MapFrom(db => db.Caja.Nombre))
+                opt => opt.MapFrom(db => db.Caja.Nombre ?? "—"))
+
             .ForMember(dest => dest.NombreSucursal,
                 opt => opt.MapFrom(db => db.Sucursal.Nombre ?? "SIN SUCURSAL"))
             .ForMember(dest => dest.NombreUsuario,

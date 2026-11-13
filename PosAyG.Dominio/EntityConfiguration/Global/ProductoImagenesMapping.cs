@@ -17,6 +17,8 @@ public class ProductoImagenesMapping : IEntityTypeConfiguration<ProductoImagenes
         builder.Property(x => x.Orden).HasColumnName("orden").IsRequired();
         builder.Property(x => x.CreadoEn).HasColumnName("creado_en").IsRequired();
 
+        builder.Property(x => x.EsPrincipal).HasColumnName("es_principal").IsRequired();
+
         builder.HasOne(x => x.Producto)
             .WithMany(x => x.Imagenes)
             .HasForeignKey(x => x.ProductoId)

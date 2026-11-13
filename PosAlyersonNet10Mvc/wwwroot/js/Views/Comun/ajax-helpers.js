@@ -184,7 +184,8 @@ function EliminarEntidad(url, callback) {
  * @param {object} modal - Referencia al modal para cerrar.
  * @param {File[]} archivos - Archivos a adjuntar bajo el nombre "ImagenesNuevas".
  */
-async function procesarGuardadoConImagenes(idForm, url, modal, archivos = []) {
+async function procesarGuardadoConImagenes(idForm, url, modal, archivos = [], extras = {}) {
+
     const $form = $(idForm);
 
     $.validator.unobtrusive.parse($form);
@@ -197,6 +198,12 @@ async function procesarGuardadoConImagenes(idForm, url, modal, archivos = []) {
 
     archivos.forEach((archivo) => {
         formData.append('ImagenesNuevas', archivo, archivo.name);
+    });
+
+    Object.entries(extras).forEach(([clave, valor]) => {
+        formData.delete(clave);
+        if (valor !== null && valor !== undefined && valor !== '')   // estrictas: el índice 0 es válido
+            formData.append(clave, valor);
     });
 
     try {

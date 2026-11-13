@@ -853,6 +853,10 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("creado_en");
 
+                    b.Property<bool>("EsPrincipal")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("es_principal");
+
                     b.Property<int>("Orden")
                         .HasColumnType("int")
                         .HasColumnName("orden");

@@ -9,4 +9,6 @@ public interface IProductoImagenesRepositorio
     Task<ValidationResult> DeleteAsync(ProductoImagenes entidad);
     IQueryable<ProductoImagenes> GetAllAsync();
     Task<ProductoImagenes?> GetByIdAsync(Guid Id);
+    Task<ValidationResult> UpdateAsync(ProductoImagenes entidad);
+    Task<ValidationResult> UpdateAsync(List<ProductoImagenes> entidad);
 }

@@ -25,6 +25,8 @@ public class ProductosRespoitorio : BaseValidationRepositorio, IProductosReposit
     public async Task<Productos?> GetByIdAsync(Guid id) =>
         await _context.Productos
                       .Include(x => x.Imagenes)
+                      .Include(x => x.Proveedor)
+                      .Include(x => x.Categoria)
                       .FirstOrDefaultAsync(x => x.Id == id);
 
     public async Task<ValidationResult<string>> AddAsync(Productos entidad)

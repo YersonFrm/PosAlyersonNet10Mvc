@@ -187,83 +187,8 @@
                     </div>
 
                     <!-- Tab Permisos Especiales -->
-                    <div class="tab-pane fade" id="tab-permisos" role="tabpanel">
-                        <p class="text-muted small mb-2">
-                            <i class="ti ti-info-circle me-1"></i>
-                            Estos permisos son adicionales al rol y se aplican individualmente.
-                        </p>
+                    <partial name="_TabPermisosEspeciales" model="Model" />
 
-                        <!-- Buscador -->
-                        <div class="mb-3">
-                            <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="ti ti-search"></i>
-                                </span>
-                                <input type="text"
-                                       id="buscadorPermisos"
-                                       class="form-control"
-                                       placeholder="Buscar permiso..."
-                                       autocomplete="off" />
-                            </div>
-                        </div>
-
-                        <div class="table-responsive" style="max-height:320px; overflow-y:auto;">
-                            <table class="table table-sm table-hover mb-0">
-                                <thead class="table-light sticky-top">
-                                    <tr>
-                                        <th style="width:40px;"></th>
-                                        <th>Permisos Especiales</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tbodyPermisos">
-                                    @{
-                                        var permisosDisponibles = new[]
-                                        {
-                                            new { Value = "anular_ventas",                  Label = "Anular ventas",                   Icono = "ti-ban",           Color = "danger"  },
-                                            new { Value = "reabrir_entrada",                Label = "Reabrir entrada de mercancía",    Icono = "ti-lock-open",     Color = "warning" },
-                                            new { Value = "cerrar_caja_ajena",              Label = "Cerrar caja de otro usuario",     Icono = "ti-building-bank", Color = "warning" },
-                                            new { Value = "ver_reportes_sucursales",        Label = "Ver reportes de las sucursales",  Icono = "ti-chart-bar",     Color = "info"    },
-                                            new { Value = "exportar_reportes",              Label = "Exportar reportes",               Icono = "ti-file-export",   Color = "info"    },
-                                            new { Value = "gestionar_descuentos",           Label = "Gestionar descuentos",            Icono = "ti-discount",      Color = "success" },
-                                            new { Value = "ver_costos_productos",           Label = "Ver costos de productos",         Icono = "ti-eye-dollar",    Color = "success" },
-                                            new { Value = "gestionar_sucursales_asignadas", Label = "Gestionar sucursales asignadas",  Icono = "ti-building",      Color = "primary" },
-                                            new { Value = "ver_auditoria", Label = "Ver auditoría del sistema", Icono = "ti-history", Color = "dark" }
-                                        };
-                                    }
-                                    @foreach (var p in permisosDisponibles)
-                                    {
-                                        var asignado = Model.PermisosEspeciales.Contains(p.Value);
-
-                                        <tr class="fila-permiso" data-nombre="@p.Label.ToLower()">
-
-                                            <td class="text-start align-middle">
-
-                                                <input class="form-check-input chkPermiso"
-                                                       type="checkbox"
-                                                       name="PermisosEspeciales"
-                                                       value="@p.Value"
-                                                       id="perm_@p.Value"
-                                                @(asignado ? "checked" : "") />
-                                            </td>
-
-                                            <td class="text-start align-middle">
-
-                                                <label class="mb-0" for="perm_@p.Value" style="cursor:pointer;">
-                                                    <i class="ti @p.Icono me-1 text-@p.Color"></i>
-                                                    <span class="fw-semibold">@p.Label</span>
-                                                </label>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-
-                            <div id="sinResultadosPermisos" class="text-center text-muted py-4" style="display:none;">
-                                <i class="ti ti-search-off" style="font-size:32px;"></i>
-                                <p class="mb-0 mt-2">No se encontraron permisos</p>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </form>
         </div>

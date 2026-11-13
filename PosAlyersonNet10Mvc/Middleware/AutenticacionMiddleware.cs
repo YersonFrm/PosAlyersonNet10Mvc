@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Dominio.Interfaz;
 
 namespace PosAlyersonNet10Mvc.Middleware;
@@ -29,7 +30,7 @@ public class AutenticacionMiddleware
         "/Usuarios/CerrarSession",
         "/Usuarios/MiPerfil",
         
-        //"/Ventas/Ventas",       
+        "/Catalogos",       
 
         "/Home/SinSucursal",
         "/Home/Error",
@@ -44,7 +45,7 @@ public class AutenticacionMiddleware
     }
 
 
-    public async Task InvokeAsync(HttpContext context, ISessionServicios session)
+    public async Task InvokeAsync(HttpContext context, ISessionServicios session, LinkGenerator linkGenerator)
     {
         var ruta = context.Request.Path.Value ?? string.Empty;
         var esRaiz = ruta == "/";
@@ -143,6 +144,36 @@ public class AutenticacionMiddleware
             }
         }
 
+        // 4. Vendedor: solo POS. El SuperAdmin nunca queda restringido (aunque tenga caja asignada).
+        var controlador = context.GetRouteValue("controller")?.ToString()?.ToLower();
+        var accion = context.GetRouteValue("action")?.ToString()?.ToLower();
+
+        if (esRaiz) { controlador = "home"; accion = "index"; }
+
+        var esVendedor = !esSuperAdmin && EsVendedor(context);
+
+        if (esVendedor && !VendedorPuedeAcceder(controlador, accion))
+        {
+            if (esAjax)
+            {
+                await RechazarAjaxAsync(context, 403, "🚫", "Acceso Denegado",
+                    "Tu usuario solo puede operar en Ventas.",
+                    "Tu usuario solo puede operar en Ventas.");
+                return;
+            }
+
+            var destino = linkGenerator.GetPathByAction(context, "NuevaVenta", "Ventas", new { area = "Ventas" });
+
+            if (destino == null)   // nunca redirigir a "/": el vendedor rebotaría en bucle
+            {
+                RedirigirAError(context, 403, "Acceso denegado", "Tu usuario solo puede operar en Ventas.");
+                return;
+            }
+
+            context.Response.Redirect(destino);
+            return;
+        }
+
         // La raíz (dashboard) no pasa por la verificación de permisos
         if (esRaiz)
         {
@@ -150,25 +181,17 @@ public class AutenticacionMiddleware
             return;
         }
 
-        // 4. Permiso de ver
-        var controlador = context.GetRouteValue("controller")?.ToString()?.ToLower();
-
         if (!esSuperAdmin && !string.IsNullOrEmpty(controlador))
         {
             var controladoresLibres = new[] { "home", "alertas" };
-
-            // IsVendedor vive en Session (AgregarClaimsSession), no en Claims
-            var isVendedorJson = context.Session.GetString("IsVendedor");
-            var esVendedor = !string.IsNullOrEmpty(isVendedorJson) &&
-                             System.Text.Json.JsonSerializer.Deserialize<bool>(isVendedorJson);
-
             bool esVendedorEnVentas = esVendedor && controlador == "ventas";
 
             if (!controladoresLibres.Contains(controlador) && !esVendedorEnVentas)
             {
                 // Auditoría exige el permiso especial, no basta con _ver
                 bool tienePermiso = controlador == "auditoria"
-                    ? usuario.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_auditoria")
+                    ? usuario.HasClaim(c => c.Type == "PermisoEspecial"
+                                         && c.Value.Equals(PermisosEspeciales.VerAuditoria, StringComparison.OrdinalIgnoreCase))
                     : usuario.HasClaim(c => c.Value.ToLower() == $"{controlador}_ver");
 
                 if (!tienePermiso)
@@ -230,6 +253,38 @@ public class AutenticacionMiddleware
         ((TempDataDictionary)tempData).Save();
 
         ctx.Response.Redirect("/Home/Error");
+    }
+
+    // ── Alcance del vendedor ────────────────────────────────────────────────────
+    // Controladores completos
+    private static readonly HashSet<string> _controladoresVendedor =
+        new(StringComparer.OrdinalIgnoreCase) { "ventas", "alertas" };
+
+    // Acciones puntuales de otros controladores que el POS llama por debajo ("controlador/accion")
+    private static readonly HashSet<string> _accionesVendedor =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            "cotizaciones/aceptadasporsucursal",
+            "cotizaciones/obteneritemsparaventa",
+            "clientes/mantenimiento"
+        };
+
+    // Home: solo lo imprescindible. El dashboard (Index, ObtenerDatos) queda fuera.
+    private static readonly HashSet<string> _accionesHomeVendedor =
+        new(StringComparer.OrdinalIgnoreCase) { "error", "seleccionarsucursal" };
+
+    private static bool EsVendedor(HttpContext ctx) =>
+        bool.TryParse(ctx.Session.GetString("IsVendedor"), out var v) && v;
+
+    private static bool VendedorPuedeAcceder(string? controlador, string? accion)
+    {
+        if (string.IsNullOrEmpty(controlador)) return true;   // sin controlador: esta regla no aplica
+        if (_controladoresVendedor.Contains(controlador)) return true;
+
+        if (string.Equals(controlador, "home", StringComparison.OrdinalIgnoreCase))
+            return accion != null && _accionesHomeVendedor.Contains(accion);
+
+        return accion != null && _accionesVendedor.Contains($"{controlador}/{accion}");
     }
 
 }

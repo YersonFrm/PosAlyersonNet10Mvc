@@ -176,13 +176,13 @@ function verHistorial(proveedorId, nombreProveedor) {
         method: 'GET',
         data: { proveedorId },
         success: function (res) {
-            if (!res.exito) {
+            if (!res.success) {
                 MensajeVentanaError('Error al cargar el historial.');
                 return;
             }
 
-            const e = res.entradas;
-            const r = res.resumen;
+            const e = res.data.proveedor;
+            const r = res.data;
 
             let filas = '';
             if (!e.length) {
@@ -305,7 +305,7 @@ function verHistorial(proveedorId, nombreProveedor) {
                 buttons: {
                     cerrar: {
                         text: '✕ Cerrar',
-                        btnClass: 'btn-outline-secondary'
+                        btnClass: 'btn-outline-danger'
                     }
                 }
             });

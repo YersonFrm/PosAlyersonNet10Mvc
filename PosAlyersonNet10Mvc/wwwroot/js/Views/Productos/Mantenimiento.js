@@ -1,4 +1,7 @@
-﻿// ══════════════════════════════════════════════════════════════════════════
+﻿
+
+
+// ══════════════════════════════════════════════════════════════════════════
 // TOM SELECT — Categorías, Proveedores, Unidad de Medida
 // ══════════════════════════════════════════════════════════════════════════
 var Proveedores = new TomSelect('#ProveedorId', {
@@ -6,6 +9,19 @@ var Proveedores = new TomSelect('#ProveedorId', {
     placeholder: 'Selecciona una opción...',
     dropdownParent: 'body',
     create: true,
+
+    preload: 'focus',            // carga la lista una vez, al abrir el select
+    shouldLoad: () => false,     // sin petición por tecla: se filtra en memoria
+    load: function (query, callback) {
+        $.ajax({
+            type: 'GET',
+            url: '/Catalogos/GetAllProveedores',   // el mismo endpoint de hoy
+            cache: false,
+            success: (data) => callback(data.data),
+            error: () => callback()               // siempre responder, o el spinner queda pegado
+        });
+    },
+
     createFilter: function (input) {
         var resultados = Object.values(this.options).filter(opt =>
             opt.text.toLowerCase().includes(input.toLowerCase())
@@ -175,12 +191,27 @@ $(document).on("click", "#btnGuardar_productos", async function (e) {
         MensajeVentanaAdvertencia('Existen algunos campos obligatorios, <br/><strong>por favor verifique!</strong>');
         return;
     }
+    const archivos = pondImagenes.getFiles();
+    const total = $('#imagenesExistentes .imagen-guardada').length + archivos.length;
 
-    const imagenesNuevas = pondImagenes.getFiles().map(f => f.file);
-
-    if (imagenesNuevas.length > 5) {
-        MensajeVentanaAdvertencia('Máximo 5 imágenes permitidas.');
+    if (total > 5) {
+        MensajeVentanaAdvertencia('Máximo 5 imágenes por producto.');
         return;
+    }
+
+    const extras = {};
+
+    if (total > 0) {
+        if (!principalKey) {
+            $('#avisoPrincipal').show();
+            MensajeVentanaAdvertencia('Elige cuál será la imagen principal.');
+            return;
+        }
+
+        if (principalKey.startsWith('e:'))
+            extras.ImagenPrincipalId = principalKey.substring(2);
+        else
+            extras.ImagenPrincipalIndice = archivos.findIndex(f => 'n:' + f.id === principalKey);
     }
 
     btnGuardar_productos.start();
@@ -206,7 +237,8 @@ $(document).on("click", "#btnGuardar_productos", async function (e) {
             '#FormMantenimiento-Productos',
             '/Productos/Mantenimiento/',
             vistaProductos,
-            imagenesNuevas
+            archivos.map(f => f.file),
+            extras 
         );
     }
     catch (e)
@@ -553,16 +585,26 @@ function actualizarBadgeSucursales() {
 
 $(document).on('click', '.btnEliminarImagen', async function () {
     const imagenId = $(this).data('imagen-id');
-    const confirmado = await MensajeEliminar();
-    if (!confirmado) return;
+    const $col = $(this).closest('.imagen-guardada');
+
+    if (!await MensajeEliminar()) return;
 
     EliminarEntidad(`/Productos/EliminarImagen/${imagenId}`, function (data) {
-        if (data?.success) {
-            mensajeOk(data.mensaje);
-            $(`[data-imagen-id="${imagenId}"]`).remove();
-        } else {
-            MensajeVentanaError(data.mensaje);
+        // EliminarEntidad llama al callback con un string cuando falla la petición
+        if (!data?.success) {
+            MensajeVentanaAdvertencia(typeof data === 'string' ? data : data.mensaje);
+            return;
         }
+
+        mensajeOk(data.mensaje);
+        $col.remove();
+
+        // El servidor promueve la de menor Orden; el DOM ya viene en ese orden
+        if (principalServidor === 'e:' + imagenId) {
+            const primero = $('#imagenesExistentes .imagen-guardada').first().data('imagen-id');
+            principalServidor = primero ? 'e:' + primero : null;
+        }
+        actualizarSelectorPrincipal();
     });
 });
 
@@ -605,5 +647,59 @@ var pondImagenes = FilePond.create(document.getElementById('inputImagenes'), {
     disabled: maxDisponible === 0,
     instantUpload: false,
     allowProcess: false,
-    credits: false
+    credits: false,
+    onupdatefiles: () => actualizarSelectorPrincipal()
+});
+
+var principalServidor = null;   // 'e:<guid>': la que tiene el flag en la BD
+var principalKey = null;   // la elegida en pantalla
+var urlsPendientes = {};
+
+// Principal actual del servidor
+
+(function () {
+    const id = $('#imagenesExistentes .imagen-guardada').has('input:checked').first().data('imagen-id');
+    principalServidor = principalKey = id ? 'e:' + id : null;
+})();
+
+function actualizarSelectorPrincipal() {
+    const archivos = (typeof pondImagenes !== 'undefined' && pondImagenes) ? pondImagenes.getFiles() : [];
+    const guardadas = $('#imagenesExistentes .imagen-guardada').map((i, el) => 'e:' + $(el).data('imagen-id')).get();
+    const pendientes = archivos.map(f => 'n:' + f.id);
+    const todas = [...guardadas, ...pendientes];
+    const hayQueElegir = todas.length > 1;
+
+    // Reparar la selección si apunta a algo que ya no existe
+    if (todas.length === 1) principalKey = todas[0];
+    else if (!todas.includes(principalKey))
+        principalKey = todas.includes(principalServidor) ? principalServidor : null;
+
+    // Guardadas
+    $('#imagenesExistentes .imagen-guardada').each(function () {
+        const key = 'e:' + $(this).data('imagen-id');
+        $(this).find('.principal-radio').toggleClass('d-none', !hayQueElegir);
+        $(this).find('input[type=radio]').prop('checked', key === principalKey);
+        $(this).find('.principal-opcion').toggleClass('activa', hayQueElegir && key === principalKey);
+    });
+
+    // Nuevas
+    $('#principalPendientes').toggle(hayQueElegir && archivos.length > 0);
+    $('#listaPendientes').html(archivos.map(f => {
+        urlsPendientes[f.id] ??= URL.createObjectURL(f.file);
+        const key = 'n:' + f.id, marcada = key === principalKey;
+        return `<div class="principal-opcion ${marcada ? 'activa' : ''}">
+                    <img src="${urlsPendientes[f.id]}" />
+                    <label class="principal-radio badge bg-light text-dark border">
+                        <input type="radio" name="imagenPrincipal" value="${key}"
+                               class="form-check-input me-1" ${marcada ? 'checked' : ''} />Principal
+                    </label>
+                </div>`;
+    }).join(''));
+
+    $('#avisoPrincipal').toggle(hayQueElegir && !principalKey);
+}
+
+$(document).on('change', 'input[name="imagenPrincipal"]', function () {
+    principalKey = this.value;
+    actualizarSelectorPrincipal();
 });

@@ -34,4 +34,8 @@ public class UsuariosViewModel
 
     // Para llenar el select de roles en la vista
     public IEnumerable<SelectListItem>? Roles { get; set; }
+
+    public List<string> PermisosEspeciales { get; set; } = new();
+    public List<Guid> SucursalesAsignadas { get; set; } = new();
+    public List<string> PermisosConcedibles { get; set; } = new();   // lo llena el controlador
 }

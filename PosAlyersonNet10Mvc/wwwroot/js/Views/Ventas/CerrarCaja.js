@@ -37,8 +37,9 @@ $(document).on('click', '#btnCerrarCaja', function () {
     abrirCierreCaja();
 });
 
+
 // ─── Estado visual del botón del menú (solo aplica a la caja propia) ──────────
-function estadoBotonCerrarCaja(cerrando, texto = 'Cerrar caja') {
+function estadoBotonCerrar(cerrando, boton, texto = 'Cerrar caja') {
     const $btn = $('#btnCerrarCaja');
 
     if (cerrando) {
@@ -59,7 +60,7 @@ function rehabilitarBotonesCierre() {
 function obtenerResumen() {
     const ctx = _cierreCtx;
 
-    if (!ctx.esAjena) estadoBotonCerrarCaja(true);
+    if (!ctx.esAjena) estadoBoton('#btnCerrarCaja', true, { textoCargando: 'Cerrando..' })
 
     $.ajax({
         url: ctx.urlResumen,
@@ -69,14 +70,14 @@ function obtenerResumen() {
         success: function (res) {
             if (!res.success) {
                 $.alert({ title: 'Error', content: res.mensaje, type: 'red' });
-                if (!ctx.esAjena) estadoBotonCerrarCaja(false, 'Volver a cerrar');
+                if (!ctx.esAjena) estadoBoton('#btnCerrarCaja', false, { textoFinal: 'Volver a cerrar' })
                 return;
             }
             mostrarModalCierre(res.data);
         },
         error: function () {
             $.alert({ title: 'Error', content: 'Error de conexión.', type: 'red' });
-            if (!ctx.esAjena) estadoBotonCerrarCaja(false);
+            if (!ctx.esAjena) estadoBoton('#btnCerrarCaja', false, { textoCargando: 'Cerrando..' })
         }
     });
 }
@@ -353,9 +354,9 @@ function mostrarModalCierre(data) {
             },
             cancelar: {
                 text: 'Cancelar',
-                btnClass: 'btn-outline-secondary',
+                btnClass: 'btn-outline-danger',
                 action: function () {
-                    if (!ctx.esAjena) estadoBotonCerrarCaja(false);
+                    if (!ctx.esAjena) estadoBoton('#btnCerrarCaja', false, { textoCargando: 'Cerrando..' })
                 }
             }
         }

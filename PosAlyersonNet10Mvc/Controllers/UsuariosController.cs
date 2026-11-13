@@ -33,6 +33,8 @@ public class UsuariosController : BaseController
     [HttpGet]
     [AllowAnonymous]
     public IActionResult login() => View(new LoginViewModel());
+
+
     [HttpPost]
     [AllowAnonymous]
     public async Task<IActionResult> login(LoginViewModel model)
@@ -56,28 +58,31 @@ public class UsuariosController : BaseController
             return Redirect("/Home/SeleccionarSucursal");
         }
 
-        return Redirect("/Home/Index");
+        var r = await _sucursales.ActivarSucursalAsync(_session.ObtenerSucursalId());
 
-        // Ninguna sucursal asignada: no hay nada que elegir
-        //if (_session.IsSuperAdmin && _session.ObtenerSucursalesIdAsignadas().Count == 0)
-        //{
-        //    //if (_session.IsSuperAdmin) return Redirect("/Admin/Sucursales/Index");
+        if (!r.IsValid)
+        {
+            TempData["ErrorMensaje"] = r.Errors.First().ErrorMessage;
+            TempData["ErrorTipo"] = "Sucursal no válida";
+            TempData["ErrorStatusCode"] = 403;
+            return Redirect("/Home/Error");
+        }
 
-        //    TempData["ErrorMensaje"] = "No tienes una sucursal asignada. Contacta al administrador.";
-        //    TempData["ErrorTipo"] = "Sin sucursal";
-        //    TempData["ErrorStatusCode"] = 403;
+        return r.Data!.EsVendedor
+            ? RedirectToAction("NuevaVenta", "Ventas", new { area = "Ventas" })
+            : Redirect("/Home/Index");
 
-        //    return Redirect("/Home/Error");
-        //}
-
-        //return Redirect("/Home/SeleccionarSucursal");
     }
+
+
     [HttpGet]
     public IActionResult Index() => View();
+
 
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters)
         => Json( await _usuariosServicios.GetAllQueryAsync(dtParameters));
+
 
     [HttpGet]
     public async Task<IActionResult> TodosRoles()
@@ -97,6 +102,7 @@ public class UsuariosController : BaseController
 
     }
 
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> CerrarSession()
@@ -109,6 +115,7 @@ public class UsuariosController : BaseController
 
         return Json(new { redirectUrl = "/Usuarios/login" });
     }
+
 
     #region CREAR USAURIOS
 
@@ -133,6 +140,11 @@ public class UsuariosController : BaseController
             text: p => p.Nombre + (p.EsPrincipal ? " ⭐" : ""),
             value: p => p.Id.ToString(),
             conIndice: true);
+
+        // Controlador (GET de Crear y Editar), antes de devolver la vista
+        viewmodel.PermisosConcedibles = _session.IsSuperAdmin
+            ? PermisosEspeciales.Todos.Select(p => p.Value).ToList()
+            : PermisosEspeciales.Todos.Where(p => _session.TienePermisoEspecial(p.Value)).Select(p => p.Value).ToList();
 
         return View(viewmodel);
     }
@@ -182,6 +194,11 @@ public class UsuariosController : BaseController
 
         viewmodel.SucursalesAsignadas = await _usuariosServicios.GetSucursalesAsignadas(Id);
         viewmodel.PermisosEspeciales = await _usuariosServicios.GetClaimsEspeciales(Id);
+
+        viewmodel.PermisosConcedibles = _session.IsSuperAdmin
+                ? PermisosEspeciales.Todos.Select(p => p.Value).ToList()
+                : PermisosEspeciales.Todos.Where(p => _session.TienePermisoEspecial(p.Value)).Select(p => p.Value).ToList();
+
 
         return View(viewmodel);
     }

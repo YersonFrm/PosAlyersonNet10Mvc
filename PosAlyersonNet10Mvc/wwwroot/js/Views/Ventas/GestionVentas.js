@@ -956,8 +956,8 @@ async function abrirModalCotizaciones() {
         },
         buttons: {
             cerrar: {
-                text: 'Cerrar',
-                btnClass: 'btn-light'
+                text: '✕ Cerrar',
+                btnClass: 'btn-outline-danger'
             }
         }
     });

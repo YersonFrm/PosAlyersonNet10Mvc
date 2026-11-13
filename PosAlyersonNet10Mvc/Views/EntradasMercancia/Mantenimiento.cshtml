@@ -5,6 +5,52 @@
     Layout = null;
 }
 
+<style>
+    /* ══════════ Entradas de mercancía — detalle de productos ══════════ */
+    .resultado-producto {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid #f3f3f3;
+        cursor: pointer;
+        transition: background-color .15s ease;
+    }
+
+        .resultado-producto:last-child {
+            border-bottom: none;
+        }
+
+        .resultado-producto:hover {
+            background-color: #e8f4fd;
+        }
+
+    #tbDetalle thead th {
+        font-size: .7rem;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        color: #6c757d;
+        font-weight: 600;
+    }
+
+    /* El subtotal alineado a la derecha sin tocar el JS que genera las filas */
+    #tbDetalle th:nth-child(4),
+    #tbDetalle td:nth-child(4) {
+        text-align: right;
+    }
+
+    /* Estado vacío: se muestra solo, sin JS, cuando el tbody no tiene filas */
+    .detalle-productos .detalle-vacio {
+        display: none;
+    }
+
+    .detalle-productos:not(:has(#tbDetalleBody tr)) .detalle-vacio {
+        display: block;
+    }
+
+</style>
+
 <div class="col-12">
     <div class="card mb-0">
         <div class="card-header p-3">
@@ -22,7 +68,7 @@
                 <div class="form-group row mb-2">
                     <label class="col-sm-3 col-form-label" asp-for="ProveedorId"></label>
                     <div class="col-sm-8">
-                        <select id="ProveedorId"
+                        <select asp-for="ProveedorId"
                                 cs-selected="@Model.ProveedorId"                                
                                 cs-items="@Model.ListaProveedores"
                                 class="form-select">
@@ -39,7 +85,7 @@
                     <div class="form-group row mb-2">
                         <label class="col-sm-3 col-form-label" asp-for="SucursalId"></label>
                         <div class="col-sm-8">
-                            <select id="SucursalId"
+                            <select asp-for="SucursalId"
                                     cs-selected="@Model.SucursalId"                                    
                                     cs-items="@Model.ListaSucursales"
                                     class="form-select">
@@ -94,59 +140,71 @@
                     </div>
                 </div>
 
-                <hr />
+                <div class="border rounded-2" style="padding: 5px">
 
-                <!-- Detalle -->
-                <div class="row mb-2">
-                    <div class="col-12">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h6 class="fw-bold mb-0">
+                    <!-- Detalle -->
+                    <div class="row mb-2">
+                        <div class="col-12">
+
+                            <small class="text-muted d-block fw-semibold text-uppercase mb-2" style="font-size:0.7rem; letter-spacing:0.5px;">
                                 <i class="ti ti-list me-1"></i>Detalle de productos
-                            </h6>
+                            </small>
+
                             <!-- Buscador de productos -->
-                            <!-- Buscador de productos — ancho completo -->
-                            <div class="position-relative w-100 mb-2">
-                                <input type="text"
-                                       id="buscadorProducto"
-                                       class="form-control"
-                                       placeholder="🔍 Buscar producto para agregar..." />
+                            <div class="position-relative mb-3">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="ti ti-search"></i></span>
+                                    <input type="text"
+                                           id="buscadorProducto"
+                                           class="form-control"
+                                           placeholder="Buscar producto para agregar..."
+                                           autocomplete="off" />
+                                </div>
                                 <div id="resultadosProducto"
-                                     class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
-                                     style="z-index:1000; display:none; max-height:200px; overflow-y:auto;">
+                                     class="position-absolute w-100 bg-white border rounded-3 shadow-sm mt-1"
+                                     style="z-index:1000; display:none; max-height:240px; overflow-y:auto;">
                                 </div>
                             </div>
-                        </div>
 
-                        <table class="table table-sm table-bordered" id="tbDetalle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Producto</th>
-                                    <th style="width:120px;">Cantidad</th>
-                                    <th style="width:140px;">Costo Unitario</th>
-                                    <th style="width:120px;">Subtotal</th>
-                                    <th style="width:40px;"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbDetalleBody">
-                                <!-- filas dinámicas -->
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="3" class="text-end fw-bold">Total:</td>
-                                    <td class="fw-bold text-success" id="totalEntrada">RD$ 0.00</td>
-                                    <td></td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                        <div id="errorDetalle" class="text-danger small" style="display:none;">
-                            Debe agregar al menos un producto.
+                            <!-- Detalle -->
+                            <div class="detalle-productos border rounded-3 overflow-hidden">
+                                <table class="table table-sm table-hover align-middle mb-0" id="tbDetalle">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Producto</th>
+                                            <th style="width:120px;">Cantidad</th>
+                                            <th style="width:140px;">Costo Unitario</th>
+                                            <th style="width:120px;">Subtotal</th>
+                                            <th style="width:40px;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbDetalleBody"></tbody>
+                                </table>
+
+                                <div class="detalle-vacio text-center text-muted py-4">
+                                    <i class="ti ti-package-off" style="font-size:32px;"></i>
+                                    <p class="mb-0 mt-1">Aún no has agregado productos</p>
+                                </div>
+                            </div>
+
+                            <!-- Total -->
+                            <div class="d-flex justify-content-end mt-2">
+                                <div class="border rounded-3 px-3 py-2 text-end" style="min-width:220px;">
+                                    <small class="text-muted d-block fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">
+                                        Total de la entrada
+                                    </small>
+                                    <span class="fw-bold text-success fs-4" id="totalEntrada">RD$ 0.00</span>
+                                </div>
+                            </div>
+
+                            <div id="errorDetalle" class="text-danger small mt-1" style="display:none;">
+                                Debe agregar al menos un producto.
+                            </div>
                         </div>
                     </div>
+                    <!-- Detalles serializados para enviar -->
+                    <input type="hidden" id="detallesJson" name="detallesJson" />                
                 </div>
-
-                <!-- Detalles serializados para enviar -->
-                <input type="hidden" id="detallesJson" name="detallesJson" />
-
             </form>
         </div>
     </div>

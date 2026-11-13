@@ -5,6 +5,17 @@
     Layout = null;
 }
 
+<style>
+    #tbDetalle thead th,
+.tabla-detalle thead th {
+    font-size: .7rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+}
+</style>
+
 <div class="col-12" x-data="cotizacionApp()" x-init="init()">
     <div class="card mb-0">
         <div class="card-header p-3">
@@ -69,96 +80,115 @@
                         </div>
                     </div>
                 </div>
+
+               <small class="text-muted d-block fw-semibold text-uppercase mb-2" style="font-size:0.7rem; letter-spacing:0.5px;">
+                    <i class="ti ti-list me-1"></i>Detalle de productos
+                </small>
+
                 <!-- Buscador de productos -->
-                <div class="mb-3 position-relative">
-                    <input type="text"
-                           x-model="busqueda"
-                           @@input.debounce.400ms="buscarProducto()"
-                           :disabled="!sucursalId"
-                           class="form-control form-control-lg"
-                           :placeholder="sucursalId
-                                ? '🔍 Buscar producto por nombre...'
-                                : '⚠️ Selecciona primero una sucursal'" />
+                <div class="position-relative mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="ti ti-search"></i></span>
+                        <input type="text"
+                               x-model="busqueda"
+                               @@input.debounce.400ms="buscarProducto()"
+                               :disabled="!sucursalId"
+                               class="form-control"
+                               autocomplete="off"
+                               :placeholder="sucursalId ? 'Buscar producto por nombre...' : 'Selecciona primero una sucursal'" />
+                    </div>
 
                     <div x-show="resultados.length > 0"
                          x-transition
-                         class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
-                         style="z-index:9999; max-height:280px; overflow-y:auto;">
-                        <template x-for="p in resultados" :key="p.id">
-                            <div @@click="agregarProducto(p)"
-                                class="p-2 border-bottom d-flex justify-content-between align-items-center"
-                                style="cursor:pointer;"
-                                @@mouseenter="$el.classList.add('bg-light')"
-                                @@mouseleave="$el.classList.remove('bg-light')">
-                                <span class="fw-semibold" x-text="p.nombre"></span>
-                                <span class="text-success fw-bold" x-text="formatear(p.precioVenta)"></span>
+                         class="position-absolute w-100 bg-white border rounded-3 shadow-sm mt-1 text-start"
+                         style="z-index:9999; max-height:240px; overflow-y:auto;">
+                        <template x-for="(p, i) in resultados" :key="p.id">
+                            <div class="d-flex justify-content-between align-items-center gap-3 px-3 py-2"
+                                 :class="i < resultados.length - 1 ? 'border-bottom' : ''"
+                                 style="cursor:pointer;"
+                                 @@click="agregarProducto(p)"
+                                 @@mouseenter="$el.style.backgroundColor = '#e8f4fd'"
+                                 @@mouseleave="$el.style.backgroundColor = ''">
+
+                                <div class="text-start" style="min-width:0;">
+                                    <span class="fw-semibold d-block text-truncate" x-text="p.nombre"></span>
+                                    <span class="badge"
+                                          :class="p.stockActual > 0 ? 'bg-light text-muted border' : 'bg-danger-subtle text-danger'"
+                                          style="font-size:.65rem;"
+                                          x-text="'Stock ' + p.stockActual"></span>
+                                </div>
+
+                                <span class="text-success fw-bold flex-shrink-0" x-text="formatear(p.precioVenta)"></span>
                             </div>
                         </template>
                     </div>
                 </div>
 
                 <!-- Carrito -->
-                <div class="table-responsive mb-3" style="max-height:300px; overflow-y:auto;">
-                    <table class="table table-sm table-hover mb-0">
-                        <thead class="table-light sticky-top">
-                            <tr>
-                                <th>Producto</th>
-                                <th class="text-center" style="width:120px;">Cantidad</th>
-                                <th class="text-end" style="width:100px;">Precio</th>
-                                <th class="text-end" style="width:100px;">Subtotal</th>
-                                <th style="width:40px;"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template x-if="items.length === 0">
+                <div class="border rounded-3 overflow-hidden mb-3">
+                    <div x-show="items.length > 0" style="max-height:300px; overflow-y:auto;">
+                        <table class="table table-sm table-hover align-middle tabla-detalle mb-0">
+                            <thead class="table-light sticky-top">
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted py-4">
-                                        Agrega productos a la cotización
-                                    </td>
+                                    <th>Producto</th>
+                                    <th class="text-center" style="width:120px;">Cantidad</th>
+                                    <th class="text-end" style="width:110px;">Precio</th>
+                                    <th class="text-end" style="width:120px;">Subtotal</th>
+                                    <th style="width:40px;"></th>
                                 </tr>
-                            </template>
-                            <template x-for="(item, index) in items" :key="item.productoSucursalId">
-                                <tr>
-                                    <td x-text="item.nombre"></td>
-                                    <td class="text-center">
-                                        <input type="number"
-                                               x-model.number="item.cantidad"
-                                        @@change="recalcular()"
-                                               min="1"
-                                               class="form-control form-control-sm text-center" />
-                                    </td>
-                                    <td class="text-end" x-text="formatear(item.precioUnitario)"></td>
-                                    <td class="text-end fw-semibold"
-                                        x-text="formatear(item.precioUnitario * item.cantidad)"></td>
-                                    <td>
-                                        <button type="button" @@click="eliminarItem(index)"
-                                                class="btn btn-sm btn-outline-danger">
-                                            ✕
-                                        </button>
-                                    </td>
-                                </tr>
-                            </template>
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                                <template x-for="(item, index) in items" :key="item.productoSucursalId">
+                                    <tr>
+                                        <td x-text="item.nombre"></td>
+                                        <td>
+                                            <input type="number"
+                                                   x-model.number="item.cantidad"
+                                                   @@change="recalcular()"
+                                                   min="1"
+                                                   class="form-control form-control-sm text-center" />
+                                        </td>
+                                        <td class="text-end" x-text="formatear(item.precioUnitario)"></td>
+                                        <td class="text-end fw-semibold" x-text="formatear(item.precioUnitario * item.cantidad)"></td>
+                                        <td>
+                                            <button type="button" @@click="eliminarItem(index)"
+                                                    class="btn btn-sm btn-soft-danger btn-icon" title="Quitar">
+                                                <i class="ti ti-x"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div x-show="items.length === 0" class="text-center text-muted py-4">
+                        <i class="ti ti-package-off" style="font-size:32px;"></i>
+                        <p class="mb-0 mt-1"
+                           x-text="sucursalId ? 'Aún no has agregado productos' : 'Selecciona una sucursal para empezar'"></p>
+                    </div>
                 </div>
 
                 <!-- Totales -->
-                <div class="row justify-content-end mb-3">
-                    <div class="col-md-4">
-                        <table class="table table-sm mb-0">
-                            <tr>
-                                <td class="text-muted">Subtotal:</td>
-                                <td class="text-end fw-semibold" x-text="formatear(subtotal)"></td>
-                            </tr>
-                            <tr x-show="totalItbis > 0">
-                                <td class="text-muted">ITBIS:</td>
-                                <td class="text-end text-info" x-text="formatear(totalItbis)"></td>
-                            </tr>
-                            <tr class="fw-bold fs-5">
-                                <td>Total:</td>
-                                <td class="text-end text-success" x-text="formatear(total)"></td>
-                            </tr>
-                        </table>
+                <div class="d-flex justify-content-end mb-3">
+                    <div class="border rounded-3 px-3 py-2" style="min-width:260px;">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Subtotal</small>
+                            <span class="fw-semibold" x-text="formatear(subtotal)"></span>
+                        </div>
+
+                        <!-- x-show en un contenedor SIN d-flex -->
+                        <div x-show="totalItbis > 0">
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">ITBIS</small>
+                                <span class="text-info" x-text="formatear(totalItbis)"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center border-top mt-2 pt-2">
+                            <small class="text-muted fw-semibold text-uppercase" style="font-size:0.7rem; letter-spacing:0.5px;">Total</small>
+                            <span class="fw-bold text-success fs-4" x-text="formatear(total)"></span>
+                        </div>
                     </div>
                 </div>
 

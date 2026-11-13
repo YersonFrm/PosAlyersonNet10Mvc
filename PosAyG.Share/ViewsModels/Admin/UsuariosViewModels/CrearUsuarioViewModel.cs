@@ -1,9 +1,10 @@
-﻿using PosAyG.Share.Helpers;
+﻿using PosAyG.Dominio.Interfaz;
+using PosAyG.Share.Helpers;
 using System.ComponentModel.DataAnnotations;
 
 namespace PuntodeVentaAlyersonMVCNetCore10.Areas.Admin.Models._4.__ViewsModels;
 
-public class CrearUsuarioViewModel
+public class CrearUsuarioViewModel : IConPermisosEspeciales
 {
     public Guid Id { get; set; }
 
@@ -47,5 +48,6 @@ public class CrearUsuarioViewModel
 
     public List<Guid> SucursalesAsignadas { get; set; } = new();
     public List<string> PermisosEspeciales { get; set; } = new();
+    public List<string> PermisosConcedibles { get; set; } = new();
 
 }

@@ -1,4 +1,5 @@
-﻿using PosAyG.Share.ViewsModels.Admin;
+﻿using PosAyG.Share.Extensiones;
+using PosAyG.Share.ViewsModels.Admin;
 using PosAyG.Share.ViewsModels.Inventario;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -54,12 +55,10 @@ public class ExportarProductoPDF : IDocument
             {
                 row.ConstantItem(90).Column(c =>
                 {
-                    var base64Limpio = sucursal.LogoBase64.Contains(",")
-                        ? sucursal.LogoBase64.Split(',')[1]
-                        : sucursal.LogoBase64;
-
-                    var logoBytes = Convert.FromBase64String(base64Limpio);
-                    c.Item().Width(45).Image(logoBytes);
+                    var logo = PdfImagenes.LogoABytes(sucursal?.LogoBase64);
+                   
+                    if (logo != null)
+                        c.Item().Width(45).Image(logo);
                 });
 
                 row.RelativeItem().Column(c =>

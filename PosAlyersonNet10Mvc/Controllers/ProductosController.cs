@@ -1,5 +1,4 @@
-﻿using ClosedXML.Excel;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
@@ -39,7 +38,7 @@ public class ProductosController : BaseController
     }
 
     [HttpGet]
-    public IActionResult Index() => 
+    public IActionResult Index() =>
         View();
 
 
@@ -97,7 +96,7 @@ public class ProductosController : BaseController
         var viewmodel = new ProductosViewModel()
         {
             Nombre = param,
-            CodigoBarras = GenerarEAN13(),            
+            CodigoBarras = GenerarEAN13(),
             Itbis = miSucursalPrinicipal?.CobrarItbis == true ? miSucursalPrinicipal.PorcentajeItbis : 0,
             //ListaSucursales = sucursales.ToList(),
             SucursalesProducto = new List<ProductoSucursalesViewModel>()
@@ -144,6 +143,9 @@ public class ProductosController : BaseController
             value: p => p.Id.ToString(),
             conIndice: true);
 
+        viewmodel.ListaProveedores = EnumsSelectListItems.ItemSembrado(viewmodel.ProveedorId, viewmodel.ProveedorNombre);
+        viewmodel.ListaCategorias = EnumsSelectListItems.ItemSembrado(viewmodel.CategoriaId, viewmodel.CategoriaNombre);
+
         viewmodel.ListaUnidadMedida = EnumsSelectListItems.EnumToSelectList<ProductosUnidadMedidaEnum>();
 
         return View(viewmodel);
@@ -183,11 +185,11 @@ public class ProductosController : BaseController
                 };
 
                 //return Json(new { success = true, mensaje = "Registro guardado correctamente", producto = data });
-                return CustomResponse(new 
-                { 
-                    success = true, 
-                    mensaje = "Registro guardado correctamente", 
-                    producto = data 
+                return CustomResponse(new
+                {
+                    success = true,
+                    mensaje = "Registro guardado correctamente",
+                    producto = data
                 });
             }
             else
@@ -229,12 +231,12 @@ public class ProductosController : BaseController
 
 
     [HttpDelete, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(Guid Id) => 
+    public async Task<IActionResult> Eliminar(Guid Id) =>
         CustomResponse(await _productosServicio.DeleteProductoAsync(Id));
 
 
     [HttpDelete, ValidateAntiForgeryToken]
-    public async Task<IActionResult> EliminarImagen(Guid Id) => 
+    public async Task<IActionResult> EliminarImagen(Guid Id) =>
         CustomResponse(await _productosServicio.DeleteProductoImagenesAsync(Id));
 
 
@@ -365,7 +367,6 @@ public class ProductosController : BaseController
         var digitoControl = (10 - (suma % 10)) % 10;
         return digitoControl == digitos[12];
     }
-
 
 
 }

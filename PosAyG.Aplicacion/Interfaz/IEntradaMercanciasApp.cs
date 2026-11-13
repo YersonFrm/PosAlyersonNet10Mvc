@@ -12,6 +12,7 @@ public interface IEntradaMercanciasApp
     Task<ValidationResult> ConfirmarAsync(Guid id);
     Task<ValidationResult> DeleteAsync(Guid id);
     Task<IEnumerable<EntradaMercanciaViewModel>> GetAllAsync();
+    Task<IEnumerable<EntradaMercanciaViewModel>> GetAllByProveedorId(Guid proveedorId);
     Task<DtResult<EntradaMercanciaQuerys>> GetAllQueryAsync(DtParameters dtParameters,
                                                     Guid? sucursalId = null,
                                                     string? fechaDesde = null,

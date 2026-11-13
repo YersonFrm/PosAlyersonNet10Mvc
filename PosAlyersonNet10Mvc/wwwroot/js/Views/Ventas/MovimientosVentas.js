@@ -13,6 +13,9 @@ $('#btnRegistroMovimientos').on('click', function () {
 });
 
 function mostrarModalMovimiento() {
+
+    estadoBoton('#btnRegistroMovimientos', true, { textoCargando: 'Cargando...' })
+
     $.confirm({
         title: false,
         closeIcon: true,
@@ -174,14 +177,22 @@ function mostrarModalMovimiento() {
                         .text('Registrando...');
 
                     registrarMovimiento(tipo, monto, concepto);
+                    estadoBoton('#btnRegistroMovimientos', false)
                     return false;
                 }
             },
             cancelar: {
                 text: 'Cancelar',
-                btnClass: 'btn-outline-secondary'
+                btnClass: 'btn-outline-secondary',
+                action: function ()
+                {
+                    estadoBoton('#btnRegistroMovimientos', false)
+                }
             }
-        }
+        },
+        onClose: function () {
+                estadoBoton('#btnRegistroMovimientos', false)
+            }
     });
 }
 

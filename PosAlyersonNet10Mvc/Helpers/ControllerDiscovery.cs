@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using PosAlyersonNet10Mvc.Controllers;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Request.Roles;
 using PosAyG.Share.ViewsModels.Admin;
@@ -35,7 +36,7 @@ public class ControllerDiscovery
             {
                 "btnCerrarCaja",
                 "btnRegistroMovimientos",
-                "btnCerrarSession",
+                //"btnCerrarSession",
                 "btnVerCotizaciones"
             };
 
@@ -45,7 +46,7 @@ public class ControllerDiscovery
                 {
                     "btnCerrarCaja" => "Cerrar Caja",
                     "btnRegistroMovimientos" => "Movimientos",
-                    "btnCerrarSession" => "Cerrar session",
+                    //"btnCerrarSession" => "Cerrar session",
                     "btnVerCotizaciones" => "Pre-ventas",
                     _ => b
                 };
@@ -60,6 +61,9 @@ public class ControllerDiscovery
                 };
             });
         }
+
+        var puedeVerAuditoria = _session.IsSuperAdmin
+            || _session.TienePermisoEspecial(PermisosEspeciales.VerAuditoria);
 
         return feature.Controllers
             .Where(c => !c.IsAbstract)
@@ -93,8 +97,10 @@ public class ControllerDiscovery
                 };
             })
             .Where(x => x.EsVisible)
+            .Where(x => x.NombreController != nameof(AuditoriaController) || puedeVerAuditoria)
             .OrderBy(x => x.OrdenModulo)
-            .OrderByDescending(z => z.AreaModulo == string.Empty);
+            .OrderByDescending(z => z.AreaModulo == string.Empty);        
+
     }
 }
 

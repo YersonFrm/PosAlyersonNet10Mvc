@@ -134,25 +134,41 @@ function inicializarBuscadorProducto() {
                 }
                 else {
                     data.data.forEach(p => {
-                        $res.append(`
-                            <div class="p-2 border-bottom resultado-producto"
-                                 style="cursor:pointer;"
-                                 data-id="${p.id}"
-                                 data-nombre="${p.nombreProducto}"
-                                 data-costo="${p.precioCompra}"
-                                 data-stock="${p.stockActual}">
-                                <span class="fw-semibold">${p.nombreProducto}</span>
-                                <small class="text-muted ms-2">${p.codigoBarras ?? ''}</small>
-                                <span class="float-end text-success fw-bold">
-                                    ${formatear(p.precioCompra)}
-                                </span>
-                            </div>`);
-                    });
+                                const sinStock   = p.stockActual <= 0;
+                                const claseStock = sinStock ? 'bg-danger-subtle text-danger' : 'bg-light text-muted border';
+
+                                $res.append(`
+                                    <div class="resultado-producto"
+                                         data-id="${escaparHtml(p.id)}"
+                                         data-nombre="${escaparHtml(p.nombreProducto)}"
+                                         data-costo="${escaparHtml(p.precioCompra)}"
+                                         data-stock="${escaparHtml(p.stockActual)}">
+                                        <div style="min-width:0;">
+                                            <span class="fw-semibold d-block text-truncate">${escaparHtml(p.nombreProducto)}</span>
+                                            <small class="text-muted">${escaparHtml(p.codigoBarras || 'Sin código')}</small>
+                                        </div>
+                                        <div class="text-end flex-shrink-0">
+                                            <span class="fw-bold text-success d-block">${formatear(p.precioCompra)}</span>
+                                            <span class="badge ${claseStock}" style="font-size:.65rem;">Stock ${escaparHtml(p.stockActual)}</span>
+                                        </div>
+                                    </div>`);
+                            });
                 }
                 $res.show();
             });
         }, 400);
     });
+
+    /**
+ * Escapa texto para insertarlo en HTML o en atributos (&, <, >, " y ').
+ * @param {*} valor - Valor a escapar.
+ * @returns {string}
+ */
+    function escaparHtml(valor) {
+        return String(valor ?? '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
 
     // Seleccionar producto
     $(document).on('click', '.resultado-producto', function () {

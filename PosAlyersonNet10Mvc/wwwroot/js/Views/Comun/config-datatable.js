@@ -34,7 +34,6 @@ const CONTROLADORES_CON_FILTRO_FECHA = [
     'GestionVentas',
     'EntradasMercancia',
     'Auditoria'
-
 ];
 
 // ── Botones de exportación genéricos para DataTables 2.x ──────────────────────

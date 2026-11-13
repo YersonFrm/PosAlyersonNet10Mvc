@@ -17,6 +17,42 @@ function cerrarSesion() {
     });
 }
 
+/**
+ * Estado "cargando" de un botón de menú (estructura .menu-icon + .menu-text).
+ * Guarda el icono y el texto originales la primera vez y los restaura tal cual,
+ * por eso sirve para cualquier botón sin pasarle iconos ni textos fijos.
+ *
+ * @param {string|Element|jQuery} boton - Selector, elemento o jQuery del botón.
+ * @param {boolean} cargando            - true: spinner y bloqueo; false: restaura.
+ * @param {object}  [opciones]
+ * @param {string}  [opciones.textoCargando='Cargando..'] - Texto mientras carga.
+ * @param {string}  [opciones.textoFinal]                 - Texto al restaurar (ej: 'Volver a cerrar'). Por defecto, el original.
+ */
+function estadoBoton(boton, cargando, { textoCargando = 'Cargando..', textoFinal = null } = {}) {
+    const $btn = $(boton);
+    if (!$btn.length) return;
+
+    const $texto = $btn.find('.menu-text');
+    const $icono = $btn.find('.menu-icon');
+
+    // El estado base se guarda UNA sola vez, antes del primer cambio
+    if (!$btn.data('estadoBase')) {
+        $btn.data('estadoBase', { texto: $texto.text(), icono: $icono.html() });
+    }
+    const base = $btn.data('estadoBase');
+
+    // pointer-events: un <a> ignora la propiedad disabled y admitiría doble clic
+    $btn.prop('disabled', cargando).css('pointer-events', cargando ? 'none' : '');
+
+    if (cargando) {
+        $texto.text(textoCargando);
+        $icono.html('<span class="spinner-border spinner-border-sm"></span>');
+    } else {
+        $texto.text(textoFinal ?? base.texto);
+        $icono.html(base.icono);
+    }
+}
+
 // ── Overlay de carga global ───────────────────────────────────────────────────
 (function () {
     const overlay = document.getElementById('overlayGlobal');

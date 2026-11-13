@@ -32,8 +32,10 @@ public class DescuentosController : BaseController
     [HttpGet]
     public IActionResult Index() => View();
 
+
     [HttpGet]
     public async Task<IActionResult> Masivo() => View();
+
 
     [HttpGet]
     public async Task<IActionResult> ProductosParaMasivo()
@@ -54,6 +56,7 @@ public class DescuentosController : BaseController
 
         return Json(resultado);
     }
+
 
     [HttpGet]
     public async Task<IActionResult> ProductosPorSucursales([FromQuery] List<Guid> sucursalIds)
@@ -78,12 +81,14 @@ public class DescuentosController : BaseController
         return Json(produtctosGroup);
     }
 
+
     [HttpPost]
     public async Task<IActionResult> Todos(DtParameters dtParameters,
                                            string? fechaDesde = null,
                                            string? fechaHasta = null,
                                            Guid? sucursalId = null)
         => Json(await _descuentosServicio.GetAllQueryAsync(dtParameters, fechaDesde, fechaHasta, sucursalId));
+
 
     [HttpGet]
     public async Task<IActionResult> Mantenimiento(Guid Id)
@@ -103,7 +108,8 @@ public class DescuentosController : BaseController
             if (viewmodel is null) return NotFound();
         }
 
-        if (esSuperAdmin)
+        if (_sessionServicio.IsSuperAdmin || 
+           (_sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1 && _sessionServicio.PuedeGestionarSucursales))
         {
             var sucursales = await _sucursalesServicio.GetAllAsync();
             viewmodel.ListaSucursales = sucursales.ToSelectList(
@@ -142,6 +148,7 @@ public class DescuentosController : BaseController
         return View(viewmodel);
     }
 
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Mantenimiento(DescuentosViewModel viewmodel)
     {
@@ -154,6 +161,7 @@ public class DescuentosController : BaseController
         return CustomResponse(resultado);
     }
 
+
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> GuardarMasivo([FromBody] DescuentoMasivoViewModel viewmodel)
     {
@@ -161,6 +169,7 @@ public class DescuentosController : BaseController
         var resultado = await _descuentosServicio.AddMasivosAsync(viewmodel);
         return CustomResponse(resultado);
     }
+
 
     [HttpGet]
     public async Task<IActionResult> BuscarProducto(string param)
@@ -192,6 +201,7 @@ public class DescuentosController : BaseController
         return Json(resultado);
     }
 
+
     [HttpGet]
     public async Task<IActionResult> ObtenerPrecioProducto(Guid id)
     {
@@ -199,6 +209,7 @@ public class DescuentosController : BaseController
         if (producto == null) return NotFound();
         return Json(new { precioVenta = producto.PrecioVenta });
     }
+
 
     [HttpDelete, ValidateAntiForgeryToken]
     public async Task<IActionResult> Eliminar(Guid Id)

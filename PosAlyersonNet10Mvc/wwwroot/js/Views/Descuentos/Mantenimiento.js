@@ -41,6 +41,17 @@ function inicializarProducto()
         });
     });
 
+    $('#SucursalesSeleccionadas').on('change', function () {
+        const id = $(this).val();
+        if (!id) {
+            ProductoSelect.clear();
+            $('#filaPrecioActual').hide();
+            $('#filaPrecioDescuento').hide();
+            $('#PrecioVenta').val('');
+            return;
+        }
+        
+    });
 
     $('#ProductoSucursal').on('change', function () {
         const id = $(this).val();

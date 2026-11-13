@@ -56,8 +56,8 @@ public class EntradasMercanciaController : BaseController
         {
             Fecha = DateTime.Now,
             Estado = EntradaMercanciaEstadoEnum.Borrador.ToString(),
-            SucursalId = Guid.Empty,
-            UsuarioId = _session.ObtenerUserId()
+            SucursalId = _session.ObtenerSucursalId(),
+            UsuarioId = _session.ObtenerUserId(),            
         };
 
         var proveedores = await _proveedoresServicio.GetAllActiveAsync();

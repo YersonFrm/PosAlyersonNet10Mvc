@@ -30,7 +30,9 @@ public class CustomClaimsFactory : UserClaimsPrincipalFactory<Usuarios, Roles>
         identity.AddClaim(new Claim("NombreCompleto", user.NombreCompleto));
 
         // Validar si es cajero
-        var caja = await _context.Cajas.FirstOrDefaultAsync(c => c.UsuarioId == user.Id);
+        var caja = await _context.Cajas
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.UsuarioId == user.Id);
 
         if (caja != null)
         {

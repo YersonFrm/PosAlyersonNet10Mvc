@@ -51,8 +51,8 @@ public class ProveedoresController : BaseController
     public async Task<IActionResult> Mantenimiento(ProveedoresViewModel viewmodel)
     {
         return viewmodel.Id == Guid.Empty
-           ? CustomResponse(await _proveedores.AddAsync(viewmodel))
-           : CustomResponse(await _proveedores.UpdateAsync(viewmodel));
+             ? CustomResponse(await _proveedores.AddAsync(viewmodel))
+             : CustomResponse(await _proveedores.UpdateAsync(viewmodel));
     }
 
     [HttpDelete, ValidateAntiForgeryToken]
@@ -60,25 +60,29 @@ public class ProveedoresController : BaseController
         => CustomResponse(await _proveedores.InactivateAsync(Id));
 
 
-    //[HttpGet]
-    //public async Task<IActionResult> ObtenerHistorialEntradas(Guid proveedorId)
-    //{
-    //    var entradas = await _entrada.ObtenerPorProveedor(proveedorId);
-    //    var proveedor = await _proveedores.GetByIdAsync(proveedorId);
+    [HttpGet]
+    public async Task<IActionResult> ObtenerHistorialEntradas(Guid proveedorId)
+     {
+        var proveedor = await _proveedores.GetByIdAsync(proveedorId);
+        var entradas = await _entrada.GetAllByProveedorId(proveedorId);
 
-    //    var resumen = new
-    //    {
-    //        totalEntradas = entradas.Count(x => x.Estado == "Confirmada"),
-    //        totalComprado = entradas.Where(x => x.Estado == "Confirmada").Sum(x => x.Total),
-    //        entradasAnuladas = entradas.Count(x => x.Estado == "Anulada"),
-    //        entradasBorrador = entradas.Count(x => x.Estado == "Borrador"),
-    //        ultimaEntrada = entradas.Where(x => x.Estado == "Confirmada")
-    //                                   .OrderByDescending(x => x.Fecha)
-    //                                   .FirstOrDefault()?.Fecha
-    //    };
+        var resumen = new
+        {
+            totalEntradas = entradas.Count(x => x.Estado == "Confirmada"),
+            totalComprado = entradas.Where(x => x.Estado == "Confirmada").Sum(x => x.Total),
+            entradasAnuladas = entradas.Count(x => x.Estado == "Anulada"),
+            entradasBorrador = entradas.Count(x => x.Estado == "Borrador"),
+            ultimaEntrada = entradas.Where(x => x.Estado == "Confirmada")
+                                       .OrderByDescending(x => x.Fecha)
+                                       .FirstOrDefault()?.Fecha,
+            proveedor
 
-    //    return Json(new { exito = true, entradas, resumen });
-    //}
+        };
+
+
+
+        return CustomResponse(resumen);
+    }
 
 }
 

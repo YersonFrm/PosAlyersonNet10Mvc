@@ -188,7 +188,6 @@ public class HomeController : BaseController
         => ActivarYRedirigir(sucursalId);
 
 
-
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? statusCode = null)
     {

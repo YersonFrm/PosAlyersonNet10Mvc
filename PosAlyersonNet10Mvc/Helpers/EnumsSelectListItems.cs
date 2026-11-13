@@ -21,6 +21,7 @@ public static class EnumsSelectListItems
                 // si no tiene Display, usa el nombre del enum
             });
     }
+
     public static IEnumerable<SelectListItem> ToSelectList<T>(
         this IEnumerable<T> lista,
         Func<T, string> text,
@@ -33,6 +34,7 @@ public static class EnumsSelectListItems
             Value = value(item)
         });
     }
+
     public static IEnumerable<SelectListItem> ToSelectListAgrupado<T>(
          this IEnumerable<T> lista,
          Func<T, string> text,
@@ -65,5 +67,10 @@ public static class EnumsSelectListItems
             };
         });
     }
+
+    public static IEnumerable<SelectListItem> ItemSembrado(Guid? id, string? nombre)
+    => id is Guid g && g != Guid.Empty && !string.IsNullOrWhiteSpace(nombre)
+        ? new[] { new SelectListItem(nombre, g.ToString()) { Selected = true } }
+        : Array.Empty<SelectListItem>();
 }
 

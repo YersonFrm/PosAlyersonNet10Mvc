@@ -28,7 +28,9 @@ public class ViewModelHaciaModel : Profile
             .ForMember(dest => dest.NombreCategoria, opt => opt.MapFrom(db => db.Categoria.Nombre))
             .ForMember(dest => dest.NombreProveedor, opt => opt.MapFrom(db => db.Proveedor.RazonSocial))
             .ForMember(dest => dest.CategoriaPadreId, opt => opt.MapFrom(db => db.Categoria.PadreId))
-            .ForMember(dest => dest.Imagenes, opt => opt.MapFrom(db => db.Imagenes));
+            .ForMember(dest => dest.Imagenes, opt => opt.MapFrom(db => db.Imagenes))
+            .ForMember(d => d.ProveedorNombre, o => o.MapFrom(s => s.Proveedor.RazonSocial))
+            .ForMember(d => d.CategoriaNombre, o => o.MapFrom(s => s.Categoria.Nombre));
 
         CreateMap<ProductoImagenes, ProductoImagenViewModel>()
             .ReverseMap();
@@ -56,6 +58,7 @@ public class ViewModelHaciaModel : Profile
                 opt => opt.MapFrom(db => db.Descuentos.Any(
                     d => d.Estado && d.FechaExpiracion > DateTime.Now)))
             .ForMember(dest => dest.Itbis, opt => opt.MapFrom(db => db.Producto!.Itbis))
+
             .ReverseMap()
                .ForMember(dest => dest.Sucursal, opt => opt.Ignore())
                .ForMember(dest => dest.Producto!, opt => opt.Ignore())

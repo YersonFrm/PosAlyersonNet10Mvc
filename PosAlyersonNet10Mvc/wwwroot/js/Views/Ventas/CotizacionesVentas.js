@@ -12,6 +12,9 @@ var vistaCotizacionesVenta;
 var todasLasCotizaciones = []; // ← cache en memoria para filtrar sin volver a pedir al servidor
 
 async function abrirModalCotizaciones() {
+
+    estadoBoton('#btnVerCotizaciones', true, { textoCargando: 'Cotizando...' })
+
     vistaCotizacionesVenta = $.confirm({
         title: `<div class="d-flex align-items-start gap-2">
                     <div style="font-size:1.75rem; line-height:1;">📄</div>
@@ -38,10 +41,18 @@ async function abrirModalCotizaciones() {
         },
         buttons: {
             cerrar: {
-                text: 'Cerrar',
-                btnClass: 'btn-light'
+                text: '✕ Cerrar',
+                btnClass: 'btn-outline-danger',
+                action: function ()
+                {
+                    estadoBoton('#btnVerCotizaciones', false)
+                }
             }
-        }
+        },
+        onClose: function () {
+                estadoBoton('#btnVerCotizaciones', false)
+            }
+        
     });
 }
 
@@ -121,4 +132,5 @@ $(document).on('click', '.cotizacion-item', async function () {
 
     const alpineData = Alpine.$data(document.querySelector('[x-data]'));
     await alpineData.cargarCotizacion(cotizacionId);
+    estadoBoton('#btnVerCotizaciones', false)
 });

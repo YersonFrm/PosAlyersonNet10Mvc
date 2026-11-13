@@ -58,6 +58,11 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
                     .AplicarFiltroGenerico(dtParameters);
     }
 
+    public async Task<IEnumerable<EntradaMercanciaViewModel>> GetAllByProveedorId(Guid proveedorId) =>
+        await _entradaMercanciasRepositorio.GetQueryable()
+            .Where(x => x.ProveedorId == proveedorId)
+            .ProjectTo<EntradaMercanciaViewModel>(_mapper.ConfigurationProvider)
+            .ToListAsync();
 
     public async Task<EntradaMercanciaViewModel?> GetByIdAsync(Guid id)
     {
@@ -147,10 +152,10 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
                 return;
             }
 
-            if (entidad.Estado != EntradaMercanciaEstadoEnum.Confirmada)
+            if (entidad.Estado != EntradaMercanciaEstadoEnum.Borrador)
             {
                 validar.Errors.Add(new ValidationFailure("Estado",
-                    "Solo se pueden editar entradas en estado Confirmada."));
+                     "Solo se pueden confirmar entradas en estado Borrador."));
                 return;
             }
 

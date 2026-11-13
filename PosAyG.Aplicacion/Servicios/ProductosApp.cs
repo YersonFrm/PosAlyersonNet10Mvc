@@ -169,32 +169,39 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
 
     #region PRODUCTOS_IMAGENES
 
-    private async Task AddProductoImagenesAsync(Guid productoId,
-                                                List<IFormFile> imagenes,
-                                                int ordenInicial)
+    private async Task<List<Guid?>> AddProductoImagenesAsync(Guid productoId, List<IFormFile> imagenes, int ordenInicial)
     {
+        var ids = new List<Guid?>();
+
         for (int i = 0; i < imagenes.Count; i++)
         {
             var resultadoArchivo = await _archivoServicios.AddAsync(imagenes[i], ENTIDAD_IMAGENES, productoId);
 
-            if (!resultadoArchivo.IsValid)
-                continue; // ← si una imagen falla, se omite esa (no tumba las demás)
+            if (!resultadoArchivo.IsValid) { ids.Add(null); continue; }
 
+            //if (!resultadoArchivo.IsValid)
+            //    continue; // ← si una imagen falla, se omite esa (no tumba las demás)
+
+            var id = Guid.NewGuid();
             await _productoImagenesRepositorio.AddAsync(new ProductoImagenes
             {
-                Id = Guid.NewGuid(),
+                Id = id,
                 ProductoId = productoId,
                 RutaRelativa = resultadoArchivo.Data!,
                 Orden = ordenInicial + i,
                 CreadoEn = DateTime.Now
             });
+            ids.Add(id);
         }
+
+        return ids;
     }
 
-    private async Task<int> CountProductoImagenAsyncByProductoId(Guid productoId) =>    
-         await _productoImagenesRepositorio.GetAllAsync()
-                                           .Where(x => x.ProductoId == productoId)
-                                           .CountAsync();
+
+    public async Task<bool> TieneImagenPrincipalAsync(Guid productoId) => 
+        await _productoImagenesRepositorio.GetAllAsync()
+                                          .AnyAsync(x => x.ProductoId == productoId && x.EsPrincipal);
+
 
     public async Task<ValidationResult> DeleteProductoImagenesAsync(Guid id)
     {
@@ -217,6 +224,40 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
         });
     }
 
+
+    public async Task EstablecerPrincipalAsync(Guid productoId, Guid imagenId)
+    {
+        var imagenes = await _productoImagenesRepositorio.GetAllAsync()
+            .Where(x => x.ProductoId == productoId)
+            .ToListAsync();
+
+        if (!imagenes.Any(x => x.Id == imagenId)) return;   // un id ajeno no debe dejar al producto sin principal
+
+        foreach (var img in imagenes)
+        {
+            if (img.Id == imagenId)
+            {
+                img.EsPrincipal = true;
+            }
+            else
+            {
+                img.EsPrincipal = false;
+            }
+        }   
+
+        await _productoImagenesRepositorio.UpdateAsync(imagenes);
+    }
+
+
+    // METODOS PRIVADOS
+    private async Task<int> CountProductoImagenAsyncByProductoId(Guid productoId) =>
+        await _productoImagenesRepositorio.GetAllAsync()
+                                          .Where(x => x.ProductoId == productoId)
+                                          .CountAsync();
+
+    private async Task<IEnumerable<ProductoImagenes>> ProductoImagenAsyncByProductoId(Guid productoId) =>
+        _productoImagenesRepositorio.GetAllAsync()
+                                    .Where(x => x.ProductoId == productoId);
 
     #endregion
 
@@ -242,6 +283,14 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
                 return;
             }
 
+
+            // Antes de crear el producto: si falla, no queda un producto a medias
+            if (imagenesNuevas.Count > 1 && !IndicePrincipalValido(viewModel, imagenesNuevas.Count))
+            {
+                validar.Errors.Add(new ValidationFailure("Imagenes", "Debes elegir la imagen principal."));
+                return;
+            }
+
             var resultado = await _productosSucursalesRepositorio.AddAsync(entidad);
             
             foreach (var error in resultado.Errors)
@@ -249,7 +298,8 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
 
             if (validar.IsValid && imagenesNuevas.Any())
             {
-                await AddProductoImagenesAsync(resultado.Data, imagenesNuevas, 0);
+                var ids = await AddProductoImagenesAsync(resultado.Data, imagenesNuevas, 0);
+                await AplicarPrincipalAsync(entidad.Id, viewModel, ids);
             }
         });
     }
@@ -260,15 +310,30 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
         {
             imagenesNuevas ??= new List<IFormFile>();
 
-            var cantidadExistente = await CountProductoImagenAsyncByProductoId(viewModel.Id);
+            var cantidadExistente = await ProductoImagenAsyncByProductoId(viewModel.Id);
 
             // ← Validación dura: existentes + nuevas no puede superar el máximo
-            if (cantidadExistente + imagenesNuevas.Count > MAX_IMAGENES)
+            if (cantidadExistente.Count() + imagenesNuevas.Count > MAX_IMAGENES)
             {
                 validar.Errors.Add(new ValidationFailure("Imagenes",
-                    $"El producto ya tiene {cantidadExistente} imagen(es). " +
-                    $"Puede agregar máximo {MAX_IMAGENES - cantidadExistente} más."));
+                    $"El producto ya tiene {cantidadExistente.Count()} imagen(es). " +
+                    $"Puede agregar máximo {MAX_IMAGENES - cantidadExistente.Count()} más."));
                 return;
+            }
+
+            var total = cantidadExistente.Count() + imagenesNuevas.Count;
+
+            if (total > 1)
+            {
+                var eligioExistente = viewModel.ImagenPrincipalId.HasValue
+                                    && cantidadExistente.Any(x => x.Id == viewModel.ImagenPrincipalId);
+                var yaTienePrincipal = cantidadExistente.Any(x => x.EsPrincipal);
+
+                if (!IndicePrincipalValido(viewModel, imagenesNuevas.Count) && !eligioExistente && !yaTienePrincipal)
+                {
+                    validar.Errors.Add(new ValidationFailure("Imagenes", "Debes elegir la imagen principal."));
+                    return;
+                }
             }
 
             var entidad = _mapper.Map<Productos>(viewModel);
@@ -282,10 +347,16 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
             foreach (var error in resultado.Errors)
                 validar.Errors.Add(error);
 
-            if (validar.IsValid && imagenesNuevas.Any())
-            {
-                await AddProductoImagenesAsync(viewModel.Id, imagenesNuevas, 0);
-            }
+            if (!validar.IsValid) return;
+
+            var siguienteOrden = cantidadExistente.Any() ? cantidadExistente.Max(x => x.Orden) + 1 : 0;
+
+            var idsNuevos = imagenesNuevas.Any()
+                ? await AddProductoImagenesAsync(viewModel.Id, imagenesNuevas, siguienteOrden)
+                : new List<Guid?>();
+
+            // Siempre, aunque no haya fotos nuevas: la principal pudo haber cambiado
+            await AplicarPrincipalAsync(viewModel.Id, viewModel, idsNuevos);
         });
     }
         
@@ -373,5 +444,30 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
         });
     }
 
+
+    // METODOS PRIVADOS
+    private static bool IndicePrincipalValido(ProductosViewModel vm, int nuevas) => 
+        vm.ImagenPrincipalIndice is int i && i >= 0 && i < nuevas;
+
+    private async Task AplicarPrincipalAsync(Guid productoId, ProductosViewModel vm, List<Guid?> idsNuevos)
+    {
+        Guid? elegida = null;
+
+        if (vm.ImagenPrincipalIndice is int i && i >= 0 && i < idsNuevos.Count)
+            elegida = idsNuevos[i];                    // null si esa imagen falló al guardarse
+        else if (vm.ImagenPrincipalId.HasValue)
+            elegida = vm.ImagenPrincipalId;
+
+        if (elegida == null)
+        {
+            // Respaldo: conservar la actual; si no hay, la de menor Orden
+            var imagenes = (await ProductoImagenAsyncByProductoId(productoId)).ToList();
+            if (imagenes.Any(x => x.EsPrincipal)) return;
+            elegida = imagenes.OrderBy(x => x.Orden).FirstOrDefault()?.Id;
+        }
+
+        if (elegida.HasValue)
+            await EstablecerPrincipalAsync(productoId, elegida.Value);
+    }
 
 }

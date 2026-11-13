@@ -107,7 +107,7 @@ public class UsuariosApp : BaseValidationAplicacion, IUsuariosApp
     {
         return await EjecutarAsync(async (validar) =>
         {
-            if (model.SucursalesAsignadas.Any())
+            if (!model.SucursalesAsignadas.Any())
             {
                 validar.Errors.Add(new ValidationFailure("Sucursales", "Debe seleccionar al menos una sucursal"));
                 return;

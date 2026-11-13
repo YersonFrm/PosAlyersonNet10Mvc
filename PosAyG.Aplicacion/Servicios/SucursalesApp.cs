@@ -214,7 +214,7 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
 
             _sessionServicios.AgregarClaimsSession("IsVendedor", esVendedor);
 
-            r.Data = new SucursalActivaResultado { EsVendedor = esVendedor };
+            r.Data = new SucursalActivaResultado { EsVendedor = _sessionServicios.IsVendedor };
         });
     }
 }

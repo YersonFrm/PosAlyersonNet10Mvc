@@ -1,5 +1,4 @@
 ﻿using FluentValidation.Results;
-using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
 using PosAyG.Dominio.Entidades;
@@ -15,7 +14,7 @@ public class ProductosImagenesRepositorio : BaseValidationRepositorio, IProducto
         _context = context;
     }
 
-    public IQueryable<ProductoImagenes> GetAllAsync() => 
+    public IQueryable<ProductoImagenes> GetAllAsync() =>
             _context.ProductoImagenes
                     .OrderBy(x => x.Orden)
                     .AsQueryable();
@@ -24,18 +23,31 @@ public class ProductosImagenesRepositorio : BaseValidationRepositorio, IProducto
         await _context.ProductoImagenes
                       .FindAsync(Id);
 
-    public async Task<ValidationResult> AddAsync(ProductoImagenes entidad) =>    
+    public async Task<ValidationResult> AddAsync(ProductoImagenes entidad) =>
         await EjecutarAsync(async (validar) =>
         {
             await _context.ProductoImagenes.AddAsync(entidad);
             await _context.SaveChangesAsync();
-        });           
+        });
 
-    public async Task<ValidationResult> DeleteAsync(ProductoImagenes entidad) =>    
+    public async Task<ValidationResult> UpdateAsync(ProductoImagenes entidad) =>
+       await EjecutarAsync(async (validar) =>
+       {
+           _context.ProductoImagenes.Update(entidad);
+           await _context.SaveChangesAsync();
+       });
+    public async Task<ValidationResult> UpdateAsync(List<ProductoImagenes> entidad) =>
+       await EjecutarAsync(async (validar) =>
+       {
+           _context.ProductoImagenes.UpdateRange(entidad);
+           await _context.SaveChangesAsync();
+       });
+
+    public async Task<ValidationResult> DeleteAsync(ProductoImagenes entidad) =>
         await EjecutarAsync(async (validar) =>
         {
             _context.ProductoImagenes.Remove(entidad);
             await _context.SaveChangesAsync();
         });
-    
+
 }
