@@ -140,21 +140,64 @@ public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMe
         });
     }
 
+    //public async Task<ValidationResult> ConfirmarAsync(EntradasMercancias entidad)
+    //{
+    //    return await EjecutarAsync(async (validacion) =>
+    //    {
+
+    //        foreach (var detalle in entidad.Detalles)
+    //        {
+    //            var producto = await _context.ProductosxSucursales
+    //                                         .Include(x => x.Producto)
+    //                                         .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId &&
+    //                                                              x.SucursalId == entidad.SucursalId);
+
+    //            if (producto == null || producto.Producto == null) continue;
+    //            producto.StockActual += (int)detalle.Cantidad;
+    //            producto.Producto.PrecioCompra = detalle.CostoUnitario;
+    //        }
+
+    //        _context.EntradasMercancias.Update(entidad);
+    //        await _context.SaveChangesAsync();
+    //    });
+    //}
+
     public async Task<ValidationResult> ConfirmarAsync(EntradasMercancias entidad)
     {
         return await EjecutarAsync(async (validacion) =>
         {
+            var filas = new List<(ProductoSucursales Fila, DetalleEntradaMercancia Detalle)>();
 
             foreach (var detalle in entidad.Detalles)
             {
-                var producto = await _context.ProductosxSucursales
-                                             .Include(x => x.Producto)
-                                             .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId &&
-                                                                  x.SucursalId == entidad.SucursalId);
+                if (detalle.Cantidad % 1 != 0)
+                {
+                    validacion.Errors.Add(new ValidationFailure("Detalles",
+                        "El inventario se maneja en unidades enteras: revisa las cantidades."));
+                    continue;
+                }
 
-                if (producto == null || producto.Producto == null) continue;
-                producto.StockActual += (int)detalle.Cantidad;
-                producto.Producto.PrecioCompra = detalle.CostoUnitario;
+                var fila = await _context.ProductosxSucursales
+                    .Include(x => x.Producto)
+                    .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId &&
+                                              x.SucursalId == entidad.SucursalId);
+
+                if (fila == null || fila.Producto == null)
+                {
+                    validacion.Errors.Add(new ValidationFailure("Detalles",
+                        "Hay productos que no están asignados a la sucursal de la entrada."));
+                    continue;
+                }
+
+                filas.Add((fila, detalle));
+            }
+
+            if (validacion.Errors.Any()) return;   // no se aplica nada
+
+            foreach (var (fila, detalle) in filas)
+            {
+                fila.StockActual += (int)detalle.Cantidad;
+                fila.Producto!.PrecioCompra = detalle.CostoUnitario;
             }
 
             _context.EntradasMercancias.Update(entidad);

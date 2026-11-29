@@ -1,4 +1,5 @@
 ﻿@using PosAyG.Share.Ventas.Cotizaciones
+@using PosAyG.Share.ViewsModels
 @model CotizacionesViewModel
 @{
     ViewData["Title"] = "MANTENIMIENTO DE COTIZACIONES";
@@ -86,43 +87,12 @@
                 </small>
 
                 <!-- Buscador de productos -->
-                <div class="position-relative mb-3">
-                    <div class="input-group">
-                        <span class="input-group-text"><i class="ti ti-search"></i></span>
-                        <input type="text"
-                               x-model="busqueda"
-                               @@input.debounce.400ms="buscarProducto()"
-                               :disabled="!sucursalId"
-                               class="form-control"
-                               autocomplete="off"
-                               :placeholder="sucursalId ? 'Buscar producto por nombre...' : 'Selecciona primero una sucursal'" />
-                    </div>
-
-                    <div x-show="resultados.length > 0"
-                         x-transition
-                         class="position-absolute w-100 bg-white border rounded-3 shadow-sm mt-1 text-start"
-                         style="z-index:9999; max-height:240px; overflow-y:auto;">
-                        <template x-for="(p, i) in resultados" :key="p.id">
-                            <div class="d-flex justify-content-between align-items-center gap-3 px-3 py-2"
-                                 :class="i < resultados.length - 1 ? 'border-bottom' : ''"
-                                 style="cursor:pointer;"
-                                 @@click="agregarProducto(p)"
-                                 @@mouseenter="$el.style.backgroundColor = '#e8f4fd'"
-                                 @@mouseleave="$el.style.backgroundColor = ''">
-
-                                <div class="text-start" style="min-width:0;">
-                                    <span class="fw-semibold d-block text-truncate" x-text="p.nombre"></span>
-                                    <span class="badge"
-                                          :class="p.stockActual > 0 ? 'bg-light text-muted border' : 'bg-danger-subtle text-danger'"
-                                          style="font-size:.65rem;"
-                                          x-text="'Stock ' + p.stockActual"></span>
-                                </div>
-
-                                <span class="text-success fw-bold flex-shrink-0" x-text="formatear(p.precioVenta)"></span>
-                            </div>
-                        </template>
-                    </div>
-                </div>
+                @await Html.PartialAsync("_BuscadorProductos", new BuscadorProductosOpciones
+                {
+                    RequiereSucursal = true,
+                    SucursalExpr = "sucursalId",
+                    OnSeleccionar = "(p) => agregarProducto(p)"
+                })
 
                 <!-- Carrito -->
                 <div class="border rounded-3 overflow-hidden mb-3">
@@ -218,59 +188,38 @@
 <!-- Al final de Mantenimiento.cshtml, ANTES del <script src="..."> -->
 <script>
     function cotizacionApp() {
-
         return {
             sucursalId: '@(Model.SucursalId == Guid.Empty ? "" : Model.SucursalId.ToString())',
-            busqueda: '',
-            resultados: [],
             items: [],
             subtotal: 0,
             totalItbis: 0,
             total: 0,
 
             init() {
-                
                 @if (Model.Detalles != null && Model.Detalles.Any())
-                {
-                    @:this.items = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                            Model.Detalles.Select(d => new
+                    {
+                        @:this.items = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                                        Model.Detalles.Select(d => new
                             {
-                                    productoSucursalId = d.ProductoSucursalId,
-                                    productoId = d.ProductoId,
-                                    nombre = d.NombreProducto,
-                                    cantidad = d.Cantidad,
-                                    precioUnitario = d.PrecioUnitario,
-                                    itbis = d.Itbis,
-                                    montoItbis = d.MontoItbis
-                            })));
+                                                productoSucursalId = d.ProductoSucursalId,
+                                                productoId = d.ProductoId,
+                                                nombre = d.NombreProducto,
+                                                cantidad = d.Cantidad,
+                                                precioUnitario = d.PrecioUnitario,
+                                                itbis = d.Itbis,
+                                                montoItbis = d.MontoItbis
+                                        })));
                         @:this.recalcular();
                     }
-            
-                
-                },
+            },
 
                 cambiarSucursal() {
                     this.items = [];
                     this.recalcular();
                 },
 
-                buscarProducto() {
-                    if (this.busqueda.length < 2 || !this.sucursalId) {
-                        this.resultados = [];
-                        return;
-                    }
-
-                    $.get('/Cotizaciones/ProductosPorSucursal', { sucursalId: this.sucursalId }, (data) => {
-                        this.resultados = data.filter(p =>
-                            p.nombre.toLowerCase().includes(this.busqueda.toLowerCase())
-                        );
-                    });
-                },
-
+                // Recibe el producto desde el buscador único (_BuscadorProductos)
                 agregarProducto(p) {
-                    this.resultados = [];
-                    this.busqueda = '';
-
                     const existe = this.items.find(i => i.productoSucursalId === p.id);
                     if (existe) {
                         existe.cantidad++;
@@ -283,7 +232,7 @@
                         productoId: p.productoId,
                         nombre: p.nombre,
                         cantidad: 1,
-                        precioUnitario: p.precioVenta,
+                        precioUnitario: p.precioOriginal,   // precio de lista, igual que antes
                         itbis: p.itbis,
                         montoItbis: 0
                     });
@@ -310,18 +259,13 @@
                     return new Intl.NumberFormat('es-DO', {
                         style: 'currency', currency: 'DOP'
                     }).format(valor ?? 0);
-                }            
-                
+                }
             };
         }
 
-        if (window.Alpine) 
-        {
+        if (window.Alpine) {
             Alpine.initTree(document.querySelector('[x-data="cotizacionApp()"]').closest('.jconfirm-box'));
         }
-                
-        
 </script>
-
 <script src="~/js/Views/Cotizaciones/Mantenimiento.js" asp-append-version="true"></script>
 

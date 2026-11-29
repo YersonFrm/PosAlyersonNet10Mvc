@@ -138,7 +138,8 @@ function renderizarCajasPorSucursal(sucursalIds) {
                             <input type="text"
                                    class="form-control form-control-sm"
                                    name="Cajas[${index}].Nombre"
-                                   placeholder="Ej: Caja Principal" />
+                                   placeholder="Ej: Caja Principal"
+                                   autocapitalize="off" />
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-semibold">Usuario asignado</label>

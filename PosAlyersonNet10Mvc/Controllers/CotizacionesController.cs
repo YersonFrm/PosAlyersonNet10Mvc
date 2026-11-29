@@ -140,21 +140,6 @@ public class CotizacionesController : BaseController
     }
 
 
-    [HttpGet]
-    public async Task<IActionResult> ProductosPorSucursal(Guid sucursalId)
-    {
-        var productos = await _productoSucursales.GetProductosSucursaleBySucursalId(sucursalId);
-        return Json(productos.Select(p => new
-        {
-            id = p.Id,
-            productoId = p.ProductoId,
-            nombre = p.NombreProducto,
-            precioVenta = p.PrecioVenta,
-            itbis = p.Itbis,
-            stockActual = p.StockActual
-        }));
-    }
-
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> CambiarEstado(Guid id, string estado)

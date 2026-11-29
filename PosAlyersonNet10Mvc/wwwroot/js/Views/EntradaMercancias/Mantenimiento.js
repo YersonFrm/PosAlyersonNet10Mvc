@@ -3,7 +3,6 @@ var detalles = [];
 
 $(document).ready(function () {
     $("input").attr("autocomplete", "off");
-    inicializarBuscadorProducto();
     cargarDetallesExistentes();
 });
 
@@ -49,6 +48,9 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
         //dropdownParent: 'body',
         copyClassesToDropdown: true,
         create: false,
+        onChange: function () {
+            sucursalCambiada();
+        },
         onItemAdd: function () {
             this.setTextboxValue('');
             this.control_input.readOnly = true;
@@ -78,13 +80,20 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
 
 }
 
+// ── Cambio de sucursal ────────────────────────────────────────────────────────
+// Los productos del detalle pertenecen a la sucursal elegida: al cambiarla se
+// vacía el detalle (igual que en Cotizaciones) y se avisa al buscador.
+function sucursalCambiada() {
+    detalles = [];
+    refrescarTabla();
+    window.dispatchEvent(new Event('buscador-sucursal-cambiada'));
+}
+
 // ── Cargar detalles existentes (modo edición) ─────────────────────────────────
-function cargarDetallesExistentes()
-{
+function cargarDetallesExistentes() {
     if (typeof detallesIniciales === 'undefined' || !detallesIniciales.length) return;
 
-    detallesIniciales.forEach(d =>
-    {
+    detallesIniciales.forEach(d => {
         const detalle = {
             productoId: d.ProductoId,
             nombre: d.NombreProducto,
@@ -99,109 +108,27 @@ function cargarDetallesExistentes()
     recalcularTotal();
 }
 
-// ── Buscador de productos ─────────────────────────────────────────────────────
-function inicializarBuscadorProducto() {
-    let timeout = null;
+// ── Buscador de productos (lo llama el componente _BuscadorProductos) ─────────
+function agregarProductoEntrada(p) {
+    const existe = detalles.find(d => d.productoId === p.productoId);
 
-    $('#buscadorProducto').on('input', function () {
-        const q = $(this).val().trim();
-        clearTimeout(timeout);
-
-        if (q.length < 2) {
-            $('#resultadosProducto').hide().empty();
-            return;
-        }
-
-        const SucursalId = $("#SucursalId").val();
-        timeout = setTimeout(function () {
-            $.get('/EntradasMercancia/BuscarProducto', { param: q, sucuralId: SucursalId }, function (data) {
-                const $res = $('#resultadosProducto').empty();
-
-                if (!data.success) {
-                    $res.append(`<div class="p-2 d-flex align-items-center gap-2 text-primary"
-                                 style="cursor:pointer;">
-                                <i class="bi bi-plus-circle-fill"></i>
-                                <span>Debe"<strong>Seleccionar una sucursal</strong>"</span>
-                            </div>`);                    
-                }
-
-                else if (!data.data.length) {
-                    $res.append(`<div class="p-2 d-flex align-items-center gap-2 text-primary resultado-agregar-producto"
-                                 style="cursor:pointer;">
-                                <i class="bi bi-plus-circle-fill"></i>
-                                <span>Agregar "<strong>${q}</strong>"</span>
-                            </div>`);
-                }
-                else {
-                    data.data.forEach(p => {
-                                const sinStock   = p.stockActual <= 0;
-                                const claseStock = sinStock ? 'bg-danger-subtle text-danger' : 'bg-light text-muted border';
-
-                                $res.append(`
-                                    <div class="resultado-producto"
-                                         data-id="${escaparHtml(p.id)}"
-                                         data-nombre="${escaparHtml(p.nombreProducto)}"
-                                         data-costo="${escaparHtml(p.precioCompra)}"
-                                         data-stock="${escaparHtml(p.stockActual)}">
-                                        <div style="min-width:0;">
-                                            <span class="fw-semibold d-block text-truncate">${escaparHtml(p.nombreProducto)}</span>
-                                            <small class="text-muted">${escaparHtml(p.codigoBarras || 'Sin código')}</small>
-                                        </div>
-                                        <div class="text-end flex-shrink-0">
-                                            <span class="fw-bold text-success d-block">${formatear(p.precioCompra)}</span>
-                                            <span class="badge ${claseStock}" style="font-size:.65rem;">Stock ${escaparHtml(p.stockActual)}</span>
-                                        </div>
-                                    </div>`);
-                            });
-                }
-                $res.show();
-            });
-        }, 400);
-    });
-
-    /**
- * Escapa texto para insertarlo en HTML o en atributos (&, <, >, " y ').
- * @param {*} valor - Valor a escapar.
- * @returns {string}
- */
-    function escaparHtml(valor) {
-        return String(valor ?? '')
-            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    if (existe) {
+        existe.cantidad++;
+        existe.subtotal = existe.cantidad * existe.costoUnitario;
+        refrescarTabla();
+    } else {
+        const producto = {
+            productoId: p.productoId,        // productoId, no id (id es el ProductoSucursalId)
+            nombre: p.nombre,
+            cantidad: 1,
+            costoUnitario: p.precioCompra,
+            subtotal: p.precioCompra
+        };
+        detalles.push(producto);
+        agregarFilaDetalle(producto);
     }
 
-    // Seleccionar producto
-    $(document).on('click', '.resultado-producto', function () {
-        const producto = {
-            productoId: $(this).data('id'),
-            nombre: $(this).data('nombre'),
-            cantidad: 1,
-            costoUnitario: $(this).data('costo'),
-            subtotal: $(this).data('costo')
-        };
-
-        // Verificar si ya existe
-        const existe = detalles.find(d => d.productoId === producto.productoId);
-        if (existe) {
-            existe.cantidad++;
-            existe.subtotal = existe.cantidad * existe.costoUnitario;
-            refrescarTabla();
-        } else {
-            detalles.push(producto);
-            agregarFilaDetalle(producto);
-        }
-
-        recalcularTotal();
-        $('#buscadorProducto').val('');
-        $('#resultadosProducto').hide().empty();
-    });
-
-    // Cerrar resultados al hacer clic fuera
-    $(document).on('click', function (e) {
-        if (!$(e.target).closest('#buscadorProducto, #resultadosProducto').length) {
-            $('#resultadosProducto').hide();
-        }
-    });
+    recalcularTotal();
 }
 
 // ── Agregar fila a la tabla ───────────────────────────────────────────────────
@@ -209,16 +136,17 @@ function agregarFilaDetalle(d) {
 
     const index = detalles.indexOf(d);
     const estado = $("#Estado").val() === "Confirmada";
+    const nombre = typeof escaparHtml === 'function' ? escaparHtml(d.nombre) : d.nombre;
 
     $('#tbDetalleBody').append(`
         <tr data-index="${index}">
-            <td>${d.nombre}</td>
+            <td>${nombre}</td>
             <td>
                 <input type="number"
                        class="form-control form-control-sm text-center inputCantidad"
                        value="${d.cantidad}"
                        min="1"
-                       style="width:80px;" 
+                       style="width:80px;"
                        ${estado ? 'readonly' : ''} />
             </td>
             <td>
@@ -268,7 +196,11 @@ $(document).on('change', '.inputCosto', function () {
 });
 
 // ── Eliminar fila ─────────────────────────────────────────────────────────────
-$(document).on('click', '.btnEliminarDetalle', function () {
+// stopImmediatePropagation: este script se vuelve a ejecutar cada vez que se abre el modal
+// y los handlers de document se acumulan; sin esto un clic borraría varias filas.
+$(document).on('click', '.btnEliminarDetalle', function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
     const index = $(this).closest('tr').data('index');
     detalles.splice(index, 1);
     refrescarTabla();
@@ -314,69 +246,6 @@ $(document).on('click', '#btnCancelar_entradasmercancia', function (e) {
     e.stopImmediatePropagation();
     vistaEntradas.close();
 });
-
-// ── Agregar producto no encontrado ──────────────────────────────────────────────────────────────────
-
-$(document).on('click', '.resultado-agregar-producto', async function () {
-    $('#resultadosProducto').hide().empty();
-    $('#buscadorProducto').val();
-    await abrirFormularioProducto();
-});
-
-var vistaProductos;
-async function abrirFormularioProducto() {
-    return new Promise((resolve, reject) => {
-        vistaProductos = $.confirm({
-            title: '',
-            ...CONFIG_VENTAJQUERYCONFIRM,
-            columnClass: 'col-md-8 col-lg-7',
-            content: function () {
-                var self = this;
-                return $.ajax({
-                    url: '/Productos/Mantenimiento/',
-                    method: 'GET',
-                    data: { param: $('#buscadorProducto').val() }
-                }).done(function (response) {
-                    $('.jconfirm-buttons').hide();
-                    self.setContent(response);
-                    resolve();
-                }).fail(function (xhr) {
-                    let mensaje = "Ocurrió un error inesperado.";
-                    try {
-                        const json = JSON.parse(xhr.responseText);
-                        if (json.mensaje) mensaje = json.mensaje;
-                    } catch (e) { }
-                    self.setContent(`
-                        <div class="alert alert-danger">
-                            <i class="ti ti-alert-circle me-2"></i>${mensaje}
-                        </div>`);
-                    resolve();
-                });
-            },
-            buttons: {},
-            onClose: function () {
-                reject();
-            }
-        });
-
-        // Escuchar el evento del guardado exitoso
-        $(document).one('productoGuardado', function (e, producto) {
-            vistaProductos.close();
-            if (producto) {
-                const detalle = {
-                    productoId: producto.id,
-                    nombre: producto.nombre,
-                    cantidad: 1,
-                    costoUnitario: producto.precioCompra,
-                    subtotal: producto.precioCompra
-                };
-                detalles.push(detalle);
-                agregarFilaDetalle(detalle);
-                recalcularTotal();
-            }
-        });
-    });
-}
 
 // ── Helper formato moneda ─────────────────────────────────────────────────────
 function formatear(valor) {

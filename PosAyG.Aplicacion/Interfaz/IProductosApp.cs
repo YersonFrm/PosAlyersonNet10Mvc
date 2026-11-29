@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.Ventas.Ventas;
+using PosAyG.Share.ViewsModels;
 using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Interfaz;
@@ -25,4 +26,5 @@ public interface IProductosApp
     Task<ProductoSucursalesViewModel?> GetProductoSucursaleById(Guid Id);
     Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosSucursaleBySucursalId(Guid? Id = null);
     Task<ValidationResult> DeleteProductoImagenesAsync(Guid id);
+    Task<IEnumerable<ProductoBuscadoViewModel>> BuscarAsync(BuscarProductosFiltro f, bool incluirCosto);
 }

@@ -1,4 +1,5 @@
 ﻿using FluentValidation.Results;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PorAyG.Data.Data;
 using PorAyG.Data.Helpers;
@@ -13,10 +14,13 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
 {
     private readonly ApplicationDbContext _context;
     private readonly ISessionServicios _sessionServicios;
-    public CajasRepositorio(ApplicationDbContext context, ISessionServicios sessionServicios)
+    private readonly UserManager<Usuarios> _userManager;
+
+    public CajasRepositorio(ApplicationDbContext context, ISessionServicios sessionServicios, UserManager<Usuarios> userManager)
     {
         _context = context;
         _sessionServicios = sessionServicios;
+        _userManager = userManager;
     }
 
     public IQueryable<Caja> GetQueryable(Guid? sucursalId = null)
@@ -48,6 +52,15 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
             {
                 var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == entidad.UsuarioId.Value);
 
+                if (user is null)
+                {
+                    validacion
+                    .Errors
+                    .Add(new ValidationFailure($"Usuario error", $"Usuario no encontrado"));
+
+                    return;
+                }
+
                 if (await _context.Cajas.FirstOrDefaultAsync(x => x.UsuarioId == entidad.UsuarioId.Value && x.SucursalId == entidad.SucursalId) is { } caja)
                 {
                     validacion
@@ -65,7 +78,6 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
 
                 if (estaAsignadoEnOtraCaja != null)
                 {
-
                     validacion  
                     .Errors
                     .Add(new ValidationFailure(
@@ -74,6 +86,20 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
 
                     return;
                 }
+
+                //Validar que el usuario este asignado a esa sucursal
+                if (!await _context.UserClaims.AnyAsync(x => x.UserId == entidad.UsuarioId && x.ClaimType == "SucursalId" && x.ClaimValue == entidad.SucursalId.ToString()))
+                {
+                    string nombreUser = user != null ? user.NombreCompleto : string.Empty;
+
+                    var sucursal = await _context.Sucursales.FirstOrDefaultAsync(x => x.Id == entidad.SucursalId);
+                    string nombreSucursal = sucursal != null ? sucursal.Nombre : string.Empty;
+
+                    validacion
+                    .Errors
+                    .Add(new ValidationFailure(nombreUser, $"No esta asignado a la sucursal {nombreSucursal}, debe primero asignarlo"));
+                }
+
             }
 
             if (validacion.IsValid)
@@ -111,7 +137,7 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
                     {
                         validacion
                         .Errors
-                        .Add(new ValidationFailure(nombreUser, $"Ya es asignado en {nombreSucursal}, Caja : {entidad.Nombre}"));
+                        .Add(new ValidationFailure(nombreUser, $"Ya es asignado en {caja.Sucursal.Nombre}, Caja : {caja.Nombre}"));
                     }
 
                     //Validar que el usuario este asignado a esa sucursal
@@ -120,9 +146,7 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
                         validacion
                         .Errors
                         .Add(new ValidationFailure(nombreUser, $"No esta asignado a la sucursal {nombreSucursal}, debe primero asignarlo"));
-
-                    }
-
+                    }  
                 }
             }
 
@@ -174,6 +198,20 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
                         $"Usuario {user?.NombreCompleto}",
                         $"Ya esta asignado a la caja: {caja?.Nombre} de la sucursal: {caja?.Sucursal?.Nombre}"));
                 }
+
+
+                //Validar que el usuario este asignado a esa sucursal
+                if (!await _context.UserClaims.AnyAsync(x => x.UserId == entidad.UsuarioId && x.ClaimType == "SucursalId" && x.ClaimValue == entidad.SucursalId.ToString()))
+                {
+                    string nombreUser = user != null ? user.NombreCompleto : string.Empty;
+
+                    var sucursal = await _context.Sucursales.FirstOrDefaultAsync(x => x.Id == entidad.SucursalId);
+                    string nombreSucursal = sucursal != null ? sucursal.Nombre : string.Empty;
+
+                    validacion
+                    .Errors
+                    .Add(new ValidationFailure(nombreUser, $"No esta asignado a la sucursal {nombreSucursal}, debe primero asignarlo"));
+                }
             }
 
             //VALIDAR SI LA CAJA ESTA ABIERTA, VALIDAR DE QUE EL USAURIO NO SE PUEDA CAMBIAR
@@ -220,5 +258,6 @@ public class CajasRepositorio : BaseValidationRepositorio, ICajasRepositorio
                    .Include(x => x.Sucursal)
                    .AsSplitQuery()               
                    .AsQueryable();
+
 
 }

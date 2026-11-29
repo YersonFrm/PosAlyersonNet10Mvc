@@ -4,10 +4,27 @@ const conexionAlertas = new signalR.HubConnectionBuilder()
     .withAutomaticReconnect()
     .build();
 
+// ── Badge: única función que lo pinta ─────────────────────────────────────────
+// (el span debe nacer con la clase d-none en el HTML)
+function pintarBadge(total) {
+    const $b = $('#badgeAlertas');
+    if (total > 0) {
+        $b.text(total > 99 ? '99+' : total).removeClass('d-none');
+    } else {
+        $b.text('').addClass('d-none');
+    }
+}
+
+// ── Contador: siempre viene del servidor ──────────────────────────────────────
+function cargarContador() {
+    return $.get('/Alertas/ObtenerNoLeidas', function (res) {
+        if (res.success) pintarBadge(res.data.total);
+    });
+}
+
 // Recibir nueva alerta en tiempo real
 conexionAlertas.on("NuevaAlerta", function (alerta) {
-    const badgeActual = parseInt($('#badgeAlertas').text()) || 0;
-    $('#badgeAlertas').text(badgeActual + 1).show();
+    cargarContador();
 
     const $lista = $('#listaAlertas');
     const sinNotificaciones = $lista.find('.ti-bell-off').length > 0;
@@ -53,7 +70,7 @@ function cargarAlertas() {
             const total = res.data.total;
             const alertas = res.data.alertas;
 
-            $('#badgeAlertas').text(total);
+            pintarBadge(total);
 
             const $lista = $('#listaAlertas').empty();
 
@@ -100,7 +117,7 @@ function cargarAlertas() {
 function abrirAlerta(id, url) {
     $.post('/Alertas/MarcarLeida', { id }, function () {
         $(`#alerta-${id}`).fadeOut(200, function () { $(this).remove(); });
-        actualizarBadge();
+        cargarContador();
         if (url) window.location.href = url;
     });
 }
@@ -109,7 +126,7 @@ function abrirAlerta(id, url) {
 function cerrarAlerta(id) {
     $.post('/Alertas/MarcarLeida', { id }, function () {
         $(`#alerta-${id}`).fadeOut(200, function () { $(this).remove(); });
-        actualizarBadge();
+        cargarContador();
     });
 }
 
@@ -122,19 +139,9 @@ $('#btnMarcarTodasLeidas').on('click', function (e) {
                 <i class="ti ti-bell-off fs-xl d-block mb-1"></i>
                 Sin notificaciones
             </div>`);
-        $('#badgeAlertas').hide();
+        pintarBadge(0);
     });
 });
-
-// ── Actualizar badge ──────────────────────────────────────────────────────────
-function actualizarBadge() {
-    const total = $('.notification-item:visible').length;
-    if (total > 0) {
-        $('#badgeAlertas').text(total > 99 ? '99+' : total).show();
-    } else {
-        $('#badgeAlertas').hide();
-    }
-}
 
 // ── Abrir dropdown → cargar alertas ──────────────────────────────────────────
 $('#btnCampana').on('click', function () {
@@ -152,17 +159,13 @@ async function iniciarSignalR() {
     }
 }
 
+// Tras una reconexión se pudieron perder eventos: se vuelve a pedir el conteo
+conexionAlertas.onreconnected(cargarContador);
+
 // ── Al cargar la página ───────────────────────────────────────────────────────
 $(document).ready(function () {
     iniciarSignalR();
-
-    // Cargar badge con alertas existentes
-    $.get('/Alertas/ObtenerNoLeidas', function (res) {
-
-        if (!res.success || res.data.total === 0) return;
-
-        $('#badgeAlertas').text(res.data.total > 99 ? '99+' : res.data.total).show();
-    });
+    cargarContador();
 });
 
 $(document).ajaxError(function (event, xhr) {

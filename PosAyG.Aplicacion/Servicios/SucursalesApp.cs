@@ -164,12 +164,15 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
     {
         return await EjecutarAsync<SucursalActivaResultado>(async validar =>
         {
-
-            var isSuperAdmin = _sessionServicios.IsSuperAdmin;
-            var sucursalesdb = await _sucursalesRepositorio.GetQueryable();
-            var allSucursalesId = sucursalesdb.Select(x => x.Id).ToListAsync();
-
             var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
+
+            if (_sessionServicios.IsSuperAdmin)
+            {
+                var sucursalesdb = await _sucursalesRepositorio.GetQueryable();
+                var allSucursalesId = sucursalesdb.Select(x => x.Id).ToList();
+
+                asignadas = allSucursalesId;
+            }           
 
             // El id llega del cliente: debe estar entre las asignadas
             if (sucursalId == Guid.Empty || !asignadas.Contains(sucursalId))

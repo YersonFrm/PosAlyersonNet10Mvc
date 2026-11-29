@@ -1,0 +1,90 @@
+﻿@using PosAyG.Share.ViewsModels
+@model BuscadorProductosOpciones
+@{
+    // area = "" es obligatorio: las vistas viven dentro de Areas y Catalogos no tiene
+    var url = Url.Action(Model.Compra ? "BuscarProductosCompra" : "BuscarProductos", "Catalogos", new { area = "" });
+    var urlImagenes = Url.Content("~/Imagen/");
+    var placeholder = System.Text.Json.JsonSerializer.Serialize(Model.Placeholder);
+    var sucursal = Model.SucursalExpr is null ? "null" : $"() => {Model.SucursalExpr}";
+}
+
+<div class="position-relative mb-3"
+     x-data="buscadorProductos({
+    url: '@url',
+    urlImagenes: '@urlImagenes',
+    compra: @(Model.Compra ? "true" : "false"),
+    soloConStock: @(Model.SoloConStock ? "true" : "false"),
+    autoAgregarPorCodigo: @(Model.AutoAgregarPorCodigo ? "true" : "false"),
+    requiereSucursal: @(Model.RequiereSucursal ? "true" : "false"),
+    sucursal: @sucursal,
+    onSeleccionar: @Model.OnSeleccionar,
+    placeholder: @placeholder
+    })"
+    @@click.outside="cerrar()"
+    @@keydown.escape="cerrar()"
+    @@buscador-sucursal-cambiada.window="_tick++">
+
+    <div class="input-group">
+        <span class="input-group-text"><i class="ti ti-search"></i></span>
+        <input type="text"
+               x-model="busqueda"
+        @@input.debounce.400ms="buscar()"
+        @@keydown.enter.prevent="buscarPorCodigo()"
+               :disabled="!habilitado"
+               class="form-control"
+               autocomplete="off"
+               :placeholder="placeholder" />
+    </div>
+
+    <div x-show="resultados.length > 0"
+         x-transition
+         class="position-absolute w-100 bg-white border rounded-3 shadow-sm mt-1 text-start"
+         style="z-index:9999; max-height:260px; overflow-y:auto;">
+        <template x-for="(p, i) in resultados" :key="p.id">
+            <div class="d-flex align-items-center gap-2 px-3 py-2"
+                 :class="i < resultados.length - 1 ? 'border-bottom' : ''"
+                 style="cursor:pointer;"
+                @@click="seleccionar(p)"
+                @@mouseenter="$el.style.backgroundColor = '#e8f4fd'"
+                @@mouseleave="$el.style.backgroundColor = ''">
+
+                <!-- Foto principal -->
+                <div class="flex-shrink-0 position-relative bg-light border rounded overflow-hidden"
+                     style="width:44px;height:44px;">
+                    <template x-if="p.imagenPrincipal">
+                        <img :src="urlImagen(p.imagenPrincipal)" :alt="p.nombre" loading="lazy"
+                             class="position-absolute top-0 start-0 w-100 h-100"
+                             style="object-fit:cover;"
+                        @@error="$el.style.display = 'none'">
+                    </template>
+                    <template x-if="!p.imagenPrincipal">
+                        <i class="ti ti-photo text-muted position-absolute top-50 start-50 translate-middle"></i>
+                    </template>
+                </div>
+
+                <div class="flex-grow-1 text-start" style="min-width:0;">
+                    <span class="fw-semibold d-block text-truncate" x-text="p.nombre"></span>
+                    <span class="badge"
+                          :class="p.stockActual > 0 ? 'bg-light text-muted border' : 'bg-danger-subtle text-danger'"
+                          style="font-size:.65rem;"
+                          x-text="'Stock ' + p.stockActual"></span>
+                </div>
+
+                <div class="text-end flex-shrink-0">
+                    <span class="d-block fw-bold"
+                          :class="compra ? 'text-primary' : 'text-success'"
+                          x-text="formatear(precioMostrado(p))"></span>
+                    <small x-show="p.tieneDescuento"
+                           class="text-muted text-decoration-line-through"
+                           x-text="formatear(p.precioOriginal)"></small>
+                </div>
+            </div>
+        </template>
+    </div>
+
+    <div x-show="sinResultados"
+         class="position-absolute w-100 bg-white border rounded-3 shadow-sm mt-1 px-3 py-2 text-muted small text-start"
+         style="z-index:9999;">
+        Sin resultados
+    </div>
+</div>

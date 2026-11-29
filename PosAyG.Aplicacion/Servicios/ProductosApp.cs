@@ -12,6 +12,7 @@ using PosAyG.Dominio.Enums;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys.Inventario;
 using PosAyG.Share.Ventas.Ventas;
+using PosAyG.Share.ViewsModels;
 using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAyG.Aplicacion.Servicios;
@@ -197,11 +198,9 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
         return ids;
     }
 
-
     public async Task<bool> TieneImagenPrincipalAsync(Guid productoId) => 
         await _productoImagenesRepositorio.GetAllAsync()
                                           .AnyAsync(x => x.ProductoId == productoId && x.EsPrincipal);
-
 
     public async Task<ValidationResult> DeleteProductoImagenesAsync(Guid id)
     {
@@ -223,7 +222,6 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
                 validar.Errors.Add(error);
         });
     }
-
 
     public async Task EstablecerPrincipalAsync(Guid productoId, Guid imagenId)
     {
@@ -263,6 +261,76 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
 
 
     //GLOBAL PRODUCTO/PRODUCTOSUCURSAL
+    public async Task<IEnumerable<ProductoBuscadoViewModel>> BuscarAsync(BuscarProductosFiltro f, bool incluirCosto)
+    {
+        //if (f.SucursalId.HasValue && !_session.PuedeAccederASucursal(f.SucursalId.Value))
+        //    return Enumerable.Empty<ProductoBuscadoViewModel>();
+
+        var query = _productosSucursalesRepositorio.GetQueryable(f.SucursalId)
+            .Where(p => p.Estado && p.Producto!.Estado);
+
+        if (f.SoloConStock) query = query.Where(p => p.StockActual > 0);
+
+        if (!string.IsNullOrWhiteSpace(f.Param))
+        {
+            var q = f.Param.Trim().ToLower();
+            query = query.Where(p => p.Producto!.Nombre.ToLower().Contains(q)
+                                  || p.Producto.CodigoBarras.Contains(q));
+        }
+
+        if (f.CategoriaId is { } cat && cat != Guid.Empty)
+            query = query.Where(p => p.Producto!.CategoriaId == cat);
+
+        var ahora = DateTime.Now;
+        var limite = f.CategoriaId.HasValue ? 100 : 20;
+
+        var filas = await query
+            .OrderBy(p => p.Producto!.Nombre)
+            .Take(limite)
+            .Select(p => new
+            {
+                p.Id,
+                p.ProductoId,
+                p.Producto!.Nombre,
+                p.Producto.CodigoBarras,
+                p.StockActual,
+                p.Producto.Itbis,
+                PrecioOriginal = p.Producto.PrecioVenta,
+                p.Producto.PrecioCompra,
+
+                ImagenPrincipal = p.Producto.Imagenes
+                    .OrderByDescending(i => i.EsPrincipal).ThenBy(i => i.Orden)
+                    .Select(i => i.RutaRelativa).FirstOrDefault(),
+
+                DescuentoPrecio = p.Descuentos!
+                    .Where(d => d.Estado && d.FechaExpiracion > ahora)
+                    .Select(d => (decimal?)d.PrecioConDescuento).FirstOrDefault(),
+                DescuentoTipo = p.Descuentos!
+                    .Where(d => d.Estado && d.FechaExpiracion > ahora)
+                    .Select(d => (TipoDescuentoEnum?)d.Tipo).FirstOrDefault(),
+                DescuentoValor = p.Descuentos!
+                    .Where(d => d.Estado && d.FechaExpiracion > ahora)
+                    .Select(d => (decimal?)d.Valor).FirstOrDefault()
+            })
+            .ToListAsync();
+
+        return filas.Select(x => new ProductoBuscadoViewModel
+        {
+            Id = x.Id,
+            ProductoId = x.ProductoId,
+            Nombre = x.Nombre,
+            CodigoBarras = x.CodigoBarras,
+            StockActual = x.StockActual,
+            Itbis = x.Itbis,
+            PrecioOriginal = x.PrecioOriginal,
+            PrecioVenta = x.DescuentoPrecio ?? x.PrecioOriginal,
+            TieneDescuento = x.DescuentoPrecio.HasValue,
+            PorcentajeDescuento = x.DescuentoTipo == TipoDescuentoEnum.Porcentaje ? x.DescuentoValor : null,
+            PrecioCompra = incluirCosto ? x.PrecioCompra : null,
+            ImagenPrincipal = x.ImagenPrincipal
+        }).ToList();
+    }
+    
     public async Task<ValidationResult> AddAsync(ProductosViewModel viewModel, List<IFormFile>? imagenesNuevas)
     {
         return await EjecutarAsync(viewModel, _validator, async (validar) =>

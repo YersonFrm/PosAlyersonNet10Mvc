@@ -37,6 +37,7 @@ public class ProductosSucursalesRepositorio : BaseValidationRepositorio, IProduc
               .AsSplitQuery()
               .FirstOrDefaultAsync(x => x.Id == id);
 
+
     public async Task<ValidationResult<Guid>> AddAsync(Productos entidad)
     {
         return await EjecutarAsync<Guid>(async (validacion) =>

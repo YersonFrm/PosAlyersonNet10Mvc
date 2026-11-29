@@ -74,8 +74,8 @@ public class CajasController : BaseController
 
         CajasViewModel? viewmodel = new()
         {
-            MostrarSucursales = esSuperAdmin || tienePermiso
-
+            MostrarSucursales = esSuperAdmin || tienePermiso,
+            SucursalId = _session.ObtenerSucursalId()
         };
 
         if (Id != Guid.Empty)
