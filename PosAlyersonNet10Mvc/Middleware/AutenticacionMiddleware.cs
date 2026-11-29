@@ -37,7 +37,6 @@ public class AutenticacionMiddleware
         "/Home/SeleccionarSucursal"
     ];
 
-
     public AutenticacionMiddleware(RequestDelegate next, ITempDataDictionaryFactory tempDataFactory)
     {
         _next = next;

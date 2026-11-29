@@ -12,6 +12,7 @@ using PosAyG.Dominio.Interfaz;
 using PosAyG.Dominio.Querys.Admin;
 using PosAyG.Dominio.Request.Sucursal;
 using PosAyG.Share.ViewsModels.Admin;
+using System.Data.Entity;
 
 namespace PosAyG.Aplicacion.Servicios;
 
@@ -161,14 +162,19 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
 
     public async Task<ValidationResult<SucursalActivaResultado>> ActivarSucursalAsync(Guid sucursalId)
     {
-        return await EjecutarAsync<SucursalActivaResultado>(async r =>
+        return await EjecutarAsync<SucursalActivaResultado>(async validar =>
         {
+
+            var isSuperAdmin = _sessionServicios.IsSuperAdmin;
+            var sucursalesdb = await _sucursalesRepositorio.GetQueryable();
+            var allSucursalesId = sucursalesdb.Select(x => x.Id).ToListAsync();
+
             var asignadas = _sessionServicios.ObtenerSucursalesIdAsignadas();
 
             // El id llega del cliente: debe estar entre las asignadas
             if (sucursalId == Guid.Empty || !asignadas.Contains(sucursalId))
             {
-                r.Errors.Add(new ValidationFailure("Sucursal", "No tienes acceso a la sucursal seleccionada."));
+                validar.Errors.Add(new ValidationFailure("Sucursal", "No tienes acceso a la sucursal seleccionada."));
                 return;
             }
 
@@ -181,7 +187,7 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
 
             if (sucursalId == Guid.Empty || !permitidas.Contains(sucursalId))
             {
-                r.Errors.Add(new ValidationFailure("Sucursal", "No tienes acceso a la sucursal seleccionada."));
+                validar.Errors.Add(new ValidationFailure("Sucursal", "No tienes acceso a la sucursal seleccionada."));
                 return;
             }
 
@@ -214,7 +220,7 @@ public class SucursalesApp : BaseValidationAplicacion, ISucursalesApp
 
             _sessionServicios.AgregarClaimsSession("IsVendedor", esVendedor);
 
-            r.Data = new SucursalActivaResultado { EsVendedor = _sessionServicios.IsVendedor };
+            validar.Data = new SucursalActivaResultado { EsVendedor = _sessionServicios.IsVendedor };
         });
     }
 }
