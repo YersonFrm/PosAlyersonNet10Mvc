@@ -36,6 +36,7 @@ public class DescuentosViewModel
     // Solo lectura
     public string? NombreProducto { get; set; }
     public decimal? PrecioVenta { get; set; }
+    public DateTime CreadoEn { get; set; }
 
     [Required(ErrorMessage = "*Obligatorio")]
     [DisplayName("Sucursales:")]

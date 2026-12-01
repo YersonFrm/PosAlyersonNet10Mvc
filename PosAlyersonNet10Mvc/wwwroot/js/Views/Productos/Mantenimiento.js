@@ -1,6 +1,4 @@
 ﻿
-
-
 // ══════════════════════════════════════════════════════════════════════════
 // TOM SELECT — Categorías, Proveedores, Unidad de Medida
 // ══════════════════════════════════════════════════════════════════════════
@@ -9,7 +7,6 @@ var Proveedores = new TomSelect('#ProveedorId', {
     placeholder: 'Selecciona una opción...',
     dropdownParent: 'body',
     create: true,
-
     preload: 'focus',            // carga la lista una vez, al abrir el select
     shouldLoad: () => false,     // sin petición por tecla: se filtra en memoria
     load: function (query, callback) {
@@ -21,7 +18,6 @@ var Proveedores = new TomSelect('#ProveedorId', {
             error: () => callback()               // siempre responder, o el spinner queda pegado
         });
     },
-
     createFilter: function (input) {
         var resultados = Object.values(this.options).filter(opt =>
             opt.text.toLowerCase().includes(input.toLowerCase())
@@ -81,6 +77,34 @@ var Categorias = new TomSelect('#CategoriaId', {
     placeholder: 'Selecciona una opción...',
     dropdownParent: 'body',
     create: true,
+    preload: 'focus',            // carga la lista una vez, al abrir el select
+    shouldLoad: () => false,     // sin petición por tecla: se filtra en memoria
+
+    optgroupField: 'group',        // ← el campo del JSON donde viene el padre
+    lockOptgroupOrder: true,       // ← respeta el orden en que llegan los grupos
+
+    load: function (query, callback) {
+        const ts = this;  
+        $.ajax({
+            type: 'GET',
+            url: '/Catalogos/GetAllCategorias',   // el mismo endpoint de hoy
+            cache: false,
+            success: (res) => {
+                const items = res.data ?? [];
+
+                // 1) registrar los grupos (padres) antes de entregar las opciones
+                [...new Set(items.map(i => i.group).filter(Boolean))]
+                    .forEach(g => ts.addOptionGroup(g, { label: g }));
+
+                // 2) la opción ya sembrada por el servidor (la seleccionada) no trae grupo:
+                //    TomSelect ignora duplicados, así que hay que actualizarla
+                items.forEach(i => { if (ts.options[i.value]) ts.updateOption(i.value, i); });
+
+                callback(items);
+            },
+            error: () => callback()             // siempre responder, o el spinner queda pegado
+        });
+    },
     createFilter: function (input) {
         var resultados = Object.values(this.options).filter(opt =>
             opt.text.toLowerCase().includes(input.toLowerCase())
@@ -372,6 +396,7 @@ $(document).on('blur', '#CodigoBarras', function () {
 // ══════════════════════════════════════════════════════════════════════════
 var vistaProveedores;
 function CrearProveedor(nuevoProveedor) {
+    let error = true;
     vistaProveedores = $.confirm({
         title: '',
         ...CONFIG_VENTAJQUERYCONFIRM,
@@ -385,9 +410,10 @@ function CrearProveedor(nuevoProveedor) {
                 $('.jconfirm-buttons').hide();
                 self.setContent(response);
             }).fail(function (xhr) {
+                error = false;
                 let mensaje = "Ocurrió un error inesperado.";
                 try {
-                    const json = JSON.parse(xhr.responseText);
+                    json = JSON.parse(xhr.responseText);
                     if (json.mensaje) mensaje = json.mensaje;
                 } catch (e) { }
                 self.setContent(`
@@ -397,6 +423,9 @@ function CrearProveedor(nuevoProveedor) {
             });
         },
         onClose: function () {
+
+            if (!error) return;
+
             Proveedores.clearOptions();
             Proveedores.clear();
             Proveedores.removeOption(nuevoProveedor);
@@ -412,7 +441,6 @@ function CrearProveedor(nuevoProveedor) {
         buttons: {},
     });
 }
-
 function cargarProveedores(callback) {
     $.ajax({
         type: 'GET',
@@ -428,6 +456,7 @@ function cargarProveedores(callback) {
 // ══════════════════════════════════════════════════════════════════════════
 var vistaCategorias;
 function CrearCategoria(nuevaCategoria) {
+    let error = true;
     vistaCategorias = $.confirm({
         title: '',
         ...CONFIG_VENTAJQUERYCONFIRM,
@@ -437,13 +466,14 @@ function CrearCategoria(nuevaCategoria) {
                 url: '/Categorias/Mantenimiento/',
                 method: 'GET',
                 data: { param: nuevaCategoria }
-            }).done(function (response) {
+            }).done(function (response) {                
                 $('.jconfirm-buttons').hide();
                 self.setContent(response);
             }).fail(function (xhr) {
+                error = false;
                 let mensaje = "Ocurrió un error inesperado.";
                 try {
-                    const json = JSON.parse(xhr.responseText);
+                    json = JSON.parse(xhr.responseText);
                     if (json.mensaje) mensaje = json.mensaje;
                 } catch (e) { }
                 self.setContent(`
@@ -453,6 +483,8 @@ function CrearCategoria(nuevaCategoria) {
             });
         },
         onClose: function () {
+            if (!error) return;
+
             Categorias.clearOptions();
             Categorias.clear();
             Categorias.removeOption(nuevaCategoria);
@@ -486,11 +518,10 @@ function CrearCategoria(nuevaCategoria) {
         buttons: {},
     });
 }
-
 function cargarCategorias(callback) {
     $.ajax({
         type: 'GET',
-        url: '/Productos/TodosCategorias',
+        url: '/Catalogos/GetAllCategorias',
         cache: false,
         success: function (data) { callback(data.data); },
         error: function (xhr, resp, text) { console.log(xhr, resp, text); }

@@ -10,9 +10,20 @@ $(document).ready(function () {
 var ProveedorSelect = new TomSelect('#ProveedorId', {
     plugins: ['clear_button'],
     placeholder: 'Selecciona un proveedor...',
-    //dropdownParent: 'body',
+    dropdownParent: 'body',
     copyClassesToDropdown: true,
     create: false,
+    preload: 'focus',            // carga la lista una vez, al abrir el select
+    shouldLoad: () => false,     // sin petición por tecla: se filtra en memoria
+    load: function (query, callback) {
+        $.ajax({
+            type: 'GET',
+            url: '/Catalogos/GetAllProveedores',   // el mismo endpoint de hoy
+            cache: false,
+            success: (data) => callback(data.data),
+            error: () => callback()               // siempre responder, o el spinner queda pegado
+        });
+    },
     onItemAdd: function () {
         this.setTextboxValue('');
         this.control_input.readOnly = true;
@@ -23,6 +34,14 @@ var ProveedorSelect = new TomSelect('#ProveedorId', {
         this.control_input.style.caretColor = '';
     },
     render: {
+        loading: function () {
+            return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-loader-2 fs-5"></i>
+                            <span>Buscando...</span>
+                        </div>
+                    </div>`;
+        },
         option: function (data, escape) {
             return `<div class="option d-flex align-items-center gap-2">
                         <i class="ti ti-building text-primary" style="font-size:12px;"></i>
@@ -45,9 +64,20 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
     var SucursalSelect = new TomSelect('#SucursalId', {
         plugins: ['clear_button'],
         placeholder: 'Selecciona una sucursal...',
-        //dropdownParent: 'body',
+        dropdownParent: 'body',
         copyClassesToDropdown: true,
         create: false,
+        preload: 'focus',            // carga la lista una vez, al abrir el select
+        shouldLoad: () => false,     // sin petición por tecla: se filtra en memoria
+        load: function (query, callback) {
+            $.ajax({
+                type: 'GET',
+                url: '/Catalogos/GetAllSucursales',
+                cache: false,
+                success: (data) => callback(data.data),
+                error: () => callback()               // siempre responder, o el spinner queda pegado
+            });
+        },
         onChange: function () {
             sucursalCambiada();
         },
@@ -61,6 +91,14 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
             this.control_input.style.caretColor = '';
         },
         render: {
+            loading: function () {
+                return `<div class="px-3 py-2">
+                        <div class="d-flex align-items-center gap-2 text-muted">
+                            <i class="ti ti-loader-2 fs-5"></i>
+                            <span>Buscando...</span>
+                        </div>
+                    </div>`;
+            },
             option: function (data, escape) {
                 return `<div class="option d-flex align-items-center gap-2">
                         <i class="ti ti-building text-primary" style="font-size:12px;"></i>
@@ -77,7 +115,6 @@ if (esSuperAdmin || tieneMasUnaSucursal) {
             }
         }
     });
-
 }
 
 // ── Cambio de sucursal ────────────────────────────────────────────────────────

@@ -82,9 +82,11 @@ public class ViewModelHaciaModel : Profile
         CreateMap<EntradasMercancias, EntradaMercanciaViewModel>()
           .ForMember(dest => dest.NombreUsuario, opt => opt.MapFrom(db => db.Usuario.NombreCompleto))
           .ForMember(dest => dest.NombreProveedor, opt => opt.MapFrom(db => db.Proveedor.RazonSocial))
+          .ForMember(dest => dest.NombreSucursal, opt => opt.MapFrom(db => db.Sucursal.Nombre))
           .ReverseMap()
           .ForMember(dest => dest.Usuario, opt => opt.Ignore())
-          .ForMember(dest => dest.Proveedor, opt => opt.Ignore());
+          .ForMember(dest => dest.Proveedor, opt => opt.Ignore())
+          .ForMember(dest => dest.Sucursal, opt => opt.Ignore());
 
         CreateMap<Sucursales, SucursalesViewModel>()
             .ForMember(dest => dest.Logo, opt => opt.Ignore());

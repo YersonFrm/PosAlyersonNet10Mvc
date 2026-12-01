@@ -128,7 +128,6 @@ public class ProductosController : BaseController
             .GetListProductoSucursaleByProductoId(Id);
 
         var categorias = await _categorias.GetAllActivoAsync();
-
         viewmodel.ListaCategorias = categorias
             .Where(x => x.PadreId != null)
             .ToSelectListAgrupado(

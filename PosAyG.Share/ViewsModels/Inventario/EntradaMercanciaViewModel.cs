@@ -15,6 +15,7 @@ public class EntradaMercanciaViewModel
 
     public string? NombreUsuario { get; set; }
     public string? NombreProveedor { get; set; }
+    public string? NombreSucursal { get; set; }
 
     [DisplayName("Proveedor:")]
     [Required(ErrorMessage = "*Obligatorio")]

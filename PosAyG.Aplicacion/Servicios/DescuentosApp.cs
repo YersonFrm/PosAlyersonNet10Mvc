@@ -66,7 +66,7 @@ public class DescuentosApp : BaseValidationAplicacion, IDescuentosApp
 
     public async Task<IEnumerable<DescuentosViewModel>> GetDescuentosActivos() =>
         await _descuentosRepositorio.GetQueryable()
-             .Where(x => x.Estado && x.FechaExpiracion < DateTime.Today)
+             .Where(x => x.Estado && x.FechaExpiracion > DateTime.Today)
              .ProjectTo<DescuentosViewModel>(_mapper.ConfigurationProvider)
              .ToListAsync();    
 

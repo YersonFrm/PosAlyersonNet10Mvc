@@ -215,10 +215,12 @@ if (document.getElementById('SucursalesSeleccionadas')) {
                     </div>`;
             },
             option: function (data, escape) {
-                return `<div class="option d-flex align-items-center gap-2">
-                            <i class="ti ti-package text-primary" style="font-size:12px;"></i>
-                            <span>${escape(data.text)}</span>
-                        </div>`;
+                const bloqueado = data.disabled;
+                return `<div class="option d-flex align-items-center gap-2 ${bloqueado ? 'text-muted' : ''}">
+                <i class="ti ti-package ${bloqueado ? '' : 'text-primary'}" style="font-size:12px;"></i>
+                <span class="flex-grow-1">${escape(data.text)}</span>
+                ${bloqueado ? '<span class="badge bg-warning-subtle text-warning" style="font-size:.65rem;">— 🏷️ Ya tiene descuento activo</span>' : ''}
+            </div>`;
             },
             no_results: function () {
                 return `<div class="px-3 py-2 text-muted">
@@ -270,20 +272,41 @@ var ProductoSelectNormal = new TomSelect('#ProductoSucursalId', {
     }
 });
 
+
+$(document).on('change', '#ProductoSucursalId', function (e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const id = $(this).val();
+
+
+
+
+});
+
 // ── Cargar productos por sucursales seleccionadas ─────────────────────────────
 
 function cargarProductosPorSucursalesYSeleccionar(sucursalIds, productoSucursalIdSeleccionado) {
-    if (!sucursalIds || sucursalIds.length === 0) return;
-
-    const params = Array.isArray(sucursalIds)
-        ? sucursalIds.map(id => `sucursalIds=${id}`).join('&')
-        : `sucursalIds=${sucursalIds}`;
-
-    $.get(`/Descuentos/ProductosPorSucursales?${params}`, function (data) {
+    // Sin sucursales: vaciar la lista (antes salía sin hacer nada y dejaba los productos viejos)
+    if (!sucursalIds || sucursalIds.length === 0) {
+        ProductoSelect.clear(true);
         ProductoSelect.clearOptions();
-        ProductoSelect.clear();
+        return;
+    }
 
-        // ← Agrupar por sucursal
+    // Conserva la selección actual si sigue siendo válida tras recargar
+    const mantener = productoSucursalIdSeleccionado || ProductoSelect.getValue();
+    // En edición, el producto del propio descuento no debe salir bloqueado
+    const propio = $("#ProductoSucursalIdHidden").val();
+
+    const params = (Array.isArray(sucursalIds) ? sucursalIds : [sucursalIds])
+        .map(id => `sucursalIds=${id}`).join('&');
+    const extra = propio ? `&incluirProductoSucursalId=${propio}` : '';
+
+    $.get(`/Descuentos/ProductosPorSucursales?${params}${extra}`, function (data) {
+        ProductoSelect.clear(true);
+        ProductoSelect.clearOptions();
+
         const grupos = {};
         data.forEach(p => {
             if (!grupos[p.sucursal]) grupos[p.sucursal] = [];
@@ -293,21 +316,17 @@ function cargarProductosPorSucursalesYSeleccionar(sucursalIds, productoSucursalI
         Object.keys(grupos).forEach(sucursal => {
             ProductoSelect.addOptionGroup(sucursal, { label: sucursal });
             grupos[sucursal].forEach(p => {
-                ProductoSelect.addOption({
-                    value: p.value,
-                    text: p.text,
-                    optgroup: sucursal
-                });
+                ProductoSelect.addOption({ ...p, optgroup: sucursal });   // conserva disabled
             });
         });
 
         ProductoSelect.refreshOptions(false);
 
-        // ← Ahora sí seleccionar el valor — los productos ya están cargados
-        if (productoSucursalIdSeleccionado) {
-            ProductoSelect.setValue(productoSucursalIdSeleccionado, true);
+        if (mantener && data.some(p => p.value === mantener)) {
+            ProductoSelect.setValue(mantener, true);
         }
+    }).fail(function () {
+        ProductoSelect.clearOptions();   // si falla la carga, no dejar productos de una selección anterior
     });
 }
-
 

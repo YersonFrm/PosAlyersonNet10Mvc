@@ -176,13 +176,13 @@ function verHistorial(clienteId, nombreCliente) {
                         <tr class="${i % 2 === 0 ? '' : 'table-light'}">
                             <td><span class="badge bg-dark">#${venta.folio}</span></td>
                             <td>${new Date(venta.fecha).toLocaleString('es-DO')}</td>
-                            <td><span class="badge bg-secondary">${venta.metodoPago}</span></td>
+                            <td><span class="badge bg-secondary">${MetodosdePagos(venta.metodoPago)}</span></td>
                             <td class="text-end fw-semibold text-success">
                                 ${fmt(venta.total)}
                             </td>
                             <td class="text-center">
                                 <span class="badge bg-${colorEstado}">
-                                    ${venta.estado}
+                                    ${EstadosVentas(venta.estado)}
                                 </span>
                             </td>
                         </tr>`;
@@ -298,4 +298,42 @@ function verHistorial(clienteId, nombreCliente) {
             MensajeVentanaError('Error de conexión.');
         }
     });
+}
+
+function MetodosdePagos(estado){
+    switch (estado) {
+        case 1: return "Efectivo";
+
+        case 2: return "Tarjeta";
+
+        case 3: return "Tarjeta Credito";
+
+        case 4: return "Tarjeta Debito";
+
+        case 5: return "Transferencia";
+
+        case 5: return "Mixto";
+
+        case 5: return "Credito";
+
+        default:
+    }
+}
+
+function EstadosVentas(estado) {
+    switch (estado) {
+        case 1: return "Pendiente";
+
+        case 2: return "Completada";
+
+        case 3: return "Cancelada";
+
+        case 4: return "Devuelta";
+
+        case 5: return "Parcial";
+
+        case 5: return "Anulada";
+
+        default:
+    }
 }

@@ -78,39 +78,32 @@ public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMe
                 return;
             }
 
-            foreach (var detalle in entrada.Detalles.ToList())
-                _context.DetalleEntradaMercancia.Remove(detalle);
+            // Solo se copian los campos editables: Estado, UsuarioId, etc. no se toman del formulario
+            entrada.ProveedorId = entidad.ProveedorId;
+            entrada.SucursalId = entidad.SucursalId;   // quítalo si la sucursal no debe cambiar al editar
+            entrada.NumeroFactura = entidad.NumeroFactura;
+            entrada.Fecha = entidad.Fecha;
+            entrada.Observaciones = entidad.Observaciones;
 
-            if (validacion.IsValid)
+            // Reemplazar el detalle
+            _context.DetalleEntradaMercancia.RemoveRange(entrada.Detalles.ToList());
+
+            var nuevos = entidad.Detalles.Select(d => new DetalleEntradaMercancia
             {
-                _context.EntradasMercancias.Update(entidad);
+                Id = Guid.NewGuid(),
+                EntradaId = entrada.Id,
+                ProductoId = d.ProductoId,
+                Cantidad = d.Cantidad,
+                CostoUnitario = d.CostoUnitario,
+                Subtotal = d.Cantidad * d.CostoUnitario   // se calcula en el servidor
+            }).ToList();
 
-                await _context.SaveChangesAsync();
+            await _context.DetalleEntradaMercancia.AddRangeAsync(nuevos);
+            entrada.Total = nuevos.Sum(x => x.Subtotal);
 
-                foreach (var d in entidad.Detalles)
-                {
-                    await _context.DetalleEntradaMercancia.AddAsync(new DetalleEntradaMercancia
-                    {
-                        Id = Guid.NewGuid(),
-                        EntradaId = entrada.Id,
-                        ProductoId = d.ProductoId,
-                        Cantidad = d.Cantidad,
-                        CostoUnitario = d.CostoUnitario,
-                        Subtotal = d.Subtotal
-                    });
-                }
-
-                entrada.ProveedorId = entidad.ProveedorId;
-                entrada.NumeroFactura = entidad.NumeroFactura;
-                entrada.Fecha = entidad.Fecha;
-                entrada.Observaciones = entidad.Observaciones;
-                entrada.Total = entidad.Detalles.Sum(x => x.Subtotal);
-
-                await _context.SaveChangesAsync();
-            }
+            await _context.SaveChangesAsync();   // una sola vez: todo o nada
         });
     }
-
     public async Task<ValidationResult> InactivateAsync(EntradasMercancias entidad)
     {
         return await EjecutarAsync(async (validacion) =>

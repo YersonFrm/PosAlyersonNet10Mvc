@@ -60,9 +60,6 @@ public class EntradasMercanciaController : BaseController
             UsuarioId = _session.ObtenerUserId(),            
         };
 
-        var proveedores = await _proveedoresServicio.GetAllActiveAsync();
-        var productos = await _productosServicio.GetAllProductoSucursaleActiveAsync();
-
         if (Id != Guid.Empty)
         {
             viewmodel = await _entradasServicio.GetByIdAsync(Id);
@@ -71,25 +68,13 @@ public class EntradasMercanciaController : BaseController
         }
 
         //SI TIENE LOS PERMISOS PUEDE ELEGIR ENTRE SUCURSALES
-        var sucursales = await _sucursalesServicio.GetAllAsync();
-        if (sucursales.Count() > 1)
+        if (_session.PuedeGestionarSucursales)
         {
             viewmodel.MostrarSucursales = true;
-            viewmodel.ListaSucursales = sucursales.ToSelectList(
-                text: c => c.Nombre,
-                value: c => c.Id.ToString(),
-                conIndice: true);
         }
 
-        viewmodel.ListaProveedores = proveedores.ToSelectList(
-            text: c => $"{c.RazonSocial}",
-            value: c => c.Id.ToString(),
-            conIndice: true);
-
-        viewmodel.ListaProductos = productos.ToSelectList(
-            text: c => $"{c.NombreProducto}",
-            value: c => c.Id.ToString(),
-            conIndice: true);
+        viewmodel.ListaProveedores = EnumsSelectListItems.ItemSembrado(viewmodel.ProveedorId, viewmodel.NombreProveedor);
+        viewmodel.ListaSucursales = EnumsSelectListItems.ItemSembrado(viewmodel.SucursalId, viewmodel.NombreSucursal);
 
         return View(viewmodel);
     }
@@ -132,37 +117,6 @@ public class EntradasMercanciaController : BaseController
     public async Task<IActionResult> Anular(Guid id)
     {
         var resultado = await _entradasServicio.InactivateAsync(id);
-        return CustomResponse(resultado);
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> BuscarProducto(string param, Guid sucuralId)
-    {
-        if (string.IsNullOrWhiteSpace(param)) return Json(new List<object>());
-
-        if (_session.IsSuperAdmin || (_session.ObtenerSucursalesIdAsignadas().Count > 1 && _session.PuedeGestionarSucursales))
-        {
-            if (sucuralId == Guid.Empty)
-            {
-                return CustomResponseError("Debe elegir una sucursal");
-            }
-        }
-
-        //var productos = await _productosServicio.Todos();
-        var productosSucursal = await _productosServicioSucursal.GetBySucursalId(sucuralId);
-
-        var resultado = productosSucursal
-            .Where(x => x.NombreProducto.Contains(param, StringComparison.OrdinalIgnoreCase) ||
-                        x.CodigoBarras.Contains(param, StringComparison.OrdinalIgnoreCase))
-            .Select(x => new
-            {
-                Id = x.ProductoId,
-                x.NombreProducto,
-                x.CodigoBarras,
-                x.PrecioCompra,
-                x.StockActual
-            });
-
         return CustomResponse(resultado);
     }
 

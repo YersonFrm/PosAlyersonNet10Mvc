@@ -1,26 +1,34 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using LinqKit;
+using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Interfaz;
 using PosAyG.Dominio.Entidades;
 using PosAyG.Share.ViewsModels;
+using PosAyG.Share.ViewsModels.Inventario;
 
 namespace PosAlyersonNet10Mvc.Controllers;
 
-public record ItemCatalogo(Guid Value, string Text, string? Group = null);
+public record ItemCatalogo(Guid Value, string Text, string? Group = null, bool Disabled = false);
 
 public class CatalogosController : BaseController
 {
     private readonly IProveedoresApp _proveedoresApp;
     private readonly ICategoriasApp _categoriasApp;
     private readonly IProductosApp _productosApp;
+    private readonly ISucursalesApp _sucursalesApp;
+    private readonly IDescuentosApp _descuentosApp;
 
     public CatalogosController(IProveedoresApp proveedoresApp,
                                IProductosApp productosApp,
-                               ICategoriasApp categoriasApp)
+                               ICategoriasApp categoriasApp,
+                               ISucursalesApp sucursalesApp,
+                               IDescuentosApp descuentosApp)
     {
         _proveedoresApp = proveedoresApp;
         _productosApp = productosApp;
         _categoriasApp = categoriasApp;
+        _sucursalesApp = sucursalesApp;
+        _descuentosApp = descuentosApp;
     }
 
     [HttpGet, RequierePermiso("proveedores_ver")]
@@ -31,11 +39,33 @@ public class CatalogosController : BaseController
 
     [HttpGet, RequierePermiso("categorias_ver")]
     public async Task<IActionResult> GetAllCategorias()
-            => CustomResponse((await _categoriasApp.GetAllAsync())
+         => CustomResponse((await _categoriasApp.GetAllAsync())
                                                 .Select(p => new ItemCatalogo(p.Id, p.Nombre, p.NombrePadre)));
 
+    [HttpGet]
+    public async Task<IActionResult> GetAllSucursales()
+         => CustomResponse((await _sucursalesApp.GetAllAsync())
+                                                .Select(p => new ItemCatalogo(p.Id, p.Nombre)));
 
+    [HttpGet]
+    public async Task<IActionResult> GetAllProductos()
+        => CustomResponse((await _productosApp.GetAllProductoSucursaleActiveAsync())
+                                              .Select(p => new ItemCatalogo(p.Id, p.NombreProducto, p.NombreSucursal)));
+    [HttpGet]
+    public async Task<IActionResult> GetAllProductosDescuentos(string param)
+    {
+        var resultado = await _productosApp.BuscarAsync( new BuscarProductosFiltro (param, null, null, false), false);
 
+        resultado.ForEach(p =>
+        {
+            if (p.TieneDescuento)
+            {
+                p.Nombre += " — 🏷️ Ya tiene descuento activo";
+            }
+        });
+
+        return CustomResponse(resultado.Select(p => new ItemCatalogo(p.Id, p.Nombre, Disabled: p.TieneDescuento)));
+    }
 
     [HttpGet]
     public async Task<IActionResult> BuscarProductos(string? param, Guid? categoriaId, Guid? sucursalId, bool soloConStock = false)

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using PosAlyersonNet10Mvc.Helpers;
 using PosAyG.Aplicacion.Helpers.Filtros;
 using PosAyG.Aplicacion.Interfaz;
+using PosAyG.Dominio.Entidades;
 using PosAyG.Dominio.Interfaz;
 using PosAyG.Share.Ventas.Ventas;
 
@@ -58,28 +59,6 @@ public class DescuentosController : BaseController
     }
 
 
-    [HttpGet]
-    public async Task<IActionResult> ProductosPorSucursales([FromQuery] List<Guid> sucursalIds)
-    {
-        if (!sucursalIds.Any()) return Json(new List<object>());
-
-        var productos = await _productosServicio.GetAllProductoSucursaleActiveAsync();
-        //var descuentosActivos = await _descuentosServicio.GetDescuentosActivos();
-
-        var produtctosGroup = productos
-            .Where(x => sucursalIds.Contains(x.SucursalId) && x.Estado)
-            .Select(x => new
-            {
-                value = x.Id.ToString(),
-                text = x.NombreProducto + $" — {x.PrecioVenta:C}",
-                sucursalId = x.SucursalId.ToString(),
-                sucursal = x.NombreSucursal // ← para agrupar
-            })
-            .OrderBy(x => x.sucursal)
-            .ThenBy(x => x.text);
-
-        return Json(produtctosGroup);
-    }
 
 
     [HttpPost]
@@ -100,6 +79,7 @@ public class DescuentosController : BaseController
             Estado = true,
             FechaExpiracion = DateTime.Now.AddDays(7),
             ListaSucursales = Enumerable.Empty<PosAyG.Share.Helpers.SelectListItem>(),
+            CreadoEn = DateTime.Today
         };
 
         if (Id != Guid.Empty)
@@ -108,8 +88,7 @@ public class DescuentosController : BaseController
             if (viewmodel is null) return NotFound();
         }
 
-        if (_sessionServicio.IsSuperAdmin || 
-           (_sessionServicio.ObtenerSucursalesIdAsignadas().Count > 1 && _sessionServicio.PuedeGestionarSucursales))
+        if (_sessionServicio.IsSuperAdmin ||  _sessionServicio.PuedeGestionarSucursales)
         {
             var sucursales = await _sucursalesServicio.GetAllAsync();
             viewmodel.ListaSucursales = sucursales.ToSelectList(
@@ -133,6 +112,7 @@ public class DescuentosController : BaseController
                 .ToList();
 
             var descuentosActivos = await _descuentosServicio.GetDescuentosActivos();
+
             foreach (var item in listaProductos)
             {
                 if (descuentosActivos.Any(x => x.ProductoSucursalId == Guid.Parse(item.Value)))
@@ -169,6 +149,11 @@ public class DescuentosController : BaseController
         var resultado = await _descuentosServicio.AddMasivosAsync(viewmodel);
         return CustomResponse(resultado);
     }
+
+
+    [HttpDelete, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Eliminar(Guid Id)
+        => CustomResponse(await _descuentosServicio.DeleteAsync(Id));
 
 
     [HttpGet]
@@ -211,7 +196,29 @@ public class DescuentosController : BaseController
     }
 
 
-    [HttpDelete, ValidateAntiForgeryToken]
-    public async Task<IActionResult> Eliminar(Guid Id)
-        => CustomResponse(await _descuentosServicio.DeleteAsync(Id));
+    [HttpGet]
+    public async Task<IActionResult> ProductosPorSucursales([FromQuery] List<Guid> sucursalIds)
+    {
+        if (!sucursalIds.Any()) return Json(new List<object>());
+
+        var productos = await _productosServicio.GetAllProductoSucursaleActiveAsync();
+        var conDescuento = (await _descuentosServicio.GetDescuentosActivos())
+                               .Select(d => d.ProductoSucursalId)
+                               .ToHashSet();
+
+        var resultado = productos
+            .Where(x => sucursalIds.Contains(x.SucursalId) && x.Estado && !conDescuento.Contains(x.Id))
+            .Select(x => new
+            {
+                value = x.Id.ToString(),
+                text = x.NombreProducto + $" — {x.PrecioVenta:C}",
+                sucursalId = x.SucursalId.ToString(),
+                sucursal = x.NombreSucursal
+            })
+            .OrderBy(x => x.sucursal)
+            .ThenBy(x => x.text);
+
+        return Json(resultado);
+    }
+
 }
