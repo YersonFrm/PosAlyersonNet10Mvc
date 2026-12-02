@@ -110,14 +110,11 @@ public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMe
     {
         return await EjecutarAsync(async (validacion) =>
         {
+            // Solo una entrada confirmada ya sumó stock; si queda negativo se cancela todo
             if (entidad.Estado == EntradaMercanciaEstadoEnum.Confirmada)
             {
-                foreach (var detalle in entidad.Detalles)
-                {
-                    var producto = await _context.ProductosxSucursales.FindAsync(detalle.ProductoId);
-                    if (producto == null) continue;
-                    producto.StockActual -= (int)detalle.Cantidad;
-                }
+                await RevertirStockAsync(entidad, validacion);
+                if (!validacion.IsValid) return;
             }
 
             entidad.Estado = EntradaMercanciaEstadoEnum.Anulada;
@@ -204,19 +201,68 @@ public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMe
     {
         return await EjecutarAsync(async (validacion) =>
         {
+            await RevertirStockAsync(entidad, validacion);
+            if (!validacion.IsValid) return;   // no se toca nada
 
-            foreach (var detalle in entidad.Detalles)
-            {
-                var producto = await _context.ProductosxSucursales
-                .FirstOrDefaultAsync(x => x.ProductoId == detalle.ProductoId);
-
-                if (producto == null) continue;
-
-                producto.StockActual -= (int)detalle.Cantidad;
-            }            
             _context.EntradasMercancias.Update(entidad);
             await _context.SaveChangesAsync();
         });
+    }
+
+    /// <summary>
+    /// Resta del stock lo que la entrada sumó al confirmarse. Valida todo primero:
+    /// si algún producto quedaría con stock negativo (o no existe en la sucursal),
+    /// agrega errores y NO modifica nada.
+    /// </summary>
+    private async Task RevertirStockAsync(EntradasMercancias entidad, ValidationResult validacion)
+    {
+        // Si un producto aparece en varias líneas se suma antes de comparar contra el stock
+        var porProducto = entidad.Detalles
+            .GroupBy(d => d.ProductoId)
+            .Select(g => new { ProductoId = g.Key, Cantidad = g.Sum(x => x.Cantidad) })
+            .ToList();
+
+        var cambios = new List<(ProductoSucursales Fila, int Cantidad)>();
+
+        foreach (var item in porProducto)
+        {
+            if (item.Cantidad % 1 != 0)
+            {
+                validacion.Errors.Add(new ValidationFailure("Detalles",
+                    "El inventario se maneja en unidades enteras: revisa las cantidades."));
+                continue;
+            }
+
+            var fila = await _context.ProductosxSucursales
+                .Include(x => x.Producto)
+                .FirstOrDefaultAsync(x => x.ProductoId == item.ProductoId &&
+                                          x.SucursalId == entidad.SucursalId);
+
+            if (fila == null)
+            {
+                validacion.Errors.Add(new ValidationFailure("Detalles",
+                    "Hay productos que no están asignados a la sucursal de la entrada."));
+                continue;
+            }
+
+            var cantidad = (int)item.Cantidad;
+            var resultante = fila.StockActual - cantidad;
+
+            if (resultante < 0)
+            {
+                validacion.Errors.Add(new ValidationFailure("Stock",
+                    $"No se puede continuar: «{fila.Producto?.Nombre}» quedaría con stock negativo " +
+                    $"({resultante}). Stock actual: {fila.StockActual}, a descontar: {cantidad}."));
+                continue;
+            }
+
+            cambios.Add((fila, cantidad));
+        }
+
+        if (!validacion.IsValid) return;   // nada se aplica si hay algún error
+
+        foreach (var (fila, cantidad) in cambios)
+            fila.StockActual -= cantidad;
     }
 
 }
