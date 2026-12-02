@@ -25,6 +25,7 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
     private readonly IArchivoServicios _archivoServicios;
     private readonly IDescuentosApp _descuentosApp;
     private readonly IMapper _mapper;
+    private readonly ISessionServicios _session;
     private readonly IValidator<ProductosViewModel> _validator;
     private const int MAX_IMAGENES = 5;
     private const string ENTIDAD_IMAGENES = "Productos";
@@ -35,7 +36,8 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
                         IValidator<ProductosViewModel> validator,
                         IProductosSucursalesRepositorio productosSucursalesRepositorio,
                         IProductoImagenesRepositorio productoImagenesRepositorio,
-                        IArchivoServicios archivoServicios)
+                        IArchivoServicios archivoServicios,
+                        ISessionServicios session)
     {
         _productoRepositorio = productoRepositorio;
         _descuentosApp = descuentosApp;
@@ -44,6 +46,7 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
         _productosSucursalesRepositorio = productosSucursalesRepositorio;
         _productoImagenesRepositorio = productoImagenesRepositorio;
         _archivoServicios = archivoServicios;
+        _session = session;
     }
 
     #region PRODUCTOS
@@ -110,45 +113,6 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
     #endregion
 
     #region PRODUCTOS_VENTAS
-
-    public async Task<IEnumerable<ProductosVentasViewModel>> BuscarProductosVentasAsync(string param, Guid? categoriaId = null)
-    {
-        var query = _productosSucursalesRepositorio.GetQueryable();
-
-        query = query.Where(p => p.Estado && p.StockActual > 0);
-
-        if (!string.IsNullOrEmpty(param))
-        {
-            query = query.Where(p =>
-                p.Producto!.Nombre.ToLower().Contains(param) ||
-                p.Producto.CodigoBarras.Contains(param));
-        }
-
-        if (categoriaId.HasValue && categoriaId.Value != Guid.Empty)
-        {
-            query = query.Where(p => p.Producto!.CategoriaId == categoriaId.Value);
-        }
-
-        //APLICAR DESCUENTOS
-        var descuentosdb = await _descuentosApp.GetDescuentosActivos();
-        var productos = _mapper.Map<IEnumerable<ProductosVentasViewModel>>(query);
-
-        foreach (var prod in productos)
-        {
-            var descuento = descuentosdb.FirstOrDefault(d => d.ProductoSucursalId == prod.Id);
-            var precioFinal = descuento != null ? descuento.PrecioConDescuento : prod.PrecioVenta;
-
-            // ITBIS se calcula sobre precio con descuento
-            var montoItbis = precioFinal * (prod.Itbis / 100);
-
-            //Modificamos
-            prod.PrecioVenta = precioFinal;
-            prod.TieneDescuento = descuento != null;
-            prod.PorcentajeDescuento = descuento?.Tipo == TipoDescuentoEnum.Porcentaje.ToString() ? descuento.Valor : (decimal?)null;
-        }
-
-        return productos;
-    }
 
     public async Task<IEnumerable<ProductoSucursalesViewModel>> GetProductosBajosStock(Guid? sucursalId = null)
     {
@@ -263,8 +227,10 @@ public class ProductosApp : BaseValidationAplicacion, IProductosApp
     //GLOBAL PRODUCTO/PRODUCTOSUCURSAL
     public async Task<IEnumerable<ProductoBuscadoViewModel>> BuscarAsync(BuscarProductosFiltro f, bool incluirCosto)
     {
-        //if (f.SucursalId.HasValue && !_session.PuedeAccederASucursal(f.SucursalId.Value))
-        //    return Enumerable.Empty<ProductoBuscadoViewModel>();
+        // La sucursal llega por query string y se consulta con IgnoreQueryFilters:
+        // sin esta validacion cualquier usuario podria leer el catalogo de otra sucursal.
+        if (f.SucursalId.HasValue && !_session.PuedeAccederASucursal(f.SucursalId.Value))
+            return Enumerable.Empty<ProductoBuscadoViewModel>();
 
         var query = _productosSucursalesRepositorio.GetQueryable(f.SucursalId)
             .Where(p => p.Estado && p.Producto!.Estado);

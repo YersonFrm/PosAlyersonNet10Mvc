@@ -22,7 +22,8 @@
     })"
     @@click.outside="cerrar()"
     @@keydown.escape="cerrar()"
-    @@buscador-sucursal-cambiada.window="_tick++">
+    @@buscador-sucursal-cambiada.window="_tick++"
+    @@buscador-categoria.window="cargarCategoria($event.detail)">
 
     <div class="input-group">
         <span class="input-group-text"><i class="ti ti-search"></i></span>

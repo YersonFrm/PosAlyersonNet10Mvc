@@ -13,6 +13,10 @@
 //   onSeleccionar         función (producto) => { ... } que decide qué hacer con el producto
 //   placeholder           texto del campo
 //   minCaracteres         por defecto 2
+//
+// Eventos (opcionales, los usa Ventas):
+//   window  'buscador-categoria'   detail = id de categoría (o null) -> lista esa categoría / limpia
+//   bubbles 'buscador-escribiendo' se dispara al teclear: el padre puede limpiar su filtro de categoría
 function buscadorProductos(cfg = {}) {
     const formatoMoneda = new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' });
 
@@ -22,6 +26,7 @@ function buscadorProductos(cfg = {}) {
         buscado: false,
         compra: !!cfg.compra,
         _seq: 0,
+        _porCategoria: false,   // la lista actual viene de un botón de categoría, no de texto
         _tick: 0,   // sube cuando una página no-Alpine avisa que cambió la sucursal
 
         init() {
@@ -55,13 +60,14 @@ function buscadorProductos(cfg = {}) {
         get sinResultados() {
             return this.buscado
                 && this.resultados.length === 0
-                && this.busqueda.trim().length >= this.minCaracteres;
+                && (this._porCategoria || this.busqueda.trim().length >= this.minCaracteres);
         },
 
         // ── Consulta ─────────────────────────────────────────────────────────
-        async _consultar(param) {
+        async _consultar(param, categoriaId = null) {
             const id = ++this._seq;
             const q = new URLSearchParams({ param });
+            if (categoriaId) q.set('categoriaId', categoriaId);
             if (cfg.soloConStock) q.set('soloConStock', 'true');
             const sucursal = this.sucursalActual();
             if (sucursal) q.set('sucursalId', sucursal);
@@ -81,6 +87,8 @@ function buscadorProductos(cfg = {}) {
         },
 
         async buscar() {
+            this._porCategoria = false;
+            this.$dispatch('buscador-escribiendo');
             const texto = this.busqueda.trim();
             if (texto.length < this.minCaracteres) {
                 this._seq++;
@@ -116,6 +124,25 @@ function buscadorProductos(cfg = {}) {
             this.buscado = true;
         },
 
+        // Lista los productos de una categoría (botones de categoría del POS)
+        async cargarCategoria(categoriaId) {
+            this.busqueda = '';
+            if (!categoriaId) {
+                this._seq++;
+                this._porCategoria = false;
+                this.resultados = [];
+                this.buscado = false;
+                return;
+            }
+
+            const datos = await this._consultar('', categoriaId);
+            if (datos === null) return;
+
+            this._porCategoria = true;
+            this.resultados = datos;
+            this.buscado = true;
+        },
+
         // ── Acciones ─────────────────────────────────────────────────────────
         seleccionar(p) {
             this._seq++;
@@ -127,6 +154,8 @@ function buscadorProductos(cfg = {}) {
 
         cerrar() {
             this.resultados = [];
+            this.buscado = false;   // sin esto "Sin resultados" quedaba visible al cerrar
+            this._porCategoria = false;
         },
 
         // ── Presentación ─────────────────────────────────────────────────────

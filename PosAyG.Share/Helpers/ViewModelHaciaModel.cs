@@ -212,20 +212,6 @@ public class ViewModelHaciaModel : Profile
                 opt => opt.MapFrom(db => db.Tipo.ToString()));
 
 
-        CreateMap<ProductoSucursales, ProductosVentasViewModel>()
-             .ForMember(dest => dest.Id, opt => opt.MapFrom(db => db.Id))
-             .ForMember(dest => dest.ProductoSucursalId, opt => opt.MapFrom(db => db.Id))
-             .ForMember(dest => dest.ProductoId, opt => opt.MapFrom(db => db.Producto!.Id))
-             .ForMember(dest => dest.CodigoBarras, opt => opt.MapFrom(db => db.Producto!.CodigoBarras))
-             .ForMember(dest => dest.Nombre, opt => opt.MapFrom(db => db.Producto!.Nombre))
-             .ForMember(dest => dest.PrecioVenta, opt => opt.MapFrom(db => db.Producto!.PrecioVenta))
-             .ForMember(dest => dest.PrecioOriginal, opt => opt.MapFrom(db => db.Producto!.PrecioVenta))
-             .ForMember(dest => dest.StockActual, opt => opt.MapFrom(db => db.StockActual))
-             .ForMember(dest => dest.UnidadMedida, opt => opt.MapFrom(db => db.Producto!.UnidadMedida))
-             .ForMember(dest => dest.NombreCategoria, opt => opt.MapFrom(db => db.Producto!.Categoria.Nombre ?? ""))
-             .ForMember(dest => dest.TieneDescuento, opt => opt.MapFrom(db => false));
-
-
         CreateMap<Cotizaciones, CotizacionesViewModel>()
             .ForMember(dest => dest.NombreCliente, opt => opt.MapFrom(db => db.Cliente.Nombre))
             .ForMember(dest => dest.NombreSucursal, opt => opt.MapFrom(db => db.Sucursal.Nombre))

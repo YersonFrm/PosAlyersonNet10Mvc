@@ -93,15 +93,6 @@ public class VentasController : BaseController
 
 
     [HttpGet]
-    public async Task<IActionResult> BuscarProductosVentas(string param, Guid? categoriaId = null)
-    {
-        if (string.IsNullOrWhiteSpace(param) && !categoriaId.HasValue) return Json(new List<object>());
-        var productos = await _productosServicios.BuscarProductosVentasAsync(param, categoriaId);
-        return Json(productos);
-    }
-
-
-    [HttpGet]
     public async Task<IActionResult> BuscarCliente(string param)
     {
         if (string.IsNullOrWhiteSpace(param))

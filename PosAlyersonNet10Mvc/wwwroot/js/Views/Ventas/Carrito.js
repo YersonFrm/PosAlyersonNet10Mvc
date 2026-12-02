@@ -8,8 +8,6 @@ var vistaClientes; // ← global: la usa Clientes/Mantenimiento.js para cerrar e
 function carrito() {
     return {
         // ── Estado ────────────────────────────────────────────────────────────
-        busqueda: '',
-        resultados: [],
         busquedaCliente: '',
         referenciaTransferencia: '',
         resultadosCliente: [],
@@ -45,10 +43,6 @@ function carrito() {
         // ── Init ──────────────────────────────────────────────────────────────
         init() {
             document.addEventListener('click', (e) => {
-                // Cerrar resultados de productos
-                if (!e.target.closest('.busqueda-productos')) {
-                    this.resultados = [];
-                }
                 // Cerrar resultados de clientes
                 if (!e.target.closest('.busqueda-clientes')) {
                     this.resultadosCliente = [];
@@ -56,41 +50,11 @@ function carrito() {
             });
         },
 
-        // ── Búsqueda de productos ─────────────────────────────────────────────
-        async buscarProducto() {
-            this.categoriaActiva = null;
-            if (this.busqueda.length < 2) { this.resultados = []; return; }
-
-            const res = await fetch(`Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
-            const productos = await res.json();
-
-            if (productos.length === 1 && productos[0].codigoBarras === this.busqueda) {
-                this.agregarProducto(productos[0]);
-                this.busqueda = '';
-                this.resultados = [];
-                return;
-            }
-            this.resultados = productos;
-        },
-
-        async buscarProductoPorCodigo() {
-            if (!this.busqueda) return;
-            const res = await fetch(`Ventas/BuscarProductosVentas?param=${encodeURIComponent(this.busqueda)}`);
-            const productos = await res.json();
-            if (productos.length === 1 && productos[0].codigoBarras?.toLowerCase() === this.busqueda.toLowerCase()) {
-                this.agregarProducto(productos[0]);
-                this.busqueda = '';
-                this.resultados = [];
-            } else {
-                this.resultados = productos;
-            }
-        },
-
-        async filtrarCategoria(categoriaId) {
+        // ── Categorías ────────────────────────────────────────────────────────
+        // La lista la pinta el buscador único (_BuscadorProductos); aquí solo se le avisa.
+        seleccionarCategoria(categoriaId) {
             this.categoriaActiva = categoriaId;
-            this.busqueda = '';
-            const res = await fetch(`Ventas/BuscarProductosVentas?categoriaId=${categoriaId}`);
-            this.resultados = await res.json();
+            window.dispatchEvent(new CustomEvent('buscador-categoria', { detail: categoriaId }));
         },
 
         // ── Búsqueda de cliente ───────────────────────────────────────────────
@@ -116,22 +80,21 @@ function carrito() {
 
         // ── Carrito ───────────────────────────────────────────────────────────
         agregarProducto(p) {
-            this.resultados = [];
             this.resultadosCliente = [];
-            this.busqueda = '';
 
-            const existe = this.items.find(i => i.productoId === p.id);
+            // Del buscador único, p.id es el ProductoSucursalId
+            const existe = this.items.find(i => i.productoSucursalId === p.id);
             if (existe) {
                 if (existe.cantidad < p.stockActual) {
                     existe.cantidad++;
                     this.recalcularItem(this.items.indexOf(existe));
-                    this.flashItem(p.id);
+                    this.flashItem(p.productoId);
                 }
                 return;
             }
 
             this.items.push({
-                productoSucursalId: p.productoSucursalId,
+                productoSucursalId: p.id,
                 productoId: p.productoId,
                 nombre: p.nombre,
                 precioUnitario: p.precioVenta,
@@ -140,14 +103,15 @@ function carrito() {
                 porcentajeDescuento: p.porcentajeDescuento,
                 stockActual: p.stockActual,
                 cantidad: 1,
-                descuentoLinea: p.tieneDescuento ? (p.precioOriginal - p.precioVenta) : 0,
-                subtotal: p.precioVenta, // ← precio original
-                itbis: p.itbis,          // ← porcentaje
-                montoItbis: p.montoItbis // ← monto calculado
+                descuentoLinea: 0,
+                subtotal: 0,
+                itbis: p.itbis,
+                montoItbis: 0
             });
 
-            this.calcularTotales();
-            this.flashItem(p.id);
+            // recalcularItem fija descuento, subtotal e ITBIS de la línea y actualiza los totales
+            this.recalcularItem(this.items.length - 1);
+            this.flashItem(p.productoId);
         },
 
         // ── Cargar cotización aceptada en el carrito ──────────────────────────

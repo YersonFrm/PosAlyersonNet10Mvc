@@ -1,4 +1,5 @@
-﻿@using PosAyG.Share.ViewsModels.Inventario
+﻿@using PosAyG.Share.ViewsModels
+@using PosAyG.Share.ViewsModels.Inventario
 
 @{
     ViewData["Title"] = "NUEVA VENTA";
@@ -6,50 +7,22 @@
     var categorias = ViewBag.Categorias as List<CategoriasViewModel> ?? new();
 }
 
-<div x-data="carrito()" x-init="init()" class="h-100">
+<div x-data="carrito()" x-init="init()" class="h-100" @@buscador-escribiendo="categoriaActiva = null">
 
     <!-- ── BARRA SUPERIOR ──────────────────────────────────────────────────── -->
     <div class="row mb-3">
 
         <!-- Búsqueda por nombre o código de barras -->
-        <div class="col-12 col-lg-7  position-relative busqueda-productos">
-            <input type="text"
-                   x-model="busqueda"
-                   @@input.debounce.400ms="buscarProducto()"
-                   @@keydown.enter="buscarProductoPorCodigo()"
-                   class="form-control form-control-lg"
-                   placeholder="🔍 Buscar por nombre o escanear código de barras..." />
-
-            <!-- Overlay invisible para cerrar al hacer clic fuera -->
-            <div x-show="resultados.length > 0"
-                @@click="resultados = []; busqueda = ''"
-                 style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:999;">
-            </div>
-
-            <!-- Dropdown resultados -->
-            <div x-show="resultados.length > 0"
-                 x-transition
-                 class="position-absolute w-100 bg-white border rounded shadow-sm mt-1"
-                 style="z-index:9999; max-height:300px; overflow-y:auto;">
-                <template x-for="p in resultados" :key="p.id">
-                    <div @@click="agregarProducto(p)"
-                        class="p-2 border-bottom d-flex justify-content-between align-items-center"
-                        style="cursor:pointer; position:relative; z-index:1001;"
-                        @@mouseenter="$el.classList.add('bg-light')"
-                        @@mouseleave="$el.classList.remove('bg-light')">
-                        <div>
-                            <span class="fw-semibold" x-text="p.nombre"></span>
-                            <small class="text-muted ms-2" x-text="p.codigoBarras"></small>
-                        </div>
-                        <div class="text-end">
-                            <span class="text-success fw-bold" x-text="formatear(p.precioVenta)"></span>
-                            <small class="text-muted d-block" x-text="'Stock: ' + p.stockActual"></small>
-                        </div>
-                    </div>
-                </template>
-            </div>
+        <div class="col-12 col-lg-7">
+            @await Html.PartialAsync("_BuscadorProductos", new BuscadorProductosOpciones
+            {
+                SoloConStock = true,
+                AutoAgregarPorCodigo = true,
+                OnSeleccionar = "(p) => agregarProducto(p)",
+                Placeholder = "Buscar por nombre o escanear código de barras..."
+            })
         </div>
-        
+
         <!-- Buscar cliente -->
         <div class="col-12 col-lg-5 position-relative busqueda-clientes">
             <input type="text"
@@ -91,14 +64,14 @@
 
     <!-- ── CATEGORÍAS ──────────────────────────────────────────────────────── -->
     <div class="d-flex gap-2 mb-3 flex-wrap">
-        <button @@click="categoriaActiva = null; buscarProducto()"
+        <button @@click="seleccionarCategoria(null)"
             :class="categoriaActiva === null ? 'btn-dark' : 'btn-outline-dark'"
             class="btn btn-sm">
             Todos
         </button>
         @foreach (var cat in categorias)
         {
-            <button @@click="filtrarCategoria('@cat.Id')"
+            <button @@click="seleccionarCategoria('@cat.Id')"
                 :class="categoriaActiva === '@cat.Id' ? 'btn-dark' : 'btn-outline-secondary'"
                 class="btn btn-sm">
                 @(!string.IsNullOrEmpty(cat.Icono) ? cat.Icono + " " : "")@cat.Nombre

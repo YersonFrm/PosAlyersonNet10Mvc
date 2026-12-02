@@ -69,7 +69,7 @@ public class CatalogosController : BaseController
         return CustomResponse(resultado.Select(p => new ItemCatalogo(p.Id, p.Nombre, Disabled: p.TieneDescuento)));
     }
 
-    [HttpGet, RequierePermiso("Cotizaciones_crear", "Cotizaciones_editar")]   // al migrar Ventas, sumar los suyos
+    [HttpGet, RequierePermiso("Cotizaciones_crear", "Cotizaciones_editar", "Ventas_ver")]   // Ventas_ver = quien puede abrir el POS
     public async Task<IActionResult> BuscarProductos(string? param, Guid? categoriaId, Guid? sucursalId, bool soloConStock = false)
         => CustomResponse(await _productosApp.BuscarAsync(
                new BuscarProductosFiltro(param,
