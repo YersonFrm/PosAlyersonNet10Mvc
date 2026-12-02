@@ -98,14 +98,14 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Id", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _entradaMercanciasRepositorio.GetByIdAsync(id);
 
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Id", "La entrada no existe."));
                 return;
             }
             var resultado = await _entradaMercanciasRepositorio.InactivateAsync(entidad);
@@ -120,13 +120,13 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Id", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _entradaMercanciasRepositorio.GetByIdAsync(id);
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Id", "La entrada no existe."));
                 return;
             }
             var resultado = await _entradaMercanciasRepositorio.DeleteAsync(entidad);
@@ -141,14 +141,14 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Id", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _entradaMercanciasRepositorio.GetByIdAsync(id);
 
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Id", "La entrada no existe."));
                 return;
             }
 
@@ -172,21 +172,21 @@ public class EntradaMercanciasApp : BaseValidationAplicacion, IEntradaMercancias
         {
             if (id == Guid.Empty)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "El id no puede ser nulo."));
+                validar.Errors.Add(new ValidationFailure("Id", "El id no puede ser nulo."));
                 return;
             }
             var entidad = await _entradaMercanciasRepositorio.GetByIdAsync(id);
 
             if (entidad == null)
             {
-                validar.Errors.Add(new ValidationFailure("Compania", "La compañía no existe."));
+                validar.Errors.Add(new ValidationFailure("Id", "La entrada no existe."));
                 return;
             }
 
-            if (entidad.Estado != EntradaMercanciaEstadoEnum.Borrador)
+            if (entidad.Estado != EntradaMercanciaEstadoEnum.Confirmada)
             {
                 validar.Errors.Add(new ValidationFailure("Estado",
-                    "Solo se pueden editar entradas en estado Borrador."));
+                    "Solo se pueden reabrir entradas confirmadas."));
                 return;
             }
 
