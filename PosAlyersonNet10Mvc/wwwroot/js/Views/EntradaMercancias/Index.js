@@ -142,7 +142,7 @@ function cargarDatatable() {
                            <i class="ti ti-edit fs-xl"></i>
                        </button>`;
 
-                if (data.estado === 'Borrador') {
+                if (permisosEspeciales.confirmarentradamercancias && data.estado === 'Borrador') {
                     botones += `<button type="button" class="btn btn-soft-primary btn-icon btnConfirmar"
                                 title="Confirmar">
                             <i class="ti ti-check fs-xl"></i>
@@ -157,7 +157,7 @@ function cargarDatatable() {
                         </button>`;
                 }
 
-                if (data.estado !== 'Anulada') {
+                if (permisosEspeciales.anularentradamercancias && data.estado !== 'Anulada') {
                     botones += `<button type="button" class="btn btn-soft-danger btn-icon btnAnular"
                                 title="Anular">
                             <i class="ti ti-ban fs-xl"></i>

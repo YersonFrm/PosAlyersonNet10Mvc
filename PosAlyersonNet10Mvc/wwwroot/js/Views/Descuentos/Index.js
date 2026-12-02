@@ -116,7 +116,7 @@ function cargarDatatable() {
                             </button>` : ''}
                             ${permisos.desactivar ? `
                             <button type="button" class="btn btn-soft-danger btn-icon btnEliminar">
-                                <i class="ti ti-news-off fs-xl"></i>
+                                <i class="ti ti-trash fs-xl"></i>
                             </button>` : ''}
                         </div>`
             return botones;

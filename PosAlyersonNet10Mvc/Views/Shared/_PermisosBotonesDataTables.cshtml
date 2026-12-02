@@ -17,15 +17,18 @@
     };
 
     var permisosEspeciales = {
-        anularVentas:               esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "anular_ventas").ToString().ToLower(),
-        reabrirEntrada:             esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "reabrir_entrada").ToString().ToLower(),
-        cerrarCajaAjena:            esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "cerrar_caja_ajena").ToString().ToLower(),
-        verReporteTodasSucursales:  esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_reportes_todas_sucursales").ToString().ToLower(),
-        exportarReportes:           esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "exportar_reportes").ToString().ToLower(),
-        gestionarDescuentos:        esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_descuentos").ToString().ToLower(),
-        verCostosProductos:         esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_costos_productos").ToString().ToLower(),
-        convertirCotizaciones:      esSuperAdmin || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "convertir_cotizaciones").ToString().ToLower(),
-        gestionarSucursalesAsignadas: esSuperAdmin || @tienePermisoGestionarSucursales.ToString().ToLower()
+        anularVentas:                   esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "anular_ventas").ToString().ToLower(),
+        reabrirEntrada:                 esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "reabrir_entrada").ToString().ToLower(),
+        cerrarCajaAjena:                esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "cerrar_caja_ajena").ToString().ToLower(),
+        verReporteTodasSucursales:      esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_reportes_todas_sucursales").ToString().ToLower(),
+        exportarReportes:               esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "exportar_reportes").ToString().ToLower(),
+        gestionarDescuentos:            esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "gestionar_descuentos").ToString().ToLower(),
+        verCostosProductos:             esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "ver_costos_productos").ToString().ToLower(),
+        convertirCotizaciones:          esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "convertir_cotizaciones").ToString().ToLower(),
+        gestionarSucursalesAsignadas:   esSuperAdmin    || @tienePermisoGestionarSucursales.ToString().ToLower(),
+       
+        confirmarentradamercancias:     esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "confirmar_entradamercancias").ToString().ToLower(),
+        anularentradamercancias:        esSuperAdmin    || @User.HasClaim(c => c.Type == "PermisoEspecial" && c.Value == "anular_entradamercancias").ToString().ToLower(),
     };
 
     // ← Corregido: ya no es solo cantidad, ahora incluye el permiso

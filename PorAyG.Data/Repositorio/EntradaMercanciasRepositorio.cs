@@ -49,6 +49,8 @@ public class EntradaMercanciasRepositorio : BaseValidationRepositorio, IEntadaMe
                     "Ya existe una entrada con ese número de factura para este proveedor."));
             }
 
+            entidad.Total = entidad.Detalles.Sum(x => x.Subtotal);
+
             if (validacion.IsValid)
             {
                 await _context.EntradasMercancias.AddAsync(entidad);
