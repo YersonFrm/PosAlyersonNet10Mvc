@@ -526,9 +526,6 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                     b.Property<Guid>("ProductoSucursalId")
                         .HasColumnType("char(36)");
 
-                    b.Property<Guid?>("ProductoSucursalesId")
-                        .HasColumnType("char(36)");
-
                     b.Property<string>("Tipo")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -540,8 +537,6 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
                         .HasColumnName("valor");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ProductoSucursalesId");
 
                     b.HasIndex("ProductoSucursalId", "Estado")
                         .IsUnique()
@@ -1473,13 +1468,9 @@ namespace PuntodeVentaAlyersonMVCNetCore10.Migrations
             modelBuilder.Entity("PosAyG.Dominio.Entidades.Descuentos", b =>
                 {
                     b.HasOne("PosAyG.Dominio.Entidades.ProductoSucursales", "ProductoSucursal")
-                        .WithMany()
+                        .WithMany("Descuentos")
                         .HasForeignKey("ProductoSucursalId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("PosAyG.Dominio.Entidades.ProductoSucursales", null)
-                        .WithMany("Descuentos")
-                        .HasForeignKey("ProductoSucursalesId");
 
                     b.Navigation("ProductoSucursal");
                 });

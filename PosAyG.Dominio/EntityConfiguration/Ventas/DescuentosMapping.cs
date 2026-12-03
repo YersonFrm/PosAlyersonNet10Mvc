@@ -54,8 +54,11 @@ public class DescuentosMapping : IEntityTypeConfiguration<Descuentos>
         //    .IsUnique()
         //    .HasFilter("[estado] = 1");
 
+        // WithMany(p => p.Descuentos): sin la inversa, EF trataba ProductoSucursales.Descuentos como
+        // otra relación y le creaba una FK sombra (ProductoSucursalesId) siempre nula, por lo que
+        // esa colección salía vacía en cualquier Include o subconsulta.
         builder.HasOne(x => x.ProductoSucursal)
-            .WithMany()
+            .WithMany(p => p.Descuentos)
             .HasForeignKey(x => x.ProductoSucursalId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired(false); 
