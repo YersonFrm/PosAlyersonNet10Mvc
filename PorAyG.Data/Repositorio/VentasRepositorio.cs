@@ -60,24 +60,122 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                       .AsSplitQuery()
                       .FirstOrDefaultAsync(x => x.Id == id);
 
-    public async Task<ValidationResult<ProcesarVentaResponse>> AddAsync(ProcesarVentaRequest request, Cotizaciones? cotizaciones = null)
+    public async Task<ValidationResult<ProcesarVentaResponse>> AddAsync(ProcesarVentaRequest request, Cotizaciones? cotizacion = null)
     {
         var response = new ProcesarVentaResponse();
+        var stockBajo = new List<(string Nombre, int Stock, bool Agotado)>();
 
         var resultado = await EjecutarAsync(async (validacion) =>
-        {           
-            using var transaction = await _context.Database.BeginTransactionAsync();
+        {
+            // Una sola transacción para toda la venta: se guarda completa o no se guarda
+            await using var transaction = await _context.Database.BeginTransactionAsync();
 
             var cajaId = _sessionServicio.ObtenerCajaId();
             var sucursalId = _sessionServicio.ObtenerSucursalId();
+            var usuarioId = _sessionServicio.ObtenerUserId();
+            var metodo = Enum.Parse<VentasMetodoPagoEnum>(request.MetodoPago);   // la App ya lo validó
 
+            // ── 1) Bloquear las filas que se van a tocar, siempre en el mismo orden ─────
+            // Un UPDATE sin cambios toma el bloqueo hasta el commit: dos ventas del último producto
+            // se serializan y la segunda ve el stock ya descontado (y se mantiene la auditoría,
+            // porque las modificaciones siguen pasando por el ChangeTracker).
+            var demanda = request.Items
+                .GroupBy(i => i.ProductoSucursalId)
+                .ToDictionary(g => g.Key, g => g.Sum(i => i.Cantidad));
+
+            foreach (var id in demanda.Keys.OrderBy(x => x))
+            {
+                await _context.ProductosxSucursales
+                    .Where(x => x.Id == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.StockActual, x => x.StockActual));
+            }
+
+            var clienteId = request.ClienteId ?? Guid.Empty;
+            if (metodo == VentasMetodoPagoEnum.Credito)
+            {
+                await _context.Clientes
+                    .Where(c => c.Id == clienteId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.SaldoDeuda, c => c.SaldoDeuda));
+            }
+
+            var cotizacionId = cotizacion?.Id ?? Guid.Empty;
+            if (cotizacion != null)
+            {
+                await _context.Cotizaciones
+                    .Where(c => c.Id == cotizacionId)
+                    .ExecuteUpdateAsync(s => s.SetProperty(c => c.Estado, c => c.Estado));
+            }
+
+            // ── 2) Leer los datos ya bloqueados (frescos) y validar ─────────────────────
+            var filas = new Dictionary<Guid, ProductoSucursales>();
+            foreach (var (id, cantidad) in demanda)
+            {
+                var ps = await _context.ProductosxSucursales
+                    .Include(x => x.Producto)
+                    .FirstOrDefaultAsync(x => x.Id == id);
+
+                if (ps == null)
+                {
+                    validacion.Errors.Add(
+                    new ValidationFailure("Articulo", "Un artículo del carrito ya no existe en esta sucursal."));
+                    continue;
+                }
+
+                await _context.Entry(ps).ReloadAsync();   // por si el contexto ya lo tenía en memoria
+
+                if (ps.StockActual < cantidad)
+                    validacion.Errors.Add(
+                    new ValidationFailure("Articulo",
+                                         $"Stock insuficiente para '{ps.Producto?.Nombre}'. Disponible: {ps.StockActual}"));
+
+                filas[id] = ps;
+            }
+
+            Clientes? cliente = null;
+            if (metodo == VentasMetodoPagoEnum.Credito)
+            {
+                cliente = await _context.Clientes.FirstOrDefaultAsync(c => c.Id == clienteId);
+
+                if (cliente == null)
+                {
+                    validacion.Errors.Add(
+                    new ValidationFailure("Cliente", "El cliente no existe."));
+                }
+                else
+                {
+                    await _context.Entry(cliente).ReloadAsync();
+
+                    if (cliente.SaldoDeuda + request.Total > cliente.LimiteCredito)
+                        validacion.Errors.Add(
+                        new ValidationFailure("Credito",
+                                             $"El total excede el crédito disponible del cliente ({cliente.LimiteCredito - cliente.SaldoDeuda:N2})."));
+                }
+            }
+
+            if (cotizacion != null)
+            {
+                await _context.Entry(cotizacion).ReloadAsync();
+
+                if (cotizacion.Estado != CotizacionesEstadoEnum.Aceptada)
+                    validacion.Errors.Add(
+                    new ValidationFailure($"Cotizacion {cotizacion.Folio}",
+                                          "Esta cotización ya fue convertida o dejó de estar aceptada."));
+            }
+
+            if (!validacion.IsValid)
+            {
+                await transaction.RollbackAsync();
+                return;
+            }
+
+            // ── 3) Aplicar todo ─────────────────────────────────────────────────────────
             var folio = $"V-{DateTime.Now:yyyyMMdd}-{Guid.NewGuid().ToString()[..6].ToUpper()}";
 
             var venta = new Venta
             {
                 Id = Guid.NewGuid(),
                 Folio = folio,
-                CajeroId = _sessionServicio.ObtenerUserId(),
+                CajeroId = usuarioId,
                 ClienteId = request.ClienteId,
                 SucursalId = sucursalId,
                 CajaId = cajaId,
@@ -87,7 +185,7 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                 Total = request.Total,
                 MontoEfectivo = request.MontoEfectivo,
                 MontoTarjeta = request.MontoTarjeta,
-                MetodoPago = Enum.Parse<VentasMetodoPagoEnum>(request.MetodoPago),
+                MetodoPago = metodo,
                 Estado = VentasEstadoEnum.Completada,
                 Fecha = DateTime.Now,
             };
@@ -96,16 +194,13 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
 
             foreach (var item in request.Items)
             {
-                // ← Obtener ProductoSucursal
-                var ps = await _context.ProductosxSucursales
-                    .Include(x => x.Producto)
-                    .FirstOrDefaultAsync(x => x.Id == item.ProductoSucursalId);
+                var ps = filas[item.ProductoSucursalId];
 
                 _context.DetalleVentas.Add(new DetallesVentas
                 {
                     Id = Guid.NewGuid(),
                     VentaId = venta.Id,
-                    ProductoId = ps!.ProductoId, // ← ID del producto
+                    ProductoId = ps.ProductoId,
                     Cantidad = item.Cantidad,
                     PrecioUnitario = item.PrecioUnitario,
                     DescuentoLinea = item.DescuentoLinea,
@@ -114,7 +209,6 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                     SubTotal = item.Subtotal
                 });
 
-                // ← Descontar stock de ProductoSucursales
                 ps.StockActual -= item.Cantidad;
 
                 _context.MovimientosInventario.Add(new MovimientosInventarios
@@ -125,55 +219,55 @@ public class VentasRepositorio : BaseValidationRepositorio, IVentasRepositorio
                     Tipo = MovimientosInventarioEnum.Salida,
                     Cantidad = item.Cantidad,
                     Motivo = $"Venta {folio}",
-                    UsuarioId = _sessionServicio.ObtenerUserId(),
+                    UsuarioId = usuarioId,
                     Fecha = DateTime.Now
                 });
+            }
 
-                // ← Alerta stock bajo usando ProductoSucursales
+            foreach (var ps in filas.Values)
                 if (ps.StockActual <= ps.StockMinimo)
+                    stockBajo.Add((ps.Producto?.Nombre ?? "Producto", ps.StockActual, ps.StockActual == 0));
+
+            // Una sola vez por venta (antes se sumaba una vez por cada ítem)
+            if (cliente != null)
+                cliente.SaldoDeuda += request.Total;
+
+            if (cotizacion != null)
+            {
+                cotizacion.Estado = CotizacionesEstadoEnum.Convertida;
+                cotizacion.VentaId = venta.Id;
+            }
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            // ── 4) Con la venta ya confirmada: avisos de stock bajo (no deben tumbarla) ──
+            foreach (var (nombre, stock, agotado) in stockBajo)
+            {
+                try
+                {
                     await _alertasRepositorio.AddAlerta
                     (
                         AlertaTipoEnum.StockBajo,
-                        $"Stock bajo: '{ps.Producto.Nombre}' tiene {ps.StockActual} unidades.",
+                        $"Stock bajo: '{nombre}' tiene {stock} unidades.",
                         icono: "ti ti-alert-triangle",
-                        color: ps.StockActual == 0 ? "danger" : "warning",
+                        color: agotado ? "danger" : "warning",
                         url: "/Productos/Index"
                     );
-
-                // ← Ya validado arriba, aquí solo se aplica
-                if (cotizaciones != null)
-                {
-                    cotizaciones.Estado = CotizacionesEstadoEnum.Convertida;
-                    cotizaciones.VentaId = venta.Id;
                 }
-
-                if (request.MetodoPago == "Credito" && request.ClienteId.HasValue)
+                catch
                 {
-                    var cliente = await _context.Clientes.FindAsync(request.ClienteId.Value);
-                    if (cliente != null)
-                        cliente.SaldoDeuda += request.Total;
-                }
-
-                if (validacion.IsValid)
-                {
-                    await _context.SaveChangesAsync();
-                    await transaction.CommitAsync();
-
-                    response.Id = venta.Id;
-                    response.Exito = true;
-                    response.Mensaje = "Venta procesada correctamente.";
-                    response.Folio = folio;
-                    response.Cambio = request.MetodoPago == "Efectivo"
-                        ? request.MontoEfectivo - request.Total
-                        : 0;
-                }
-                else
-                {
-                    await transaction.RollbackAsync();
-                    validacion.Errors.Add(
-                    new ValidationFailure("Venta", "Error al procesar la venta."));
+                    // la venta ya quedó guardada; una alerta fallida no la invalida
                 }
             }
+
+            response.Id = venta.Id;
+            response.Exito = true;
+            response.Mensaje = "Venta procesada correctamente.";
+            response.Folio = folio;
+            response.Cambio = metodo == VentasMetodoPagoEnum.Efectivo
+                ? Math.Max(0, request.MontoEfectivo - request.Total)
+                : 0;
         });
 
         return new ValidationResult<ProcesarVentaResponse>

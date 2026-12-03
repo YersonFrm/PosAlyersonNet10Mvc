@@ -28,6 +28,26 @@ public class ProductosSucursalesRepositorio : BaseValidationRepositorio, IProduc
                     .AsSplitQuery()
                     .FiltrarPorSucursalesAsignadas(_sessionServicios, sucursalId, x => x.SucursalId);
 
+    // Sin seguimiento a propósito: la venta vuelve a leer el stock ya bloqueado dentro de su transacción
+    public async Task<ProductoSucursales?> GetParaVentaAsync(Guid id) =>
+        await _context.ProductosxSucursales
+              .AsNoTracking()
+              .Include(p => p.Producto)
+              .FirstOrDefaultAsync(x => x.Id == id);
+
+    // Se consulta la tabla por la FK real (ProductoSucursalId). La colección ProductoSucursales.Descuentos
+    // NO sirve: DescuentosMapping usa WithMany() sin inversa y EF le crea una FK sombra siempre nula.
+    public async Task<decimal?> GetPrecioDescuentoVigenteAsync(Guid productoSucursalId)
+    {
+        var ahora = DateTime.Now;
+        return await _context.Descuentos
+              .AsNoTracking()
+              .Where(d => d.ProductoSucursalId == productoSucursalId && d.Estado && d.FechaExpiracion > ahora)
+              .OrderBy(d => d.PrecioConDescuento)
+              .Select(d => (decimal?)d.PrecioConDescuento)
+              .FirstOrDefaultAsync();
+    }
+
     public async Task<ProductoSucursales?> GetByIdAsync(Guid id) =>
         await _context.ProductosxSucursales
               .Include(p => p.Producto)

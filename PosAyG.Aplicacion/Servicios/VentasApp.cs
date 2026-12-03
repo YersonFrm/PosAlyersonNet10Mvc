@@ -178,6 +178,22 @@ public class VentasApp : BaseValidationAplicacion, IVentasApp
                 return;
             }
 
+            if (request.Items.Any(i => i.Cantidad <= 0))
+            {
+                validacion.Errors.Add(
+                new ValidationFailure("Carrito", "Hay productos con una cantidad inválida."));
+                return;
+            }
+
+            if (!Enum.TryParse<VentasMetodoPagoEnum>(request.MetodoPago, true, out var metodo)
+                || metodo == VentasMetodoPagoEnum.None
+                || !Enum.IsDefined(metodo))
+            {
+                validacion.Errors.Add(
+                new ValidationFailure("MetodoPago", "El método de pago no es válido."));
+                return;
+            }
+
             var caja = await _cajasRepositorio.GetByIdAsync(_sessionServicios.ObtenerCajaId());
             if (caja is null)
             {
@@ -234,36 +250,157 @@ public class VentasApp : BaseValidationAplicacion, IVentasApp
                 if (!validacion.IsValid) return;
             }
 
-            foreach (var item in request.Items)
-            {
-                var ps = await _productoSucursalRepositorio.GetByIdAsync(item.ProductoSucursalId);
+            // ── Precios, descuentos, ITBIS y totales los calcula el servidor ─────────────
+            // Del navegador solo se toma qué producto, cuánto y qué precio vio el cajero,
+            // y este último únicamente para detectar que el carrito quedó desactualizado.
+            var lineas = new List<LineaVentaCalculada>();
+            var itemsServidor = new List<ItemCarritoRequest>();
 
-                if (ps == null || ps.Producto == null)
+            foreach (var grupo in request.Items.GroupBy(i => i.ProductoSucursalId))
+            {
+                var enviado = grupo.First();
+                var ps = await _productoSucursalRepositorio.GetParaVentaAsync(grupo.Key);
+
+                if (ps?.Producto == null || ps.SucursalId != sucursalId || !ps.Estado || !ps.Producto.Estado)
                 {
                     validacion.Errors.Add(
-                    new ValidationFailure($"Articulo {item.Nombre}",
-                                           "Este artículo no existe en esta sucursal."));
-                    return;
+                    new ValidationFailure($"Articulo {enviado.Nombre}",
+                                           "Este artículo no está disponible en esta sucursal."));
+                    continue;
                 }
 
-                if (ps.StockActual < item.Cantidad)
+                var cantidad = grupo.Sum(i => i.Cantidad);
+
+                // Chequeo amable; el definitivo es atómico dentro de la transacción del repositorio
+                if (ps.StockActual < cantidad)
                 {
                     validacion.Errors.Add(
                     new ValidationFailure("Articulo",
                                          $"Stock insuficiente para '{ps.Producto.Nombre}'. Disponible: {ps.StockActual}"));
-                    return;
+                    continue;
                 }
 
-                if (validacion.IsValid)
+                var precioLista = ps.Producto.PrecioVenta;
+                decimal? precioDescuento = null;
+
+                var detalleCotizacion = cotizacion?.Detalles.FirstOrDefault(d => d.ProductoSucursalId == grupo.Key);
+                if (detalleCotizacion != null)
                 {
-                    var resultado = await _ventasRepositorio.AddAsync(request, cotizacion);
-
-                    foreach (var error in resultado.Errors)
-                        validacion.Errors.Add(error);
-
-                    validacion.Data = resultado.Data;
+                    // Lo cotizado se respeta, sin descuentos adicionales
+                    precioLista = detalleCotizacion.PrecioUnitario;
                 }
+                else
+                {
+                    precioDescuento = await _productoSucursalRepositorio.GetPrecioDescuentoVigenteAsync(grupo.Key);
+                }
+
+                var calculada = CalculadoraVenta.Linea(cantidad, precioLista, precioDescuento, ps.Producto.Itbis);
+
+                if (Math.Abs(enviado.PrecioUnitario - calculada.PrecioUnitario) > 0.01m)
+                {
+                    validacion.Errors.Add(
+                    new ValidationFailure($"Articulo {ps.Producto.Nombre}",
+                                          $"El precio de '{ps.Producto.Nombre}' cambió: en el carrito {enviado.PrecioUnitario:N2}, " +
+                                          $"vigente {calculada.PrecioUnitario:N2}. Vacía el carrito y vuelve a agregarlo."));
+                    continue;
+                }
+
+                lineas.Add(calculada);
+                itemsServidor.Add(new ItemCarritoRequest
+                {
+                    ProductoSucursalId = ps.Id,
+                    ProductoId = ps.ProductoId,
+                    Nombre = ps.Producto.Nombre,
+                    Cantidad = cantidad,
+                    PrecioUnitario = calculada.PrecioUnitario,
+                    DescuentoLinea = calculada.DescuentoLinea,
+                    Itbis = calculada.Itbis,
+                    MontoItbis = calculada.MontoItbis,
+                    Subtotal = calculada.Subtotal
+                });
             }
+
+            if (!validacion.IsValid) return;
+
+            var descuentoGlobal = CalculadoraVenta.Redondear(request.DescuentoGlobal);
+            var maximoDescuentoGlobal = lineas.Sum(l => l.Subtotal) - lineas.Sum(l => l.DescuentoLinea);
+            if (descuentoGlobal < 0 || descuentoGlobal > maximoDescuentoGlobal)
+            {
+                validacion.Errors.Add(
+                new ValidationFailure("DescuentoGlobal", "El descuento global no es válido."));
+                return;
+            }
+
+            var totales = CalculadoraVenta.Totales(lineas, descuentoGlobal);
+
+            if (totales.Total <= 0)
+            {
+                validacion.Errors.Add(
+                new ValidationFailure("Total", "El total de la venta debe ser mayor que cero."));
+                return;
+            }
+
+            if (Math.Abs(request.Total - totales.Total) > 0.01m)
+            {
+                validacion.Errors.Add(
+                new ValidationFailure("Total",
+                                      $"El total del carrito ({request.Total:N2}) no coincide con el total vigente ({totales.Total:N2}). Revisa el carrito."));
+                return;
+            }
+
+            switch (metodo)
+            {
+                case VentasMetodoPagoEnum.Efectivo:
+                    if (request.MontoEfectivo < totales.Total)
+                        validacion.Errors.Add(
+                        new ValidationFailure("MontoEfectivo", "El monto recibido es menor al total."));
+                    request.MontoTarjeta = 0;
+                    break;
+
+                case VentasMetodoPagoEnum.Tarjeta:
+                case VentasMetodoPagoEnum.TarjetaCredito:
+                case VentasMetodoPagoEnum.TarjetaDebito:
+                    request.MontoEfectivo = 0;
+                    request.MontoTarjeta = totales.Total;
+                    break;
+
+                case VentasMetodoPagoEnum.Mixto:
+                    if (request.MontoEfectivo < 0 || request.MontoTarjeta < 0
+                        || request.MontoEfectivo + request.MontoTarjeta < totales.Total)
+                        validacion.Errors.Add(
+                        new ValidationFailure("MontoEfectivo", "Los montos del pago mixto no cubren el total."));
+                    break;
+
+                case VentasMetodoPagoEnum.Credito:
+                    if (!request.ClienteId.HasValue || request.ClienteId == Guid.Empty)
+                        validacion.Errors.Add(
+                        new ValidationFailure("Cliente", "Una venta a crédito requiere un cliente."));
+                    request.MontoEfectivo = 0;
+                    request.MontoTarjeta = 0;
+                    break;
+
+                default: // Transferencia
+                    request.MontoEfectivo = 0;
+                    request.MontoTarjeta = 0;
+                    break;
+            }
+
+            if (!validacion.IsValid) return;
+
+            // Desde aquí el repositorio recibe solo valores calculados por el servidor
+            request.Items = itemsServidor;
+            request.Subtotal = totales.Subtotal;
+            request.DescuentoGlobal = totales.DescuentoGlobal;
+            request.Impuestos = totales.Impuestos;
+            request.Total = totales.Total;
+            request.MetodoPago = metodo.ToString();
+
+            var resultado = await _ventasRepositorio.AddAsync(request, cotizacion);
+
+            foreach (var error in resultado.Errors)
+                validacion.Errors.Add(error);
+
+            validacion.Data = resultado.Data;
         });
     }
 
